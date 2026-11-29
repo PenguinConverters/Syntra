@@ -27,7 +27,7 @@ jobs:
   # DacFx. MSBuild is located through vswhere rather than a separate action.
   # ---------------------------------------------------------------------------
   database:
-    name: Database (dacpac)
+    name: SQL schema (dacpac)
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
