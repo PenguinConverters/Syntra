@@ -500,11 +500,10 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         List<string> skipped = new List<string>();
         HashSet<string> staged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (string requested in _configuration.Columns!.Keys.Concat(_configuration.PrimaryKeys!))
+        foreach (string requested in _configuration.Columns!.Keys
+            .Concat(_configuration.PrimaryKeys!)
+            .Where(name => !string.Equals(name, softDeleteColumn, StringComparison.OrdinalIgnoreCase)))
         {
-            if (string.Equals(requested, softDeleteColumn, StringComparison.OrdinalIgnoreCase))
-                continue;
-
             if (!targetSchema.TryGetValue(requested, out TargetColumn? column))
             {
                 skipped.Add(requested);
@@ -983,11 +982,8 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         {
             if (connection.State == ConnectionState.Open)
             {
-                foreach (string? table in new[] { _stagingTable, _keyTable, _candidateTable })
+                foreach (string table in new[] { _stagingTable, _keyTable, _candidateTable }.OfType<string>())
                 {
-                    if (table is null)
-                        continue;
-
                     await using SqlCommand command = new SqlCommand(
                         SqlStatementBuilder.BuildDropTempTableIfExists(table), connection)
                     {

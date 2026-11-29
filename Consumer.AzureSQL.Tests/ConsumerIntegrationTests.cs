@@ -774,16 +774,18 @@ public class ConsumerIntegrationTests
             Execute(connection, "INSERT [#S1_P_X] (Tenant, Login) SELECT TOP (2000) 7, CONVERT(VARCHAR(100), NEWID()) FROM sys.all_columns;");
             Execute(connection, "SET SHOWPLAN_XML ON;");
 
-            foreach (string statement in new[]
+            const string declarations =
+                "DECLARE @C0 NVARCHAR(MAX) = N'7', @C1 NVARCHAR(MAX) = N'user', @From BIGINT = 1, @To BIGINT = 2000; ";
+            IEnumerable<string> batches = new[]
             {
                 SqlStatementBuilder.BuildReconciliationCount($"[dbo].[{table}]", "#S1_P_K", keyNames, scope),
                 SqlStatementBuilder.BuildCollectCandidates($"[dbo].[{table}]", "#S1_P_K", "#S1_P_X", keyNames, scope),
                 SqlStatementBuilder.BuildApplyCandidates($"[dbo].[{table}]", "#S1_P_X", keyNames, softDeleteColumn)
-            })
+            }.Select(statement => declarations + statement);
+
+            foreach (string batch in batches)
             {
-                using SqlCommand command = new SqlCommand(
-                    "DECLARE @C0 NVARCHAR(MAX) = N'7', @C1 NVARCHAR(MAX) = N'user', @From BIGINT = 1, @To BIGINT = 2000; " + statement,
-                    connection);
+                using SqlCommand command = new SqlCommand(batch, connection);
                 plans.Add((string)command.ExecuteScalar());
             }
         }
