@@ -24,26 +24,26 @@
       },
       "PenguinConverters.CandyStore": {
         "type": "Transitive",
-        "resolved": "3.5.1",
-        "contentHash": "GoisdxLZWub1gsmSeoCEMzAAahxZHv0jA/Imj3u73N1SM8M6PK9lxcZpWOyPmbWX/cT74dR/BTB+na8ykN5EvA=="
+        "resolved": "3.5.1.2",
+        "contentHash": "cyCbQy0Zr7XCFVkNDOlEsq/4R77Z3lTBj6ipsHhvyoBZk6YdU5LLyYxLQeP0Hq+HlNIZ4PbGmqmFgtczaLnPAw=="
       },
       "PenguinConverters.Keyra": {
         "type": "Transitive",
-        "resolved": "3.5.1",
-        "contentHash": "/c+32jxdZ/yJDnVDGCPe3+d4SHDvT58XyG0Vb34b4PLJGHt7YLO4T1jD0+gwCSERW7yxtTxWomxCvH+LKXIT4w==",
+        "resolved": "3.5.1.2",
+        "contentHash": "ZWzup+JMxJa/hMhY8Cqsfej5MFWD2U0IaKKWSjLeIW5EQJaUFYmKpPqQCKjM7mh8ACVNKtWPmzdauL4yV7lRNA==",
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "9.0.20",
-          "PenguinConverters.CandyStore": "3.5.1",
-          "PenguinConverters.Keyra.Core": "3.5.1"
+          "PenguinConverters.CandyStore": "3.5.1.2",
+          "PenguinConverters.Keyra.Core": "3.5.1.2"
         }
       },
       "PenguinConverters.Keyra.Core": {
         "type": "Transitive",
-        "resolved": "3.5.1",
-        "contentHash": "4E923Tquw3HaW7dPgGXVSgAQ7tb51b0zM7r2gNmEFSkJIWO/97KnZBvz7K4dJ4Q0mQawl9407jAqUYN77RPNmg==",
+        "resolved": "3.5.1.2",
+        "contentHash": "s57kMRLfvwTw1eW30nOAS7yeyl00No37yH7hu7FDVQ3z5JwZwmVm6XJ/H4NGZcUahdzyd6cmPsgCKzW4yX9Pqw==",
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "9.0.20",
-          "PenguinConverters.CandyStore": "3.5.1"
+          "PenguinConverters.CandyStore": "3.5.1.2"
         }
       },
       "System.Diagnostics.DiagnosticSource": {
@@ -74,8 +74,8 @@
       },
       "PenguinConverters.CandyStore": {
         "type": "Transitive",
-        "resolved": "3.5.1",
-        "contentHash": "GoisdxLZWub1gsmSeoCEMzAAahxZHv0jA/Imj3u73N1SM8M6PK9lxcZpWOyPmbWX/cT74dR/BTB+na8ykN5EvA=="
+        "resolved": "3.5.1.2",
+        "contentHash": "cyCbQy0Zr7XCFVkNDOlEsq/4R77Z3lTBj6ipsHhvyoBZk6YdU5LLyYxLQeP0Hq+HlNIZ4PbGmqmFgtczaLnPAw=="
       }
     },
     "net10.0/win-x64": {
@@ -87,8 +87,8 @@
       },
       "PenguinConverters.CandyStore": {
         "type": "Transitive",
-        "resolved": "3.5.1",
-        "contentHash": "GoisdxLZWub1gsmSeoCEMzAAahxZHv0jA/Imj3u73N1SM8M6PK9lxcZpWOyPmbWX/cT74dR/BTB+na8ykN5EvA=="
+        "resolved": "3.5.1.2",
+        "contentHash": "cyCbQy0Zr7XCFVkNDOlEsq/4R77Z3lTBj6ipsHhvyoBZk6YdU5LLyYxLQeP0Hq+HlNIZ4PbGmqmFgtczaLnPAw=="
       }
     }
   }
