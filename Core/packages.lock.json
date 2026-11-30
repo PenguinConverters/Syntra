@@ -5,21 +5,21 @@
       "Microsoft.Extensions.Logging.Abstractions": {
         "type": "Direct",
         "requested": "[10.0.*, )",
-        "resolved": "10.0.14",
-        "contentHash": "SwcbEBtkECq3D2oywvHkm46fyrX9Dd2JPWphDnHUc2+cUWR1Mdo41atAjh/9iZjgQxuvbKfZKXqostT/LZfefA==",
+        "resolved": "10.0.15",
+        "contentHash": "s5xzXGWqqlmmThMnQ1rnmL7QLwbluB2JqX9NaK8C9HPuHzN7kfmiddTRbwts5rQssATkh2B18RrofjeUD8g14A==",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.14"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15"
         }
       },
       "PenguinConverters.Keyra": {
         "type": "Direct",
         "requested": "[3.5.*, )",
-        "resolved": "3.5.0.4",
-        "contentHash": "99EagCUdx7qmcLUFQ59hGl2R5pvvbtsEfTStd7lHxVKNB05C8WsUQ0SkMBRWnlW3F2XXPKxDxtyZ3PLeARgbpw==",
+        "resolved": "3.5.1.2",
+        "contentHash": "ZWzup+JMxJa/hMhY8Cqsfej5MFWD2U0IaKKWSjLeIW5EQJaUFYmKpPqQCKjM7mh8ACVNKtWPmzdauL4yV7lRNA==",
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "9.0.20",
-          "PenguinConverters.CandyStore": "3.5.0.4",
-          "PenguinConverters.Keyra.Core": "3.5.0.4"
+          "PenguinConverters.CandyStore": "3.5.1.2",
+          "PenguinConverters.Keyra.Core": "3.5.1.2"
         }
       },
       "YamlDotNet": {
@@ -30,36 +30,36 @@
       },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "Transitive",
-        "resolved": "10.0.14",
-        "contentHash": "QtpQzuSZVyTPCuHW058yCs9Nj0394uUkNyFHS813nOmK9UgUdBdaprJ5PPsBgsQIpxADTsTkbaMMonykem6qdw=="
+        "resolved": "10.0.15",
+        "contentHash": "KczR2nV7ooeimtZxAawPht/FJUHnX+uoWy7y4pba+iaRQBwUM2NwtiqZg+/FpZDHUf2RkkzveGkhMTWDNzmDUA=="
       },
       "PenguinConverters.CandyStore": {
         "type": "Transitive",
-        "resolved": "3.5.0.4",
-        "contentHash": "9jP3ZGlqXq6MAwx31OP2UgJASKlxtJZzCECRfDJ/dQL542nyhXpQhiyyOh7o6f0Fye90xyus+e0oLijksVzGiA=="
+        "resolved": "3.5.1.2",
+        "contentHash": "cyCbQy0Zr7XCFVkNDOlEsq/4R77Z3lTBj6ipsHhvyoBZk6YdU5LLyYxLQeP0Hq+HlNIZ4PbGmqmFgtczaLnPAw=="
       },
       "PenguinConverters.Keyra.Core": {
         "type": "Transitive",
-        "resolved": "3.5.0.4",
-        "contentHash": "J7TWeysRkGhlp5a8jmaJExd/5kC5CZx3IfwSi/WUHlg/1rZi/+AsetoaoJwItrsBJHWa42PIo4aopNGeq1WUxQ==",
+        "resolved": "3.5.1.2",
+        "contentHash": "s57kMRLfvwTw1eW30nOAS7yeyl00No37yH7hu7FDVQ3z5JwZwmVm6XJ/H4NGZcUahdzyd6cmPsgCKzW4yX9Pqw==",
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "9.0.20",
-          "PenguinConverters.CandyStore": "3.5.0.4"
+          "PenguinConverters.CandyStore": "3.5.1.2"
         }
       }
     },
     "net10.0/linux-x64": {
       "PenguinConverters.CandyStore": {
         "type": "Transitive",
-        "resolved": "3.5.0.4",
-        "contentHash": "9jP3ZGlqXq6MAwx31OP2UgJASKlxtJZzCECRfDJ/dQL542nyhXpQhiyyOh7o6f0Fye90xyus+e0oLijksVzGiA=="
+        "resolved": "3.5.1.2",
+        "contentHash": "cyCbQy0Zr7XCFVkNDOlEsq/4R77Z3lTBj6ipsHhvyoBZk6YdU5LLyYxLQeP0Hq+HlNIZ4PbGmqmFgtczaLnPAw=="
       }
     },
     "net10.0/win-x64": {
       "PenguinConverters.CandyStore": {
         "type": "Transitive",
-        "resolved": "3.5.0.4",
-        "contentHash": "9jP3ZGlqXq6MAwx31OP2UgJASKlxtJZzCECRfDJ/dQL542nyhXpQhiyyOh7o6f0Fye90xyus+e0oLijksVzGiA=="
+        "resolved": "3.5.1.2",
+        "contentHash": "cyCbQy0Zr7XCFVkNDOlEsq/4R77Z3lTBj6ipsHhvyoBZk6YdU5LLyYxLQeP0Hq+HlNIZ4PbGmqmFgtczaLnPAw=="
       }
     }
   }
