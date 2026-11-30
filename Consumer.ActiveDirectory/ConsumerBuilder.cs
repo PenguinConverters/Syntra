@@ -1,6 +1,9 @@
+using System.DirectoryServices.Protocols;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Keyra;
 using PenguinConverters.Keyra.Settings;
+using PenguinConverters.Syntra.ActiveDirectory;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 using PenguinConverters.Syntra.Core.Target;
 using PenguinConverters.Syntra.Consumer.ActiveDirectory.Target;
 
@@ -63,29 +66,61 @@ public class ConsumerBuilder : IConsumerBuilder
     }
 
     /// <summary>
-    /// Builds the LDAP connection using the consumer configuration and credentials.
-    /// Uses <see cref="PenguinConverters.Syntra.ActiveDirectory"/> for connection management.
+    /// Builds the LDAP connection from the consumer configuration and credentials. The connection
+    /// is opened by the consumer on its first request.
     /// </summary>
     private void BuildConnection()
     {
         Configuration? config = _consumer.Configuration;
         if (config is null) return;
 
+        if (string.IsNullOrWhiteSpace(config.ServerName) || string.IsNullOrWhiteSpace(config.BaseDN))
+        {
+            _logger?.LogError("An LDAP connection requires both ServerName and BaseDN to be configured.");
+            return;
+        }
+
         _logger?.LogTrace(
             "Building LDAP connection to {Server}:{Port} with BaseDN '{BaseDN}'.",
             config.ServerName, config.Port, config.BaseDN);
 
-        // In a real implementation, this creates a PenguinConverters.Syntra.ActiveDirectory.Connection
-        // using the ConnectionBuilder pattern:
-        //   new ConnectionBuilder()
-        //       .AddDomainController(config.ServerName)
-        //       .AddBaseDN(config.BaseDN)
-        //       .AddPort(config.Port)
-        //       .AddAuthType(config.AuthType)
-        //       .AddCredentials(username, password)  // Secret values from the configuration
-        //       .AddDecryptor(_decryptor)            // discloses them when they are protected
-        //       .AddSchemaDecoders()
-        //       .Build();
+        ConnectionBuilder builder = _logger is null
+            ? new ConnectionBuilder()
+            : new ConnectionBuilder(_logger);
+
+        builder
+            .AddDomainController(config.ServerName.Trim())
+            .AddBaseDN(config.BaseDN.Trim())
+            .AddPort(config.Port)
+            .SetSecureSocketLayer(config.SecureSocketLayer)
+            .SetPageSize(config.PageSize)
+            .SetTimeout(TimeSpan.FromSeconds(config.TimeoutSeconds > 0 ? config.TimeoutSeconds : Connection.DefaultTimeoutSeconds))
+            .SetVendor(ParseOrDefault(config.LdapClientVendor, LdapClientVendor.Auto))
+            .AddAuthType(ParseOrDefault(config.AuthType, AuthType.Negotiate))
+            .SetSearchScope(ParseOrDefault(config.SearchScope, SearchScope.Subtree));
+
+        if (config.Username is not null && config.Password is not null)
+        {
+            builder.AddCredentials(config.Username, config.Password);
+
+            if (_decryptor is not null)
+                builder.AddDecryptor(_decryptor);
+        }
+
+        _consumer.Connection = builder.Build();
+    }
+
+    /// <summary>
+    /// Parses a configured enum name, falling back to the supplied default when the value is
+    /// absent or not recognised.
+    /// </summary>
+    /// <typeparam name="T">The enum type to parse into.</typeparam>
+    /// <param name="value">The configured value.</param>
+    /// <param name="fallback">The value to use when parsing fails.</param>
+    /// <returns>The parsed enum value, or <paramref name="fallback"/>.</returns>
+    private static T ParseOrDefault<T>(string? value, T fallback) where T : struct, Enum
+    {
+        return Enum.TryParse(value, ignoreCase: true, out T parsed) ? parsed : fallback;
     }
 
     #endregion

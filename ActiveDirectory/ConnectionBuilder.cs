@@ -2,6 +2,7 @@ using System.DirectoryServices.Protocols;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Keyra;
 using PenguinConverters.Keyra.Settings;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 using PenguinConverters.Syntra.Core.Settings;
 
 namespace PenguinConverters.Syntra.ActiveDirectory;
@@ -129,12 +130,59 @@ public class ConnectionBuilder
     /// A dictionary mapping attribute names to decoder functions.
     /// </param>
     /// <returns>This builder for chaining.</returns>
-    public ConnectionBuilder AddSchemaDecoders(Dictionary<string, Func<byte[], object?>> decoders)
+    public ConnectionBuilder AddSchemaDecoders(Dictionary<string, Func<byte[][], object?>> decoders)
     {
-        foreach (KeyValuePair<string, Func<byte[], object?>> kvp in decoders)
+        foreach (KeyValuePair<string, Func<byte[][], object?>> kvp in decoders)
         {
-            _connection.EncodersByName[kvp.Key] = kvp.Value;
+            _connection.DecodersByName[kvp.Key] = kvp.Value;
         }
+        return this;
+    }
+
+    /// <summary>
+    /// Adds or replaces the decoder of one attribute, overriding what the schema declares for it.
+    /// </summary>
+    /// <param name="attributeName">The attribute name.</param>
+    /// <param name="decoder">The decoder receiving every value of the attribute.</param>
+    /// <returns>This builder for chaining.</returns>
+    public ConnectionBuilder AddDecoder(string attributeName, Func<byte[][], object?> decoder)
+    {
+        _connection.AddDecoder(attributeName, decoder);
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the LDAP client library the session is carried by.
+    /// </summary>
+    /// <param name="vendor">
+    /// The client library; <see cref="LdapClientVendor.Auto"/> selects by operating system.
+    /// </param>
+    /// <returns>This builder for chaining.</returns>
+    public ConnectionBuilder SetVendor(LdapClientVendor vendor)
+    {
+        _connection.Vendor = vendor;
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the function that creates the LDAP client, replacing the built-in clients.
+    /// </summary>
+    /// <param name="clientFactory">The function creating a client for a vendor.</param>
+    /// <returns>This builder for chaining.</returns>
+    public ConnectionBuilder SetClientFactory(Func<LdapClientVendor, ILdapClient> clientFactory)
+    {
+        _connection.ClientFactory = clientFactory;
+        return this;
+    }
+
+    /// <summary>
+    /// Sets the longest a single request may take.
+    /// </summary>
+    /// <param name="timeout">The request timeout.</param>
+    /// <returns>This builder for chaining.</returns>
+    public ConnectionBuilder SetTimeout(TimeSpan timeout)
+    {
+        _connection.Timeout = timeout;
         return this;
     }
 

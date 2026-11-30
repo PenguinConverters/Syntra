@@ -111,6 +111,10 @@ Target:
 Schedule: "0 */4 * * *"
 ```
 
+The Active Directory connector - LDAP client per operating system, attribute casting and its
+overrides, deleted objects, relationships and the write-back consumer - is described in
+[active-directory.md](active-directory.md).
+
 Everything inside `Source` and `Target` is handed to the connector named by `Type` as
 written; the host itself reads only `Type`. The name in `ObjectNamespace` (the file name
 when it is not set) is passed to the target as well, where `Consumer.AzureSQL` names its

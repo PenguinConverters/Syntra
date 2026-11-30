@@ -1,6 +1,6 @@
 using System.DirectoryServices.Protocols;
 
-namespace PenguinConverters.Syntra.ActiveDirectory;
+namespace PenguinConverters.Syntra.ActiveDirectory.Ldap;
 
 /// <summary>
 /// Provides Task-based (TAP) wrappers over the APM methods exposed by <see cref="LdapConnection"/>.

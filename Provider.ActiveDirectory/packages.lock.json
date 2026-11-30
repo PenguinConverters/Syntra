@@ -2,6 +2,11 @@
   "version": 1,
   "dependencies": {
     "net10.0": {
+      "Microsoft.Bcl.AsyncInterfaces": {
+        "type": "Transitive",
+        "resolved": "10.0.15",
+        "contentHash": "FgW54xgaEM6RGqJQxJpxYJ9RzqXyCtZya77B1VdAJLIepgwuTLvbwdcJgyJNbD7gHiYEnbiI/u0P8x1xBTbU0A=="
+      },
       "Microsoft.Extensions.DependencyInjection.Abstractions": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -14,6 +19,22 @@
         "dependencies": {
           "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.0",
           "System.Diagnostics.DiagnosticSource": "11.0.0"
+        }
+      },
+      "Microsoft.Extensions.ObjectPool": {
+        "type": "Transitive",
+        "resolved": "8.0.11",
+        "contentHash": "6ApKcHNJigXBfZa6XlDQ8feJpq7SG1ogZXg6M4FiNzgd6irs3LUAzo0Pfn4F2ZI9liGnH1XIBR/OtSbZmJAV5w=="
+      },
+      "Novell.Directory.Ldap.NETStandard": {
+        "type": "Transitive",
+        "resolved": "4.1.0",
+        "contentHash": "TKYw9ErtpSpnNsD59zDWNyG+I7vNnrjx3MVtJfPC0fTJRX3ABfMUG7dEaEbzaIhvDWsoyCUMcoJiakew+96RsA==",
+        "dependencies": {
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.15",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.15",
+          "Microsoft.Extensions.ObjectPool": "8.0.11"
         }
       },
       "PenguinConverters.CandyStore": {
@@ -58,6 +79,7 @@
       "PenguinConverters.Syntra.ActiveDirectory": {
         "type": "Project",
         "dependencies": {
+          "Novell.Directory.Ldap.NETStandard": "[4.1.0, )",
           "PenguinConverters.Syntra.Core": "[1.0.0, )",
           "System.DirectoryServices.Protocols": "[11.0.*, )"
         }

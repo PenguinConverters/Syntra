@@ -15,4 +15,8 @@
     <ProjectReference Include="..\ActiveDirectory\ActiveDirectory.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PenguinConverters.Syntra.Consumer.ActiveDirectory.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -1,9 +1,8 @@
 using System.DirectoryServices.Protocols;
-using System.Net;
-using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Keyra;
 using PenguinConverters.Syntra.ActiveDirectory;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 using PenguinConverters.Syntra.Core.Source;
 using PenguinConverters.Syntra.Provider.ActiveDirectory.Source;
 
@@ -88,8 +87,9 @@ public class ProviderBuilder : IProviderBuilder
     }
 
     /// <summary>
-    /// Builds the LDAP connection using the provider configuration and credentials.
-    /// Uses <see cref="PenguinConverters.Syntra.ActiveDirectory"/> for connection management.
+    /// Builds the LDAP connection from the provider configuration and credentials. The connection
+    /// is not opened here: the provider opens it when retrieval begins, after it has expanded the
+    /// configured server name into its domain controllers and selected one.
     /// </summary>
     private void BuildConnection()
     {
@@ -110,18 +110,14 @@ public class ProviderBuilder : IProviderBuilder
             ? new ConnectionBuilder()
             : new ConnectionBuilder(_logger);
 
-        // The configured name is usually the domain itself, which resolves to every DC behind it.
-        // Expanding it here gives the provider the candidate list it needs to honour DC affinity.
-        foreach (string domainController in ResolveDomainControllers(config.ServerName))
-        {
-            builder.AddDomainController(domainController);
-        }
-
         builder
-            .AddBaseDN(config.BaseDN)
+            .AddDomainController(config.ServerName.Trim())
+            .AddBaseDN(config.BaseDN.Trim())
             .AddPort(config.Port)
             .SetSecureSocketLayer(config.SecureSocketLayer)
             .SetPageSize(config.PageSize)
+            .SetTimeout(TimeSpan.FromSeconds(config.TimeoutSeconds > 0 ? config.TimeoutSeconds : Connection.DefaultTimeoutSeconds))
+            .SetVendor(ParseOrDefault(config.LdapClientVendor, LdapClientVendor.Auto))
             .AddAuthType(ParseOrDefault(config.AuthType, AuthType.Negotiate))
             .SetSearchScope(ParseOrDefault(config.SearchScope, SearchScope.Subtree));
 
@@ -134,59 +130,7 @@ public class ProviderBuilder : IProviderBuilder
         }
 
         _provider.Connection = builder.Build();
-
-        // Resolve DC affinity via state
-        _provider.TryGetPreferredLdapServer(out _);
     }
-
-    /// <summary>
-    /// Expands a DNS name into the host names of every server behind it, so that a domain name
-    /// yields its domain controllers rather than a single endpoint.
-    /// </summary>
-    /// <param name="serverName">The configured server or domain DNS name.</param>
-    /// <returns>
-    /// The resolved host names, or the configured name itself when it cannot be expanded.
-    /// </returns>
-    private List<string> ResolveDomainControllers(string serverName)
-    {
-        List<string> domainControllers = new List<string>();
-        HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        try
-        {
-            foreach (IPAddress address in Dns.GetHostAddresses(serverName))
-            {
-                string? hostName = Dns.GetHostEntry(address).HostName;
-
-                if (!string.IsNullOrWhiteSpace(hostName) && seen.Add(hostName))
-                {
-                    domainControllers.Add(hostName);
-                }
-            }
-        }
-        catch (SocketException ex)
-        {
-            _logger?.LogWarning(
-                ex, "Could not expand '{Server}' into domain controllers; using it as configured.", serverName);
-        }
-        catch (ArgumentException ex)
-        {
-            _logger?.LogWarning(
-                ex, "'{Server}' is not a resolvable host name; using it as configured.", serverName);
-        }
-
-        if (domainControllers.Count == 0)
-        {
-            domainControllers.Add(serverName);
-        }
-
-        _logger?.LogTrace(
-            "Resolved '{Server}' to {Count} domain controller(s): {DomainControllers}",
-            serverName, domainControllers.Count, string.Join(", ", domainControllers));
-
-        return domainControllers;
-    }
-
     /// <summary>
     /// Parses a configured enum name, falling back to the supplied default when the value is
     /// absent or not recognised.

@@ -1,0 +1,217 @@
+# Syntra - Active Directory Connector
+
+Three projects make up the Active Directory connector:
+
+| Project | Role |
+|---|---|
+| `ActiveDirectory` | LDAP library: connection, paged search, range retrieval, schema casting, writes |
+| `Provider.ActiveDirectory` | Source connector: objects or relationships, full and delta |
+| `Consumer.ActiveDirectory` | Destination connector: creates and updates objects, maintains memberships |
+
+## LDAP client per operating system
+
+The library talks to the directory through one of two LDAP clients behind a common interface
+(`ILdapClient`), selected by `LdapClientVendor`:
+
+| Value | Client | Binds as | LDAPS |
+|---|---|---|---|
+| `Auto` (default) | `Microsoft` on Windows, `Novell` on Linux and Unix | | |
+| `Microsoft` | `System.DirectoryServices.Protocols` | Negotiate / Kerberos, including the service account when no user name is configured | Through the native LDAP library of the operating system |
+| `Novell` | `Novell.Directory.Ldap.NETStandard` (managed) | User name and password only | Through the .NET TLS stack, validated against the trust store of the operating system |
+
+A host on Linux or Unix therefore needs no native LDAP library and no setting to reach a domain
+controller over LDAPS, but it does need `Username` and `Password`: the Novell client cannot bind
+as the account the process runs under. `AuthType` is ignored by the Novell client. Give the user
+name in a form a simple bind accepts - `user@corp.example.com` or `CORP\user`.
+
+Setting `LdapClientVendor: Microsoft` on Linux or `Novell` on Windows forces the other client.
+
+## Provider
+
+```yaml
+Source:
+  Type: "PenguinConverters.Syntra.Provider.ActiveDirectory"
+  ServerName: "corp.example.com"          # a domain controller, or the domain
+  BaseDN: "DC=corp,DC=example,DC=com"
+  Port: 636
+  SecureSocketLayer: true
+  LdapFilter: "(&(objectCategory=person)(objectClass=user))"
+  SearchScope: Subtree                    # Base | OneLevel | Subtree
+  AuthType: Negotiate
+  LdapClientVendor: Auto                  # Auto | Microsoft | Novell
+  PageSize: 300
+  TimeoutSeconds: 600
+  Username: { Value: "svc-syntra@corp.example.com" }
+  Password: { Value: "<ciphertext>", Protected: true }
+  DeltaDeletions: false
+  LdapFilterDeleted: "(objectClass=user)"
+  Attributes:
+    description: { MultiValue: false }
+    lastLogonTimestamp: { Type: FileTime }
+```
+
+### Domain controller selection
+
+`ServerName` is expanded through DNS into the hosts behind it and each is probed for its RootDSE.
+The first that answers is used, and its `objectGUID` and `highestCommittedUSN` are stored in the
+synchronization state. On the next run the domain controller with that `objectGUID` is preferred,
+because a USN watermark is only meaningful on the domain controller that issued it. When that
+domain controller cannot be found, another is adopted and the run is a full pass.
+
+When no address of the name answers as a domain controller, the Microsoft client on Windows asks
+the domain controller locator for one. The Novell client connects to names as given, so on Linux
+and Unix name a domain controller, or a name whose addresses are domain controllers.
+
+### Full and delta
+
+A run is a delta when the provider is handed the state of a previous run; otherwise it is a full
+pass. A delta searches `(&(<LdapFilter>)(uSNChanged>=<watermark>))`. Every entity is classified
+`Created` when its `uSNCreated` is at or above the watermark and `Updated` otherwise.
+
+A retrieval that cannot be completed throws. It never ends as though the result were complete,
+because a consumer reconciling deletions would take every object it was not shown for deleted. The
+state is not updated by a failed run.
+
+### Deleted objects
+
+A full pass reports no deletions; the consumer reconciles them. A delta reports them only when
+`DeltaDeletions: true`. It then searches the deleted objects container of the domain with
+`(&(<LdapFilterDeleted>)(isDeleted=*)(uSNChanged>=<watermark>))` and returns each tombstone in the
+`Deleted` state. The account needs permission to read that container, which a domain grants to
+administrators only unless it is delegated.
+
+A tombstone keeps few attributes. `objectCategory` is not among them, so write
+`LdapFilterDeleted` against `objectClass`. A tombstone is no longer below the container it was
+deleted from; one whose `lastKnownParent` lies outside `BaseDN` is passed over. Identify rows by
+`objectGUID` on the consumer side, since the distinguished name of a tombstone is not the one the
+object had.
+
+### Attribute casting
+
+The provider reads the directory schema once per run and casts every attribute by what the schema
+declares:
+
+| `attributeSyntax` | Surfaced as |
+|---|---|
+| `2.5.5.8` Boolean | `bool` |
+| `2.5.5.9` Integer, Enumeration | `int` |
+| `2.5.5.16` Large integer | `long` |
+| `2.5.5.11` UTC / generalized time | UTC `DateTime` |
+| `2.5.5.17` SID | `S-1-…` text |
+| `2.5.5.10` Octet string, `2.5.5.15` security descriptor | Base64 text |
+| everything else | text |
+
+`objectGUID` is surfaced as GUID text. An attribute the schema declares single-valued is a
+scalar; one it declares multi-valued is always an array, also when an object holds one value. That
+keeps the type of a property the same from object to object.
+
+`Attributes` overrides the schema per attribute:
+
+| Setting | Effect |
+|---|---|
+| `MultiValue: false` | Surface the first value of a multi-valued attribute as a scalar |
+| `MultiValue: true` | Surface a single-valued attribute as an array |
+| `Type` | `String`, `Boolean`, `Integer`, `LargeInteger`, `DateTime`, `FileTime`, `Guid`, `Sid`, `Base64`, `Bytes` |
+
+`FileTime` turns the 64-bit timestamps of `lastLogonTimestamp`, `pwdLastSet` or `accountExpires`
+into a UTC `DateTime`, and the values that mean never into `null`.
+
+A host that needs more than a type and a shape registers a function. It receives every value of
+the attribute as the bytes the server sent, and takes precedence over the schema and over
+`Attributes`:
+
+```csharp
+provider.AddAttributeDecoder("proxyAddresses", values => values
+    .Select(value => Encoding.UTF8.GetString(value))
+    .FirstOrDefault(address => address.StartsWith("SMTP:", StringComparison.Ordinal))?[5..]);
+```
+
+`SchemaProvider.Scalar(...)`, `SchemaProvider.Array(...)` and `SchemaProvider.Flatten(...)` compose
+such a function from the built-in per-value decoders.
+
+### Relationships
+
+With a relationship configured the provider returns one entity per link instead of one per
+object, with the properties `parent` and `child`:
+
+```yaml
+Source:
+  LdapFilter: "(&(objectCategory=group)(objectClass=group))"
+  Relationships:
+    - Attribute: member
+```
+
+A full pass reads the link attribute through range retrieval, however many values a server
+returns per request. With `Delta: true` it reads `msDS-ReplValueMetaData` instead, which keeps one
+entry per value ever written: a value changed since the watermark is returned `Created` when its
+version is odd and `Deleted` when it is even.
+
+## Consumer
+
+```yaml
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.ActiveDirectory"
+  ServerName: "dc01.corp.example.com"
+  BaseDN: "OU=Managed,DC=corp,DC=example,DC=com"
+  LdapFilter: "(objectClass=group)"
+  DistinguishedName: "CN=<%displayName%>,OU=Managed,DC=corp,DC=example,DC=com"
+  Create: true
+  Update: true
+  DeleteObjects: false
+  Threshold: 10
+  Properties:
+    sAMAccountName: { Value: "<%mailNickname%>", PrimaryKey: true }
+    objectClass:    { Value: "group", Immutable: true }
+    description:    { Value: "<%description%>" }
+```
+
+Connection settings are those of the provider. `BaseDN` and `LdapFilter` are the boundary of
+everything the consumer reads, writes or removes.
+
+### Matching and writing
+
+Every single-valued `PrimaryKey` property becomes one term of the filter an entity is matched
+with: `(&<LdapFilter>(sAMAccountName=…))`. Values are escaped. A property marked `Guid: true` is
+searched and written in its 16-byte form.
+
+| The filter matches | The consumer |
+|---|---|
+| no object | creates it under `DistinguishedName` when `Create` is on, with every property that renders a value |
+| one object | replaces each attribute whose values differ, when `Update` is on |
+| several objects | writes nothing for the entity and records the run as failed |
+
+Primary keys and `Immutable` properties are written at creation only. A property the entity
+holds no value for is left as the directory has it; a template with a placeholder the entity
+cannot fill renders nothing. An entity in the `Deleted` state deletes its object only when
+`DeleteObjects` is on.
+
+### Memberships
+
+A multi-valued primary key makes each entity one value of that attribute on the matched object:
+
+```yaml
+  Properties:
+    sAMAccountName: { Value: "<%groupName%>", PrimaryKey: true }
+    member:         { Value: "<%memberDistinguishedName%>", PrimaryKey: true, Array: true }
+```
+
+A delta adds the value as the entity arrives, or removes it when the entity is `Deleted`. A full
+synchronization collects the values and reconciles when the source stream has ended: every object
+in scope gains the values it lacks and loses the values the source did not deliver. An object in
+scope that the source delivered nothing for loses all of them. Objects are never created from a
+membership.
+
+### Reconciliation safeguards
+
+- Nothing is reconciled unless the source stream ended without an error and no write failed.
+- Removals are refused as a whole when they exceed `Threshold` percent of what is in scope
+  (default 10). An entry for `Delete` under `Thresholds` takes precedence. The run is then
+  recorded as failed; additions have already been applied.
+- With `DeleteObjects: true` a full synchronization deletes the objects in scope the source did
+  not deliver, under the same threshold. It is off by default.
+
+## Not covered
+
+- `nTSecurityDescriptor` is surfaced as Base64. It is not decoded into access control entries.
+- The Novell client does not locate domain controllers through DNS service records.
+- Renaming or moving an existing object is not done: `distinguishedName` is used at creation only.

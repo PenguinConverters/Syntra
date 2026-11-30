@@ -1,9 +1,13 @@
 using System.DirectoryServices.Protocols;
+using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Syntra.ActiveDirectory;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 using PenguinConverters.Syntra.Core.Entities;
 using PenguinConverters.Syntra.Core.Types;
 using PenguinConverters.Syntra.Provider.ActiveDirectory.Settings;
@@ -19,7 +23,15 @@ namespace PenguinConverters.Syntra.Provider.ActiveDirectory;
 /// When relationships are configured, the provider streams parent/child link entities
 /// instead of objects, sourcing link changes from value-level replication metadata.
 /// </summary>
-public class Provider : Core.Source.Provider
+/// <remarks>
+/// Attribute values are cast to the type and shape the directory schema declares: an attribute
+/// the schema declares single-valued is surfaced as a scalar, one it declares multi-valued as an
+/// array. <see cref="Source.Configuration.Attributes"/> and <see cref="AddAttributeDecoder"/>
+/// override the schema per attribute.
+/// A retrieval that cannot be completed throws. It never ends as though the result were complete,
+/// because a consumer reconciling deletions would take every object it was not shown for deleted.
+/// </remarks>
+public class Provider : Core.Source.Provider, IAsyncDisposable
 {
     #region Constants
 
@@ -29,17 +41,8 @@ public class Provider : Core.Source.Provider
     public const string LdapFilterPatternChanged = "(&({0})(uSNChanged>={1}))";
 
     /// <summary>
-    /// LDAP filter pattern for deleted objects in delta sync. It wraps the configured
-    /// <see cref="Source.Configuration.LdapFilter"/>, which is what a tombstone search must be
-    /// scoped by.
+    /// LDAP filter pattern restricting a filter to deleted objects.
     /// </summary>
-    /// <remarks>
-    /// Retrieval is not wired up: reading tombstones needs all three of a base DN pointing at the
-    /// <c>CN=Deleted Objects</c> container, the ShowDeleted control on the request, and read
-    /// permission on that container - the last of which is routinely withheld in hardened
-    /// environments. This pattern is kept because any implementation of that search still has to
-    /// compose the configured filter this way.
-    /// </remarks>
     public const string LdapFilterPatternDeleted = "(&({0})(isDeleted=*))";
 
     /// <summary>
@@ -89,6 +92,22 @@ public class Provider : Core.Source.Provider
     public const string LdapObjectGuidAttribute = "objectGUID";
 
     /// <summary>
+    /// The attribute a tombstone keeps to name the container the object was deleted from.
+    /// </summary>
+    public const string LdapLastKnownParentAttribute = "lastKnownParent";
+
+    /// <summary>
+    /// The attribute marking an object as deleted.
+    /// </summary>
+    public const string LdapIsDeletedAttribute = "isDeleted";
+
+    /// <summary>
+    /// The pattern addressing the deleted objects container of a naming context by its
+    /// well-known GUID.
+    /// </summary>
+    public const string LdapDeletedObjectsContainerPattern = "<WKGUID=18E2EA80684F11D2B9AA00C04F79F805,{0}>";
+
+    /// <summary>
     /// The property holding the distinguished name of the object a relationship originates from.
     /// </summary>
     public const string RelationshipParentProperty = "parent";
@@ -102,13 +121,14 @@ public class Provider : Core.Source.Provider
 
     #region Fields
 
+    private readonly Dictionary<string, Func<byte[][], object?>> _attributeDecoders = new(StringComparer.OrdinalIgnoreCase);
     private Configuration? _configuration;
     private State _state = new();
     private bool _hadErrors;
     private Connection? _connection;
-    private IDictionary<string, object>? _server;
+    private ServerInfo? _server;
     private long _highestObservedUsn;
-    private bool _decodersLoaded;
+    private bool _initialized;
 
     #endregion
 
@@ -143,6 +163,12 @@ public class Provider : Core.Source.Provider
     }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the configured server name is expanded through
+    /// DNS into the domain controllers behind it before one is selected.
+    /// </summary>
+    internal bool ResolveDomainControllers { get; set; } = true;
+
+    /// <summary>
     /// Gets a value indicating whether errors occurred during retrieval.
     /// </summary>
     public bool HadErrors => _hadErrors;
@@ -151,98 +177,224 @@ public class Provider : Core.Source.Provider
 
     #region Methods
 
+    /// <summary>
+    /// Registers the decoder of one attribute. It takes precedence over the directory schema and
+    /// over <see cref="Source.Configuration.Attributes"/>.
+    /// </summary>
+    /// <param name="attributeName">The attribute name.</param>
+    /// <param name="decoder">
+    /// The decoder. It receives every value of the attribute as the bytes the server sent and
+    /// returns what is surfaced for it.
+    /// </param>
+    /// <returns>This provider for chaining.</returns>
+    public Provider AddAttributeDecoder(string attributeName, Func<byte[][], object?> decoder)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(attributeName);
+        ArgumentNullException.ThrowIfNull(decoder);
+
+        _attributeDecoders[attributeName] = decoder;
+
+        if (_initialized && _connection is not null)
+        {
+            _connection.DecodersByName[attributeName] = decoder;
+        }
+
+        return this;
+    }
+
     /// <inheritdoc />
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the provider has no configuration or connection, when no domain controller
+    /// answers, or when an attribute override is invalid.
+    /// </exception>
+    /// <exception cref="DirectoryRequestException">Thrown when the directory fails a request.</exception>
     public override async IAsyncEnumerable<IEntity> RetrieveAsync(
         IEnumerable<string> properties,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        if (_configuration is null)
-        {
-            Logger.LogError("Active Directory provider configuration is not set.");
-            yield break;
-        }
+        await InitializeAsync(cancellationToken).ConfigureAwait(false);
 
-        if (_connection is null)
-        {
-            _hadErrors = true;
-            Logger.LogError("Active Directory provider LDAP connection is not established.");
-            yield break;
-        }
+        bool relationships = HasRelationships();
 
-        await EnsureSchemaDecodersAsync(cancellationToken).ConfigureAwait(false);
-
-        HashSet<string> requestedProperties = new HashSet<string>(properties, StringComparer.OrdinalIgnoreCase)
+        HashSet<string> requestedProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             LdapBindAttribute,
             LdapUsnChangedAttribute,
             LdapUsnCreatedAttribute
         };
 
+        if (!relationships)
+        {
+            requestedProperties.UnionWith(properties);
+        }
+
         string[] propertyList = requestedProperties.ToArray();
 
-        // The watermark of the previous run drives the delta filter and classifies everything
-        // this run produces. A watermark of zero is no watermark: there is nothing to filter
-        // against, so the run is a full pass.
         long watermark = _state.HighestCommittedUSN;
         _highestObservedUsn = watermark;
 
         Logger.LogInformation(
             "Starting {SyncType} retrieval of {Shape} from {BaseDN} with filter '{Filter}'.",
             watermark > 0 ? "delta" : "full",
-            HasRelationships() ? "relationships" : "objects",
-            _configuration.BaseDN,
+            relationships ? "relationships" : "objects",
+            _configuration!.BaseDN,
             _configuration.LdapFilter);
 
-        // Build LDAP filter: delta uses uSNChanged watermark, full uses configured filter.
-        // The configured filter is unwrapped first, because the pattern parenthesises it again.
         string ldapFilter = watermark > 0
             ? string.Format(
-                LdapFilterPatternChanged, TrimFilterParentheses(_configuration.LdapFilter), watermark)
+                CultureInfo.InvariantCulture,
+                LdapFilterPatternChanged,
+                TrimFilterParentheses(_configuration.LdapFilter),
+                watermark)
             : _configuration.LdapFilter;
 
         Logger.LogTrace(
             "Executing LDAP search with filter: {Filter} requesting {AttributeCount} attributes: {Attributes}",
             ldapFilter, propertyList.Length, string.Join(", ", propertyList));
 
-        await foreach (IEntity entity in SearchAsync(ldapFilter, propertyList, watermark, cancellationToken)
+        await foreach (IEntity entity in GuardAsync(
+            SearchAsync(ldapFilter, propertyList, watermark, cancellationToken), ldapFilter, cancellationToken)
             .ConfigureAwait(false))
         {
             yield return entity;
         }
 
-        // Update state on success
-        if (!_hadErrors)
+        if (_configuration.DeltaDeletions && watermark > 0 && !relationships)
         {
-            // The DC reported its highestCommittedUSN before the search began, so everything
-            // committed while the search ran is picked up by the next one. Only when that value
-            // is unavailable does the highest uSNChanged observed serve as the watermark.
-            long committed = ReadHighestCommittedUsn(_server);
-
-            _state.HighestCommittedUSN = committed > 0 ? committed : _highestObservedUsn;
-
-            if (_server is not null)
+            await foreach (IEntity entity in GuardAsync(
+                SearchDeletedAsync(propertyList, watermark, cancellationToken), _configuration.LdapFilterDeleted, cancellationToken)
+                .ConfigureAwait(false))
             {
-                _state.Server = ReadServerValue(_server, LdapDnsHostNameAttribute);
-                _state.ServerObjectGuid = ReadServerValue(_server, LdapObjectGuidAttribute);
+                yield return entity;
+            }
+        }
+
+        _state.HighestCommittedUSN = _server!.HighestCommittedUsn > 0
+            ? _server.HighestCommittedUsn
+            : _highestObservedUsn;
+        _state.Server = _server.DnsHostName;
+        _state.ServerObjectGuid = _server.ObjectGuid;
+
+        RawMetadata = SerializeState();
+
+        Logger.LogInformation(
+            "Synchronization state updated successfully. USN watermark {Previous} -> {Current}.",
+            watermark, _state.HighestCommittedUSN);
+    }
+
+    /// <summary>
+    /// Asynchronously closes the LDAP connection.
+    /// </summary>
+    /// <returns>A task that completes when the connection is closed.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        Connection? connection = _connection;
+        _connection = null;
+
+        if (connection is not null)
+        {
+            await connection.DisposeAsync().ConfigureAwait(false);
+        }
+
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Prepares the provider for retrieval once: selects the domain controller the watermark
+    /// belongs to, and installs the attribute decoders.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>A task that completes when the provider is ready to search.</returns>
+    private async Task InitializeAsync(CancellationToken cancellationToken)
+    {
+        if (_initialized)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_configuration is null)
+            {
+                throw new InvalidOperationException("Active Directory provider configuration is not set.");
             }
 
-            RawMetadata = SerializeState();
-            Logger.LogInformation(
-                "Synchronization state updated successfully. USN watermark {Previous} -> {Current}.",
-                watermark, _state.HighestCommittedUSN);
+            if (_connection is null)
+            {
+                throw new InvalidOperationException(
+                    "Active Directory provider LDAP connection is not established. " +
+                    "Both ServerName and BaseDN must be configured.");
+            }
+
+            await SelectServerAsync(cancellationToken).ConfigureAwait(false);
+            await InstallDecodersAsync(cancellationToken).ConfigureAwait(false);
+
+            _initialized = true;
         }
-        else
+        catch (OperationCanceledException)
         {
-            RawMetadata = null;
-            Logger.LogWarning("Errors occurred during retrieval; metadata not updated.");
+            throw;
+        }
+        catch (Exception ex)
+        {
+            RecordFailure(ex, "Active Directory provider could not be initialized.");
+            throw;
         }
     }
 
     /// <summary>
-    /// Streams the results of a single paged LDAP search as entities.
-    /// A failing page aborts this search only: the error is recorded on
-    /// <see cref="HadErrors"/> so the caller withholds the metadata update,
-    /// while the entities already produced remain valid.
+    /// Passes a stream of entities through, recording the failure of the stream before it propagates.
+    /// </summary>
+    /// <param name="source">The stream to pass through.</param>
+    /// <param name="ldapFilter">The filter of the search producing the stream, named in the log.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The entities of <paramref name="source"/>.</returns>
+    private async IAsyncEnumerable<IEntity> GuardAsync(
+        IAsyncEnumerable<IEntity> source,
+        string ldapFilter,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await using IAsyncEnumerator<IEntity> entities = source.GetAsyncEnumerator(cancellationToken);
+
+        while (true)
+        {
+            try
+            {
+                if (!await entities.MoveNextAsync().ConfigureAwait(false))
+                {
+                    break;
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                RecordFailure(ex, $"LDAP search failed for filter '{ldapFilter}'.");
+                throw;
+            }
+
+            yield return entities.Current;
+        }
+    }
+
+    /// <summary>
+    /// Records that the retrieval failed, so that the watermark is withheld.
+    /// </summary>
+    /// <param name="exception">The failure.</param>
+    /// <param name="message">The description logged with it.</param>
+    private void RecordFailure(Exception exception, string message)
+    {
+        _hadErrors = true;
+        RawMetadata = null;
+
+        Logger.LogError(exception, "{Message} The synchronization state is not updated.", message);
+    }
+
+    /// <summary>
+    /// Streams the results of a single paged LDAP search as entities, or as the link entities of
+    /// each object when relationships are configured.
     /// </summary>
     /// <param name="ldapFilter">The LDAP search filter to execute.</param>
     /// <param name="propertyList">The attributes to request for each entry.</param>
@@ -255,75 +407,115 @@ public class Provider : Core.Source.Provider
         long watermark,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        // The enumerator is stepped by hand because C# forbids `yield return` inside a
-        // try/catch: trapping the LDAP failure requires the fetch and the yield to sit
-        // in separate statements.
-        await using IAsyncEnumerator<IDictionary<string, object?>> entries = _connection!
+        bool relationships = HasRelationships();
+
+        await foreach (IDictionary<string, object?> attributes in _connection!
             .RetrieveAsync(ldapFilter, propertyList, _configuration!.BaseDN, false, cancellationToken)
-            .GetAsyncEnumerator(cancellationToken);
-
-        while (true)
+            .ConfigureAwait(false))
         {
-            IDictionary<string, object?> attributes;
-
-            try
-            {
-                if (!await entries.MoveNextAsync().ConfigureAwait(false))
-                {
-                    break;
-                }
-
-                attributes = entries.Current;
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _hadErrors = true;
-                Logger.LogError(ex, "LDAP search failed for filter '{Filter}'.", ldapFilter);
-                break;
-            }
-
             Entity entity = CreateEntity(attributes);
 
-            if (entity.Identifier is not null && HasRelationships())
+            if (!relationships)
             {
-                List<IEntity> links = [];
-
-                try
-                {
-                    links = await RetrieveAssignedValuesAsync(entity.Identifier, watermark, cancellationToken)
-                        .ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    _hadErrors = true;
-                    Logger.LogError(
-                        ex, "Failed to resolve relationships for '{Identifier}'.", entity.Identifier);
-                }
-
-                foreach (IEntity link in links)
-                {
-                    yield return link;
-                }
-
+                yield return entity;
                 continue;
             }
 
+            if (entity.Identifier is null)
+            {
+                continue;
+            }
+
+            List<IEntity> links = await RetrieveAssignedValuesAsync(entity.Identifier, watermark, cancellationToken)
+                .ConfigureAwait(false);
+
+            foreach (IEntity link in links)
+            {
+                yield return link;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Streams the objects deleted since the previous run, read from the deleted objects
+    /// container of the domain the base DN lies in.
+    /// </summary>
+    /// <remarks>
+    /// A tombstone no longer sits below the container it was deleted from, so the configured base
+    /// DN cannot scope the search. Its <c>lastKnownParent</c> does that instead: a tombstone whose
+    /// last known parent lies outside the base DN is passed over.
+    /// </remarks>
+    /// <param name="propertyList">The attributes to request for each entry.</param>
+    /// <param name="watermark">The USN watermark of the previous run.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the search.</param>
+    /// <returns>An asynchronous stream of entities in the <see cref="EntityState.Deleted"/> state.</returns>
+    private async IAsyncEnumerable<IEntity> SearchDeletedAsync(
+        string[] propertyList,
+        long watermark,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        string baseDn = _configuration!.BaseDN!;
+        string? domainDn = GetDomainDistinguishedName(baseDn);
+
+        if (domainDn is null)
+        {
+            throw new InvalidOperationException(
+                $"The base DN '{baseDn}' names no domain, so its deleted objects container cannot be addressed.");
+        }
+
+        string deletedFilter = _configuration.LdapFilterDeleted.Contains(LdapIsDeletedAttribute, StringComparison.OrdinalIgnoreCase)
+            ? _configuration.LdapFilterDeleted
+            : string.Format(
+                CultureInfo.InvariantCulture,
+                LdapFilterPatternDeleted,
+                TrimFilterParentheses(_configuration.LdapFilterDeleted));
+
+        string ldapFilter = string.Format(
+            CultureInfo.InvariantCulture, LdapFilterPatternChanged, TrimFilterParentheses(deletedFilter), watermark);
+
+        HashSet<string> requested = new HashSet<string>(propertyList, StringComparer.OrdinalIgnoreCase)
+        {
+            LdapIsDeletedAttribute,
+            LdapLastKnownParentAttribute,
+            LdapObjectGuidAttribute
+        };
+
+        string container = string.Format(CultureInfo.InvariantCulture, LdapDeletedObjectsContainerPattern, domainDn);
+
+        Logger.LogTrace("Searching deleted objects in {Container} with filter: {Filter}", container, ldapFilter);
+
+        int deleted = 0;
+
+        await foreach (IDictionary<string, object?> attributes in _connection!
+            .RetrieveAsync(ldapFilter, requested.ToArray(), container, SearchScope.OneLevel, true, cancellationToken)
+            .ConfigureAwait(false))
+        {
+            if (attributes.TryGetValue(LdapLastKnownParentAttribute, out object? lastKnownParent)
+                && lastKnownParent is string parent
+                && !IsWithin(parent, baseDn))
+            {
+                continue;
+            }
+
+            Entity entity = CreateEntity(attributes);
+            entity.State = EntityState.Deleted;
+            deleted++;
+
             yield return entity;
         }
+
+        Logger.LogInformation("Reported {Count} object(s) deleted since USN {Watermark}.", deleted, watermark);
     }
 
     /// <summary>
     /// Projects a raw LDAP entry onto an <see cref="Entity"/>, classifies it against the
     /// watermark of the previous run, and advances the watermark of the current one.
     /// </summary>
+    /// <remarks>
+    /// An object created at or after the previous watermark is new to the consumer; anything
+    /// older it has seen before. On a full pass the watermark is zero, which classifies the whole
+    /// result set as created.
+    /// </remarks>
     /// <param name="attributes">The decoded attributes of a single directory entry.</param>
     /// <returns>The entity representing the directory entry.</returns>
     private Entity CreateEntity(IDictionary<string, object?> attributes)
@@ -340,9 +532,6 @@ public class Provider : Core.Source.Provider
             _highestObservedUsn = usnChanged;
         }
 
-        // Consumers act on the state, so every entity leaves here classified. An object created
-        // at or after the previous watermark is new to the consumer; anything older it has seen
-        // before. On a full pass the watermark is zero, which makes the whole result set Created.
         entity.State = usnCreated >= _state.HighestCommittedUSN
             ? EntityState.Created
             : EntityState.Updated;
@@ -360,6 +549,8 @@ public class Provider : Core.Source.Provider
     /// ever written, each carrying the local USN of its last change and a version that is odd
     /// while the value is present and even once it has been removed. That is what makes a
     /// removed membership observable without diffing against previously stored state.
+    /// Both reads go through range retrieval, because a group can hold far more members than a
+    /// single LDAP response returns.
     /// </remarks>
     /// <param name="distinguishedName">The distinguished name of the object holding the links.</param>
     /// <param name="watermark">The USN watermark of the previous run.</param>
@@ -372,32 +563,19 @@ public class Provider : Core.Source.Provider
     {
         List<IEntity> links = [];
 
-        if (_configuration?.Relationships is null || _connection is null)
+        foreach (Relationship relationship in GetRelationships())
         {
-            return links;
-        }
-
-        foreach (Relationship relationship in _configuration.Relationships)
-        {
-            if (string.IsNullOrWhiteSpace(relationship.Attribute))
-            {
-                continue;
-            }
-
             int resolved = links.Count;
 
-            // Both reads go through range retrieval: a group can hold far more members than a
-            // single LDAP response returns.
-            if (_configuration.Delta)
+            if (_configuration!.Delta)
             {
-                List<object?> values = await _connection
-                    .RetrieveCollectionAttributeAsync(
-                        distinguishedName, ReplValueMetaData.Attribute, cancellationToken)
+                List<byte[]> values = await _connection!
+                    .RetrieveCollectionBytesAsync(distinguishedName, ReplValueMetaData.Attribute, cancellationToken)
                     .ConfigureAwait(false);
 
-                foreach (object? value in values)
+                foreach (byte[] value in values)
                 {
-                    if (!ReplValueMetaData.TryParse(value?.ToString(), out ReplValueMetaData? metaData))
+                    if (!ReplValueMetaData.TryParse(Encoding.UTF8.GetString(value), out ReplValueMetaData? metaData))
                     {
                         continue;
                     }
@@ -408,14 +586,11 @@ public class Provider : Core.Source.Provider
                         continue;
                     }
 
-                    // Unchanged since the last run: the consumer already has it.
                     if (metaData.LocalChangeUsn <= watermark)
                     {
                         continue;
                     }
 
-                    // The version increments on every write, so it is odd while the value is
-                    // present and even once it has been removed.
                     links.Add(CreateLinkEntity(
                         distinguishedName,
                         metaData.ObjectDn,
@@ -424,14 +599,13 @@ public class Provider : Core.Source.Provider
             }
             else
             {
-                List<object?> values = await _connection
-                    .RetrieveCollectionAttributeAsync(
-                        distinguishedName, relationship.Attribute, cancellationToken)
+                List<byte[]> values = await _connection!
+                    .RetrieveCollectionBytesAsync(distinguishedName, relationship.Attribute!, cancellationToken)
                     .ConfigureAwait(false);
 
-                foreach (object? value in values)
+                foreach (byte[] value in values)
                 {
-                    links.Add(CreateLinkEntity(distinguishedName, value?.ToString(), EntityState.Created));
+                    links.Add(CreateLinkEntity(distinguishedName, Encoding.UTF8.GetString(value), EntityState.Created));
                 }
             }
 
@@ -445,6 +619,8 @@ public class Provider : Core.Source.Provider
 
     /// <summary>
     /// Creates the entity representing a single relationship between two directory objects.
+    /// The identifier joins both distinguished names with a slash, which cannot appear unescaped
+    /// in either.
     /// </summary>
     /// <param name="parent">The distinguished name of the object holding the link.</param>
     /// <param name="child">The distinguished name of the object the link points at.</param>
@@ -458,12 +634,30 @@ public class Provider : Core.Source.Provider
             { RelationshipChildProperty, child }
         };
 
-        // A slash cannot appear unescaped in a distinguished name, so it separates the two
-        // halves of the composite key without ambiguity.
         return new Entity(string.Concat(parent, "/", child), properties)
         {
             State = state
         };
+    }
+
+    /// <summary>
+    /// Returns the configured relationships that name a link attribute.
+    /// </summary>
+    /// <returns>The usable relationships.</returns>
+    private IEnumerable<Relationship> GetRelationships()
+    {
+        if (_configuration?.Relationships is null)
+        {
+            yield break;
+        }
+
+        foreach (Relationship relationship in _configuration.Relationships)
+        {
+            if (!string.IsNullOrWhiteSpace(relationship.Attribute))
+            {
+                yield return relationship;
+            }
+        }
     }
 
     /// <summary>
@@ -472,40 +666,396 @@ public class Provider : Core.Source.Provider
     /// <returns><c>true</c> when relationships are configured; otherwise, <c>false</c>.</returns>
     private bool HasRelationships()
     {
-        return _configuration?.Relationships is not null
-            && _configuration.Relationships.Any(
-                relationship => !string.IsNullOrWhiteSpace(relationship.Attribute));
+        return GetRelationships().Any();
     }
 
     /// <summary>
-    /// Loads the attribute decoders from the directory schema once per provider, so that values
-    /// are surfaced as the types the schema declares instead of raw strings.
+    /// Installs the attribute decoders on the connection: those derived from the directory
+    /// schema, then the configured overrides, then the decoders registered in code.
     /// </summary>
     /// <param name="cancellationToken">A token to signal cancellation of the schema query.</param>
     /// <returns>A task that completes when the decoders have been installed.</returns>
-    private async Task EnsureSchemaDecodersAsync(CancellationToken cancellationToken)
+    private async Task InstallDecodersAsync(CancellationToken cancellationToken)
     {
-        if (_decodersLoaded || _connection is null)
+        SchemaProvider schemaProvider = new SchemaProvider(_connection!, Logger);
+
+        Dictionary<string, AttributeSchema> schema =
+            await schemaProvider.GetAttributesAsync(cancellationToken).ConfigureAwait(false);
+
+        foreach (KeyValuePair<string, Func<byte[][], object?>> decoder in SchemaProvider.CreateDecoders(schema.Values))
         {
+            _connection!.DecodersByName[decoder.Key] = decoder.Value;
+        }
+
+        _connection!.DecodersByName[LdapObjectGuidAttribute] = SchemaProvider.Scalar(SchemaProvider.DecoderObjectGUID);
+
+        if (_configuration!.Attributes is not null)
+        {
+            foreach (KeyValuePair<string, AttributeOverride> attribute in _configuration.Attributes)
+            {
+                if (attribute.Value is null)
+                {
+                    continue;
+                }
+
+                schema.TryGetValue(attribute.Key, out AttributeSchema? declared);
+
+                try
+                {
+                    _connection.DecodersByName[attribute.Key] = SchemaProvider.CreateDecoder(declared, attribute.Value);
+                }
+                catch (ArgumentException ex)
+                {
+                    throw new InvalidOperationException(
+                        $"The override of attribute '{attribute.Key}' is invalid: {ex.Message}", ex);
+                }
+            }
+        }
+
+        foreach (KeyValuePair<string, Func<byte[][], object?>> decoder in _attributeDecoders)
+        {
+            _connection.DecodersByName[decoder.Key] = decoder.Value;
+        }
+
+        Logger.LogTrace(
+            "Installed {Count} attribute decoder(s): {Schema} from the directory schema, {Configured} configured override(s), {Registered} registered in code.",
+            _connection.DecodersByName.Count,
+            schema.Count,
+            _configuration.Attributes?.Count ?? 0,
+            _attributeDecoders.Count);
+    }
+
+    /// <summary>
+    /// Selects the domain controller to search and pins the connection to it, preserving DC
+    /// affinity with the previous run.
+    /// </summary>
+    /// <remarks>
+    /// Each candidate domain controller is probed in turn for its RootDSE and server object until
+    /// one matches the objectGUID recorded by the previous run. A USN watermark is only
+    /// meaningful on the DC that issued it: falling through to a replica would silently skip
+    /// changes that have not replicated yet. When no DC matches, the one probed last is adopted
+    /// and the watermark is reset, so the retrieval that follows performs a full pass against it.
+    /// </remarks>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>A task that completes when the connection addresses the selected domain controller.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when no domain controller answers.</exception>
+    private async Task SelectServerAsync(CancellationToken cancellationToken)
+    {
+        List<string> candidates = ResolveDomainControllers
+            ? await ResolveDomainControllersAsync(_connection!.DomainControllers, cancellationToken).ConfigureAwait(false)
+            : _connection!.DomainControllers.ToList();
+
+        string? previousObjectGuid = _state.ServerObjectGuid;
+        bool matched = false;
+        ServerInfo? selected = null;
+
+        if (previousObjectGuid is null)
+        {
+            Logger.LogInformation("No previous server state found. Selecting first available DC.");
+        }
+        else
+        {
+            Logger.LogTrace("Looking for DC with objectGUID '{Guid}'.", previousObjectGuid);
+        }
+
+        foreach (string domainController in candidates)
+        {
+            ServerInfo? candidate = await ReadServerInfoAsync(domainController, cancellationToken).ConfigureAwait(false);
+
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            selected = candidate;
+
+            if (previousObjectGuid is null)
+            {
+                break;
+            }
+
+            if (string.Equals(candidate.ObjectGuid, previousObjectGuid, StringComparison.OrdinalIgnoreCase))
+            {
+                matched = true;
+                break;
+            }
+
+            Logger.LogTrace(
+                "Domain controller '{Server}' has objectGUID '{Guid}' and does not match the previous state.",
+                domainController, candidate.ObjectGuid);
+        }
+
+        if (selected is null
+            && OperatingSystem.IsWindows()
+            && PenguinConverters.Syntra.ActiveDirectory.Connection.ResolveVendor(_connection.Vendor) == LdapClientVendor.Microsoft)
+        {
+            foreach (string configured in _connection.DomainControllers.ToList())
+            {
+                Logger.LogInformation(
+                    "No address of '{Server}' answered as a domain controller. Locating a domain controller of that domain.",
+                    configured);
+
+                selected = await ReadServerInfoAsync(configured, cancellationToken, false).ConfigureAwait(false);
+
+                if (selected is not null)
+                {
+                    matched = previousObjectGuid is not null
+                        && string.Equals(selected.ObjectGuid, previousObjectGuid, StringComparison.OrdinalIgnoreCase);
+                    break;
+                }
+            }
+        }
+
+        if (selected is null)
+        {
+            throw new InvalidOperationException(
+                $"None of the domain controllers ({string.Join(", ", candidates)}) answered the RootDSE query.");
+        }
+
+        _server = selected;
+        _connection.DomainControllers.Clear();
+        _connection.DomainControllers.Add(selected.DnsHostName);
+
+        if (matched)
+        {
+            Logger.LogInformation(
+                "Preferred domain controller '{Server}' matched the previous state; DC affinity preserved.",
+                selected.DnsHostName);
+
             return;
         }
 
-        _decodersLoaded = true;
+        bool hadWatermark = _state.HighestCommittedUSN > 0;
 
-        SchemaProvider schemaProvider = new SchemaProvider(_connection, Logger);
-
-        Dictionary<string, Func<byte[], object?>> decoders =
-            await schemaProvider.GetDecodersAsync(cancellationToken).ConfigureAwait(false);
-
-        foreach (KeyValuePair<string, Func<byte[], object?>> decoder in decoders)
+        _state = new State
         {
-            _connection.EncodersByName[decoder.Key] = decoder.Value;
+            HighestCommittedUSN = 0,
+            Server = selected.DnsHostName,
+            ServerObjectGuid = selected.ObjectGuid
+        };
+
+        if (hadWatermark)
+        {
+            Logger.LogWarning(
+                "The domain controller of the previous run was not found. Selected '{Server}'; its USN sequence " +
+                "is a different one, so this retrieval performs a full pass.",
+                selected.DnsHostName);
+        }
+        else
+        {
+            Logger.LogInformation("Selected domain controller '{Server}'.", selected.DnsHostName);
+        }
+    }
+
+    /// <summary>
+    /// Expands DNS names into the host names of every server behind them, so that a domain name
+    /// yields its domain controllers rather than a single endpoint.
+    /// </summary>
+    /// <param name="serverNames">The configured server or domain DNS names.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>
+    /// The resolved host names; a name that cannot be expanded is kept as configured.
+    /// </returns>
+    private async Task<List<string>> ResolveDomainControllersAsync(
+        IReadOnlyList<string> serverNames,
+        CancellationToken cancellationToken)
+    {
+        List<string> domainControllers = [];
+        HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string serverName in serverNames)
+        {
+            int before = domainControllers.Count;
+
+            try
+            {
+                IPAddress[] addresses = await Dns.GetHostAddressesAsync(serverName, cancellationToken).ConfigureAwait(false);
+
+                foreach (IPAddress address in addresses)
+                {
+                    try
+                    {
+                        IPHostEntry host = await Dns.GetHostEntryAsync(address.ToString(), cancellationToken).ConfigureAwait(false);
+
+                        if (!string.IsNullOrWhiteSpace(host.HostName) && seen.Add(host.HostName))
+                        {
+                            domainControllers.Add(host.HostName);
+                        }
+                    }
+                    catch (SocketException ex)
+                    {
+                        Logger.LogTrace(ex, "Address {Address} of '{Server}' has no host name.", address, serverName);
+                    }
+                }
+            }
+            catch (SocketException ex)
+            {
+                Logger.LogWarning(
+                    ex, "Could not expand '{Server}' into domain controllers; using it as configured.", serverName);
+            }
+            catch (ArgumentException ex)
+            {
+                Logger.LogWarning(
+                    ex, "'{Server}' is not a resolvable host name; using it as configured.", serverName);
+            }
+
+            if (domainControllers.Count == before && seen.Add(serverName))
+            {
+                domainControllers.Add(serverName);
+            }
         }
 
-        // The schema types objectGUID as an octet string, which would surface as raw bytes.
-        _connection.EncodersByName[LdapObjectGuidAttribute] = SchemaProvider.DecoderObjectGUID;
+        Logger.LogTrace(
+            "Resolved '{Servers}' to {Count} domain controller(s): {DomainControllers}",
+            string.Join(", ", serverNames), domainControllers.Count, string.Join(", ", domainControllers));
 
-        Logger.LogTrace("Installed {Count} attribute decoder(s) from the directory schema.", decoders.Count);
+        return domainControllers;
+    }
+
+    /// <summary>
+    /// Reads the RootDSE of a single domain controller and the objectGUID of the server object it
+    /// names, producing the metadata that identifies that DC.
+    /// </summary>
+    /// <param name="domainController">The host name of the domain controller to probe.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <param name="fullyQualifiedDnsHostName">
+    /// <c>false</c> to treat <paramref name="domainController"/> as a domain name and let the
+    /// client locate one of its domain controllers.
+    /// </param>
+    /// <returns>
+    /// The server metadata, or <c>null</c> when the domain controller did not answer.
+    /// </returns>
+    private async Task<ServerInfo?> ReadServerInfoAsync(
+        string domainController,
+        CancellationToken cancellationToken,
+        bool fullyQualifiedDnsHostName = true)
+    {
+        Connection probe = _connection!.Clone();
+
+        probe.DomainControllers.Clear();
+        probe.DomainControllers.Add(domainController);
+        probe.FullyQualifiedDnsHostName = fullyQualifiedDnsHostName;
+
+        try
+        {
+            SearchEntry? rootDse = null;
+
+            await foreach (SearchEntry entry in probe
+                .SearchAsync(
+                    string.Empty,
+                    LdapFilterPatternObject,
+                    SearchScope.Base,
+                    [LdapServerNameAttribute, LdapHighestCommittedUsnAttribute, LdapDnsHostNameAttribute],
+                    false,
+                    cancellationToken)
+                .ConfigureAwait(false))
+            {
+                rootDse = entry;
+            }
+
+            if (rootDse is null)
+            {
+                Logger.LogWarning("Domain controller '{Server}' returned no RootDSE.", domainController);
+                return null;
+            }
+
+            string? serverName = ReadText(rootDse, LdapServerNameAttribute);
+            string? dnsHostName = ReadText(rootDse, LdapDnsHostNameAttribute);
+            string? objectGuid = null;
+
+            long.TryParse(
+                ReadText(rootDse, LdapHighestCommittedUsnAttribute),
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out long highestCommittedUsn);
+
+            if (serverName is not null)
+            {
+                await foreach (SearchEntry serverEntry in probe
+                    .SearchAsync(
+                        serverName,
+                        LdapFilterPatternObject,
+                        SearchScope.Base,
+                        [LdapObjectGuidAttribute, LdapDnsHostNameAttribute],
+                        false,
+                        cancellationToken)
+                    .ConfigureAwait(false))
+                {
+                    if (serverEntry.Attributes.TryGetValue(LdapObjectGuidAttribute, out byte[][]? guidValues)
+                        && guidValues.Length > 0
+                        && guidValues[0].Length == 16)
+                    {
+                        objectGuid = new Guid(guidValues[0]).ToString();
+                    }
+
+                    dnsHostName ??= ReadText(serverEntry, LdapDnsHostNameAttribute);
+                }
+            }
+
+            ServerInfo server = new ServerInfo(dnsHostName ?? domainController, objectGuid, highestCommittedUsn);
+
+            Logger.LogTrace(
+                "Probed domain controller '{Server}': objectGUID '{Guid}', highestCommittedUSN {Usn}.",
+                server.DnsHostName, server.ObjectGuid, server.HighestCommittedUsn);
+
+            return server;
+        }
+        catch (DirectoryRequestException ex)
+        {
+            Logger.LogWarning("Domain controller '{Server}' could not be probed: {Reason}", domainController, ex.Message);
+            return null;
+        }
+        finally
+        {
+            await probe.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Reads the first value of an attribute of a search entry as text.
+    /// </summary>
+    /// <param name="entry">The entry to read from.</param>
+    /// <param name="attributeName">The attribute to read.</param>
+    /// <returns>The text, or <c>null</c> when the attribute is absent or empty.</returns>
+    private static string? ReadText(SearchEntry entry, string attributeName)
+    {
+        return entry.Attributes.TryGetValue(attributeName, out byte[][]? values) && values.Length > 0
+            ? Encoding.UTF8.GetString(values[0])
+            : null;
+    }
+
+    /// <summary>
+    /// Returns the distinguished name of the domain a distinguished name lies in: its suffix
+    /// starting at the first domain component.
+    /// </summary>
+    /// <param name="distinguishedName">The distinguished name.</param>
+    /// <returns>The domain distinguished name, or <c>null</c> when there is no domain component.</returns>
+    internal static string? GetDomainDistinguishedName(string distinguishedName)
+    {
+        if (distinguishedName.StartsWith("DC=", StringComparison.OrdinalIgnoreCase))
+        {
+            return distinguishedName;
+        }
+
+        int index = distinguishedName.IndexOf(",DC=", StringComparison.OrdinalIgnoreCase);
+
+        return index < 0 ? null : distinguishedName[(index + 1)..];
+    }
+
+    /// <summary>
+    /// Determines whether a distinguished name is a container or lies within it.
+    /// </summary>
+    /// <param name="distinguishedName">The distinguished name to test.</param>
+    /// <param name="container">The distinguished name of the container.</param>
+    /// <returns><c>true</c> when the name equals the container or ends with it as a suffix of whole components.</returns>
+    internal static bool IsWithin(string distinguishedName, string container)
+    {
+        if (string.Equals(distinguishedName, container, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return distinguishedName.EndsWith("," + container, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -514,11 +1064,13 @@ public class Provider : Core.Source.Provider
     /// </summary>
     /// <param name="ldapFilter">The configured filter.</param>
     /// <returns>The filter without its outermost parentheses.</returns>
-    private static string TrimFilterParentheses(string ldapFilter)
+    internal static string TrimFilterParentheses(string ldapFilter)
     {
-        return ldapFilter.Length > 1 && ldapFilter[0] == '(' && ldapFilter[^1] == ')'
-            ? ldapFilter[1..^1]
-            : ldapFilter;
+        string trimmed = ldapFilter.Trim();
+
+        return trimmed.Length > 1 && trimmed[0] == '(' && trimmed[^1] == ')'
+            ? trimmed[1..^1]
+            : trimmed;
     }
 
     /// <summary>
@@ -538,331 +1090,8 @@ public class Provider : Core.Source.Provider
         {
             long number => number,
             int number => number,
-            _ => long.TryParse(value.ToString(), out long parsed) ? parsed : 0
+            _ => long.TryParse(value.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out long parsed) ? parsed : 0
         };
-    }
-
-    /// <summary>
-    /// Attempts to find the preferred LDAP server based on the previous synchronization state.
-    /// Ensures DC affinity by matching the <see cref="State.ServerObjectGuid"/> from the last sync run.
-    /// </summary>
-    /// <remarks>
-    /// Each configured domain controller is probed in turn for its RootDSE and server object until
-    /// one matches the objectGUID recorded by the previous run. The connection is then pinned to the
-    /// resolved DC, because a USN watermark is only meaningful on the DC that issued it: falling
-    /// through to a replica would silently skip changes that have not replicated yet. When no DC
-    /// matches, the newly selected one is adopted and the watermark is reset, so the retrieval that
-    /// follows performs a full pass against it.
-    ///
-    /// This method is synchronous for the same reason as
-    /// <see cref="PenguinConverters.Syntra.ActiveDirectory.Connection.OpenLdapConnection"/>: it runs
-    /// once while the provider is being built, and each probe is a bind plus a base-scoped lookup of
-    /// a single object.
-    /// </remarks>
-    /// <param name="serverInfo">When this method returns, contains the server metadata if found.</param>
-    /// <returns>
-    /// <c>true</c> if a domain controller matching the previous state was found;
-    /// <c>false</c> if a new DC was selected and the state was reset.
-    /// </returns>
-    public bool TryGetPreferredLdapServer(out IDictionary<string, object>? serverInfo)
-    {
-        serverInfo = null;
-
-        try
-        {
-            Logger.LogTrace("Attempting to locate preferred LDAP server...");
-
-            if (_connection is null)
-            {
-                Logger.LogWarning("No LDAP connection available to locate the preferred server.");
-                return false;
-            }
-
-            // A server already resolved during this run is authoritative; re-probing it would
-            // only re-read the RootDSE it was built from.
-            if (_server is not null)
-            {
-                serverInfo = _server;
-                return MatchesPreviousServer(_server);
-            }
-
-            string? previousObjectGuid = _state.ServerObjectGuid;
-
-            if (previousObjectGuid is null)
-            {
-                Logger.LogInformation("No previous server state found. Selecting first available DC.");
-            }
-            else
-            {
-                Logger.LogTrace("Looking for DC with objectGUID '{Guid}'.", previousObjectGuid);
-            }
-
-            foreach (string domainController in _connection.DomainControllers.ToArray())
-            {
-                IDictionary<string, object>? candidate = ReadServerInfo(domainController);
-
-                if (candidate is null)
-                {
-                    continue;
-                }
-
-                _server = candidate;
-                serverInfo = candidate;
-
-                if (previousObjectGuid is null)
-                {
-                    break;
-                }
-
-                if (MatchesPreviousServer(candidate))
-                {
-                    PinConnectionToServer(candidate);
-                    Logger.LogInformation(
-                        "Preferred domain controller '{Server}' matched the previous state; DC affinity preserved.",
-                        ReadServerValue(candidate, LdapDnsHostNameAttribute) ?? domainController);
-
-                    return true;
-                }
-
-                Logger.LogTrace(
-                    "Domain controller '{Server}' has objectGUID '{Guid}' and does not match the previous state.",
-                    domainController,
-                    ReadServerValue(candidate, LdapObjectGuidAttribute));
-            }
-
-            if (_server is null)
-            {
-                Logger.LogWarning("None of the configured domain controllers answered the RootDSE query.");
-                return false;
-            }
-
-            // A different DC means the previous watermark belongs to a USN sequence that does not
-            // exist here, so it is discarded rather than reused.
-            PinConnectionToServer(_server);
-
-            _state = new State
-            {
-                HighestCommittedUSN = 0,
-                Server = ReadServerValue(_server, LdapDnsHostNameAttribute),
-                ServerObjectGuid = ReadServerValue(_server, LdapObjectGuidAttribute)
-            };
-
-            serverInfo = _server;
-
-            Logger.LogInformation(
-                "Selected domain controller '{Server}'. No watermark carries over to it, "
-                + "so this retrieval performs a full pass.",
-                _state.Server);
-
-            return false;
-        }
-        catch (Exception ex)
-        {
-            _hadErrors = true;
-            Logger.LogError(ex, "Failed to locate preferred LDAP server.");
-            throw;
-        }
-    }
-
-    /// <summary>
-    /// Reads the RootDSE of a single domain controller and merges in the attributes of the
-    /// server object it names, producing the metadata that identifies that DC.
-    /// </summary>
-    /// <param name="domainController">The host name of the domain controller to probe.</param>
-    /// <returns>
-    /// The server metadata, or <c>null</c> when the domain controller did not answer.
-    /// </returns>
-    private IDictionary<string, object>? ReadServerInfo(string domainController)
-    {
-        using Connection probe = _connection!.Clone();
-
-        probe.DomainControllers.Clear();
-        probe.DomainControllers.Add(domainController);
-
-        try
-        {
-            LdapConnection ldapConnection = probe.OpenLdapConnection();
-
-            SearchRequest rootDseRequest = new SearchRequest(
-                null,
-                LdapFilterPatternObject,
-                SearchScope.Base,
-                LdapServerNameAttribute,
-                LdapHighestCommittedUsnAttribute,
-                LdapDnsHostNameAttribute);
-
-            SearchResponse rootDseResponse = (SearchResponse)ldapConnection.SendRequest(rootDseRequest);
-
-            if (rootDseResponse.Entries.Count == 0)
-            {
-                Logger.LogWarning("Domain controller '{Server}' returned no RootDSE.", domainController);
-                return null;
-            }
-
-            SearchResultEntry rootDse = rootDseResponse.Entries[0];
-
-            Dictionary<string, object> server = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-
-            string? serverName = ReadAttributeString(rootDse, LdapServerNameAttribute);
-            string? dnsHostName = ReadAttributeString(rootDse, LdapDnsHostNameAttribute);
-
-            if (serverName is not null)
-            {
-                server[LdapServerNameAttribute] = serverName;
-            }
-
-            if (long.TryParse(
-                ReadAttributeString(rootDse, LdapHighestCommittedUsnAttribute), out long highestCommittedUsn))
-            {
-                server[LdapHighestCommittedUsnAttribute] = highestCommittedUsn;
-            }
-
-            // The RootDSE carries no objectGUID; that lives on the server object in the
-            // configuration naming context which the RootDSE points at.
-            if (serverName is not null)
-            {
-                SearchRequest serverRequest = new SearchRequest(
-                    serverName,
-                    LdapFilterPatternObject,
-                    SearchScope.Base,
-                    LdapObjectGuidAttribute,
-                    LdapDnsHostNameAttribute);
-
-                SearchResponse serverResponse = (SearchResponse)ldapConnection.SendRequest(serverRequest);
-
-                if (serverResponse.Entries.Count > 0)
-                {
-                    SearchResultEntry serverEntry = serverResponse.Entries[0];
-
-                    Guid? objectGuid = ReadAttributeGuid(serverEntry, LdapObjectGuidAttribute);
-                    if (objectGuid.HasValue)
-                    {
-                        server[LdapObjectGuidAttribute] = objectGuid.Value.ToString();
-                    }
-
-                    dnsHostName ??= ReadAttributeString(serverEntry, LdapDnsHostNameAttribute);
-                }
-            }
-
-            server[LdapDnsHostNameAttribute] = dnsHostName ?? domainController;
-
-            Logger.LogTrace(
-                "Probed domain controller '{Server}': objectGUID '{Guid}', highestCommittedUSN {Usn}.",
-                server[LdapDnsHostNameAttribute],
-                ReadServerValue(server, LdapObjectGuidAttribute),
-                ReadHighestCommittedUsn(server));
-
-            return server;
-        }
-        catch (LdapException ex)
-        {
-            Logger.LogWarning(ex, "Domain controller '{Server}' could not be probed.", domainController);
-            return null;
-        }
-        catch (DirectoryOperationException ex)
-        {
-            Logger.LogWarning(ex, "Domain controller '{Server}' rejected the RootDSE query.", domainController);
-            return null;
-        }
-    }
-
-    /// <summary>
-    /// Determines whether the supplied server is the one recorded by the previous run.
-    /// </summary>
-    /// <param name="server">The server metadata to compare.</param>
-    /// <returns><c>true</c> when the objectGUID matches the previous state; otherwise <c>false</c>.</returns>
-    private bool MatchesPreviousServer(IDictionary<string, object> server)
-    {
-        string? objectGuid = ReadServerValue(server, LdapObjectGuidAttribute);
-
-        return objectGuid is not null
-            && string.Equals(objectGuid, _state.ServerObjectGuid, StringComparison.OrdinalIgnoreCase);
-    }
-
-    /// <summary>
-    /// Restricts the connection to the resolved domain controller, so that every subsequent
-    /// search runs against the DC the USN watermark belongs to.
-    /// </summary>
-    /// <param name="server">The resolved server metadata.</param>
-    private void PinConnectionToServer(IDictionary<string, object> server)
-    {
-        string? dnsHostName = ReadServerValue(server, LdapDnsHostNameAttribute);
-
-        if (_connection is null || dnsHostName is null)
-        {
-            return;
-        }
-
-        _connection.DomainControllers.Clear();
-        _connection.DomainControllers.Add(dnsHostName);
-    }
-
-    /// <summary>
-    /// Reads a server metadata value as a string.
-    /// </summary>
-    /// <param name="server">The server metadata.</param>
-    /// <param name="key">The metadata key to read.</param>
-    /// <returns>The value, or <c>null</c> when absent.</returns>
-    private static string? ReadServerValue(IDictionary<string, object> server, string key)
-    {
-        return server.TryGetValue(key, out object? value) ? value?.ToString() : null;
-    }
-
-    /// <summary>
-    /// Reads the highest committed USN captured from a domain controller's RootDSE.
-    /// </summary>
-    /// <param name="server">The server metadata, or <c>null</c>.</param>
-    /// <returns>The USN, or <c>0</c> when it was not captured.</returns>
-    private static long ReadHighestCommittedUsn(IDictionary<string, object>? server)
-    {
-        if (server is null || !server.TryGetValue(LdapHighestCommittedUsnAttribute, out object? value))
-        {
-            return 0;
-        }
-
-        return value is long usn ? usn : 0;
-    }
-
-    /// <summary>
-    /// Reads the first value of a directory attribute as a string.
-    /// </summary>
-    /// <param name="entry">The directory entry to read from.</param>
-    /// <param name="attributeName">The attribute to read.</param>
-    /// <returns>The first value, or <c>null</c> when the attribute is absent or empty.</returns>
-    private static string? ReadAttributeString(SearchResultEntry entry, string attributeName)
-    {
-        DirectoryAttribute? attribute = entry.Attributes[attributeName];
-
-        if (attribute is null || attribute.Count == 0)
-        {
-            return null;
-        }
-
-        string[] values = (string[])attribute.GetValues(typeof(string));
-
-        return values.Length > 0 ? values[0] : null;
-    }
-
-    /// <summary>
-    /// Reads the first value of a directory attribute as a <see cref="Guid"/>.
-    /// The value is requested as raw bytes, because the string projection of a binary
-    /// attribute is lossy.
-    /// </summary>
-    /// <param name="entry">The directory entry to read from.</param>
-    /// <param name="attributeName">The attribute to read.</param>
-    /// <returns>The GUID, or <c>null</c> when the attribute is absent or not a GUID.</returns>
-    private static Guid? ReadAttributeGuid(SearchResultEntry entry, string attributeName)
-    {
-        DirectoryAttribute? attribute = entry.Attributes[attributeName];
-
-        if (attribute is null || attribute.Count == 0)
-        {
-            return null;
-        }
-
-        byte[][] values = (byte[][])attribute.GetValues(typeof(byte[]));
-
-        return values.Length > 0 && values[0].Length == 16 ? new Guid(values[0]) : null;
     }
 
     /// <summary>
@@ -888,10 +1117,23 @@ public class Provider : Core.Source.Provider
     /// <summary>
     /// Serializes the current synchronization state to a byte array.
     /// </summary>
+    /// <returns>The state as UTF-8 encoded JSON.</returns>
     private byte[] SerializeState()
     {
         return Encoding.UTF8.GetBytes(JsonSerializer.Serialize(_state));
     }
+
+    #endregion
+
+    #region Nested Types
+
+    /// <summary>
+    /// Identifies one domain controller and the point its USN sequence had reached when it was probed.
+    /// </summary>
+    /// <param name="DnsHostName">The DNS host name of the domain controller.</param>
+    /// <param name="ObjectGuid">The objectGUID of its server object, or <c>null</c> when it could not be read.</param>
+    /// <param name="HighestCommittedUsn">The highest USN committed, or <c>0</c> when it could not be read.</param>
+    private sealed record ServerInfo(string DnsHostName, string? ObjectGuid, long HighestCommittedUsn);
 
     #endregion
 }
