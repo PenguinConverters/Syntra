@@ -210,6 +210,27 @@ membership.
 - With `DeleteObjects: true` a full synchronization deletes the objects in scope the source did
   not deliver, under the same threshold. It is off by default.
 
+## Tests against a live directory
+
+`Provider.ActiveDirectory.Tests` holds a fixture in the `Integration` category that reads the
+domain the machine belongs to. It only reads, so any member of the domain can run it, and it is
+ignored on a machine that reaches no domain controller.
+
+```bash
+dotnet test Provider.ActiveDirectory.Tests --filter "TestCategory=Integration"
+```
+
+| Variable | Replaces |
+|---|---|
+| `SYNTRA_TEST_AD_SERVER` | The domain of the machine |
+| `SYNTRA_TEST_AD_BASEDN` | The naming context derived from the domain name |
+| `SYNTRA_TEST_AD_PORT` | `389`; `636` selects LDAPS |
+| `SYNTRA_TEST_AD_USERNAME`, `SYNTRA_TEST_AD_PASSWORD` | The account of the process |
+
+The test of the Novell client runs only with a user name and password, since that client cannot
+bind as the account of the process. On Windows it also compares its result with that of the
+Microsoft client.
+
 ## Not covered
 
 - `nTSecurityDescriptor` is surfaced as Base64. It is not decoded into access control entries.
