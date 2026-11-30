@@ -4,13 +4,20 @@ using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 
 namespace PenguinConverters.Syntra.ActiveDirectory;
 
 /// <summary>
-/// Queries the Active Directory schema naming context to discover attribute definitions
-/// and provides decoder functions that map LDAP syntax types to .NET types.
+/// Reads the attribute definitions of the Active Directory schema and turns them into decoders
+/// that cast the bytes of an attribute to the .NET type and shape the schema declares.
 /// </summary>
+/// <remarks>
+/// A decoder receives every value of one attribute and returns what is surfaced for it: a scalar
+/// for an attribute the schema declares single-valued, an array for one it declares multi-valued,
+/// whatever number of values an object happens to hold. A decoder registered for an attribute
+/// name on <see cref="Connection.DecodersByName"/> replaces the one derived here.
+/// </remarks>
 public class SchemaProvider
 {
     #region Constants
@@ -24,9 +31,32 @@ public class SchemaProvider
     /// <summary>The SID structure stores the sub-authority count in a single byte, but Windows caps it at 15.</summary>
     private const int SidMaximumSubAuthorityCount = 15;
 
+    /// <summary>The RootDSE attribute naming the schema partition.</summary>
+    private const string SchemaNamingContextAttribute = "schemaNamingContext";
+
+    /// <summary>The filter selecting every attribute definition that declares a syntax.</summary>
+    private const string AttributeSchemaFilter = "(&(objectClass=attributeSchema)(oMSyntax=*)(attributeSyntax=*))";
+
+    /// <summary>The schema attribute holding the name an attribute is addressed by over LDAP.</summary>
+    private const string DisplayNameAttribute = "lDAPDisplayName";
+
+    /// <summary>The schema attribute holding the number that refines the attribute syntax.</summary>
+    private const string OMSyntaxAttribute = "oMSyntax";
+
+    /// <summary>The schema attribute holding the syntax object identifier.</summary>
+    private const string AttributeSyntaxAttribute = "attributeSyntax";
+
+    /// <summary>The schema attribute stating whether an attribute holds one value only.</summary>
+    private const string SingleValuedAttribute = "isSingleValued";
+
+    /// <summary>The largest file time that still denotes a point in time rather than never.</summary>
+    private const long FileTimeNever = 0x7FFFFFFFFFFFFFFF;
+
     #endregion
 
     #region Fields
+
+    private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, true);
 
     private readonly Connection _connection;
     private readonly ILogger _logger;
@@ -51,144 +81,291 @@ public class SchemaProvider
     #region Methods
 
     /// <summary>
-    /// Asynchronously queries the AD schema to build a dictionary of attribute decoders.
-    /// Each decoder maps a raw LDAP byte array to the appropriate .NET type
-    /// based on the attribute's <c>oMSyntax</c> and <c>attributeSyntax</c> values.
+    /// Asynchronously reads every attribute definition of the directory schema.
     /// </summary>
     /// <param name="cancellationToken">A token to signal cancellation of the schema query.</param>
-    /// <returns>
-    /// A dictionary mapping attribute names (case-insensitive) to decoder functions.
-    /// </returns>
-    public async Task<Dictionary<string, Func<byte[], object?>>> GetDecodersAsync(
+    /// <returns>The attribute definitions keyed by LDAP display name, compared without regard to case.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the server does not name a schema partition.</exception>
+    /// <exception cref="DirectoryRequestException">Thrown when the schema cannot be read.</exception>
+    public async Task<Dictionary<string, AttributeSchema>> GetAttributesAsync(CancellationToken cancellationToken = default)
+    {
+        Dictionary<string, AttributeSchema> attributes = new Dictionary<string, AttributeSchema>(StringComparer.OrdinalIgnoreCase);
+
+        string? schemaNamingContext = null;
+
+        await foreach (SearchEntry rootDse in _connection
+            .SearchAsync(string.Empty, "(objectClass=*)", SearchScope.Base, [SchemaNamingContextAttribute], false, cancellationToken)
+            .ConfigureAwait(false))
+        {
+            schemaNamingContext = ReadText(rootDse, SchemaNamingContextAttribute);
+        }
+
+        if (string.IsNullOrEmpty(schemaNamingContext))
+        {
+            throw new InvalidOperationException(
+                "The directory server did not name a schema partition, so the attribute definitions cannot be read.");
+        }
+
+        string[] schemaAttributes = [DisplayNameAttribute, OMSyntaxAttribute, AttributeSyntaxAttribute, SingleValuedAttribute];
+
+        await foreach (SearchEntry entry in _connection
+            .SearchAsync(schemaNamingContext, AttributeSchemaFilter, SearchScope.OneLevel, schemaAttributes, false, cancellationToken)
+            .ConfigureAwait(false))
+        {
+            string? name = ReadText(entry, DisplayNameAttribute);
+            string? attributeSyntax = ReadText(entry, AttributeSyntaxAttribute);
+
+            if (string.IsNullOrEmpty(name)
+                || string.IsNullOrEmpty(attributeSyntax)
+                || !int.TryParse(ReadText(entry, OMSyntaxAttribute), NumberStyles.Integer, CultureInfo.InvariantCulture, out int omSyntax))
+            {
+                continue;
+            }
+
+            bool isSingleValued = string.Equals(
+                ReadText(entry, SingleValuedAttribute), "TRUE", StringComparison.OrdinalIgnoreCase);
+
+            attributes[name] = new AttributeSchema(
+                name, attributeSyntax, omSyntax, isSingleValued, MapType(attributeSyntax, omSyntax));
+        }
+
+        _logger.LogInformation("Loaded {Count} attribute definition(s) from the directory schema.", attributes.Count);
+
+        return attributes;
+    }
+
+    /// <summary>
+    /// Asynchronously reads the directory schema and builds one decoder per attribute, casting to
+    /// the type and shape the schema declares.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation of the schema query.</param>
+    /// <returns>A dictionary mapping attribute names (case-insensitive) to decoder functions.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the server does not name a schema partition.</exception>
+    /// <exception cref="DirectoryRequestException">Thrown when the schema cannot be read.</exception>
+    public async Task<Dictionary<string, Func<byte[][], object?>>> GetDecodersAsync(
         CancellationToken cancellationToken = default)
     {
-        Dictionary<string, Func<byte[], object?>> decoders = new Dictionary<string, Func<byte[], object?>>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, AttributeSchema> attributes = await GetAttributesAsync(cancellationToken).ConfigureAwait(false);
 
-        try
+        return CreateDecoders(attributes.Values);
+    }
+
+    /// <summary>
+    /// Builds one decoder per attribute definition.
+    /// </summary>
+    /// <param name="attributes">The attribute definitions.</param>
+    /// <returns>A dictionary mapping attribute names (case-insensitive) to decoder functions.</returns>
+    public static Dictionary<string, Func<byte[][], object?>> CreateDecoders(IEnumerable<AttributeSchema> attributes)
+    {
+        ArgumentNullException.ThrowIfNull(attributes);
+
+        Dictionary<string, Func<byte[][], object?>> decoders =
+            new Dictionary<string, Func<byte[][], object?>>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (AttributeSchema attribute in attributes)
         {
-            LdapConnection ldapConnection = _connection.OpenLdapConnection();
-
-            // Query RootDSE for schema naming context
-            SearchRequest rootDseRequest = new SearchRequest(
-                null,
-                "(objectClass=*)",
-                SearchScope.Base,
-                "schemaNamingContext");
-
-            SearchResponse rootDseResponse = await ldapConnection
-                .SendRequestAsync<SearchResponse>(rootDseRequest, cancellationToken)
-                .ConfigureAwait(false);
-
-            if (rootDseResponse.Entries.Count == 0)
-            {
-                _logger.LogWarning("Could not retrieve RootDSE");
-                return decoders;
-            }
-
-            string? schemaNc = rootDseResponse.Entries[0].Attributes["schemaNamingContext"][0]?.ToString();
-
-            if (string.IsNullOrEmpty(schemaNc))
-            {
-                _logger.LogWarning("Schema naming context is empty");
-                return decoders;
-            }
-
-            // Query all attributeSchema objects
-            SearchRequest schemaRequest = new SearchRequest(
-                schemaNc,
-                "(objectClass=attributeSchema)",
-                SearchScope.OneLevel,
-                "lDAPDisplayName", "oMSyntax", "attributeSyntax");
-
-            PageResultRequestControl pageControl = new PageResultRequestControl(1000);
-            schemaRequest.Controls.Add(pageControl);
-
-            while (true)
-            {
-                SearchResponse schemaResponse = await ldapConnection
-                    .SendRequestAsync<SearchResponse>(schemaRequest, cancellationToken)
-                    .ConfigureAwait(false);
-
-                foreach (SearchResultEntry entry in schemaResponse.Entries)
-                {
-                    string? displayName = entry.Attributes["lDAPDisplayName"]?[0]?.ToString();
-                    if (string.IsNullOrEmpty(displayName))
-                    {
-                        continue;
-                    }
-
-                    string? omSyntaxStr = entry.Attributes["oMSyntax"]?[0]?.ToString();
-                    string? attributeSyntax = entry.Attributes["attributeSyntax"]?[0]?.ToString();
-
-                    if (!int.TryParse(omSyntaxStr, out int omSyntax))
-                    {
-                        continue;
-                    }
-
-                    Func<byte[], object?>? decoder = MapDecoder(omSyntax, attributeSyntax);
-                    if (decoder is not null)
-                    {
-                        decoders[displayName] = decoder;
-                    }
-                }
-
-                PageResultResponseControl? pageResponse = schemaResponse.Controls
-                    .OfType<PageResultResponseControl>()
-                    .FirstOrDefault();
-
-                if (pageResponse is null || pageResponse.Cookie.Length == 0)
-                {
-                    break;
-                }
-
-                pageControl.Cookie = pageResponse.Cookie;
-            }
-
-            _logger.LogInformation("Loaded {Count} attribute decoders from schema", decoders.Count);
-        }
-        catch (OperationCanceledException)
-        {
-            // Cancellation is not a schema failure; let the caller observe it.
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Failed to load schema decoders");
+            decoders[attribute.Name] = CreateDecoder(attribute.Type, attribute.IsSingleValued);
         }
 
         return decoders;
     }
 
     /// <summary>
-    /// Maps an oMSyntax and attributeSyntax combination to the appropriate decoder function.
+    /// Maps an attribute syntax and its refining <c>oMSyntax</c> to the representation its values are cast to.
     /// </summary>
-    /// <param name="omSyntax">The oMSyntax value from the AD schema.</param>
-    /// <param name="attributeSyntax">The attributeSyntax OID from the AD schema.</param>
-    /// <returns>A decoder function, or <c>null</c> if no mapping exists.</returns>
-    private static Func<byte[], object?>? MapDecoder(int omSyntax, string? attributeSyntax)
+    /// <param name="attributeSyntax">The <c>attributeSyntax</c> object identifier.</param>
+    /// <param name="omSyntax">The <c>oMSyntax</c> number.</param>
+    /// <returns>The representation; <see cref="AttributeType.String"/> for every syntax that is textual on the wire.</returns>
+    public static AttributeType MapType(string? attributeSyntax, int omSyntax)
     {
-        return omSyntax switch
+        return attributeSyntax switch
         {
-            // Boolean
-            1 => DecoderBoolean,
-            // Integer (Enumeration / Integer)
-            2 or 10 => DecoderInteger,
-            // LargeInteger
-            65 when attributeSyntax == "2.5.5.16" => DecoderLargeInteger,
-            // Generalized Time / UTC Time
-            24 or 23 => DecoderDateTime,
-            // Octet String - special handling based on attributeSyntax
-            4 when attributeSyntax == "2.5.5.10" => DecoderOctetString,
-            // Object Identifier (String)
-            6 => DecoderUnicode,
-            // Unicode String / Case-Ignore String / Printable String / DN String
-            64 or 20 or 19 or 12 => DecoderUnicode,
-            // NT Security Descriptor
-            66 => DecoderOctetString,
-            // SID
-            4 when attributeSyntax == "2.5.5.17" => DecoderObjectSID,
+            "2.5.5.8" => AttributeType.Boolean,
+            "2.5.5.9" => AttributeType.Integer,
+            "2.5.5.16" => AttributeType.LargeInteger,
+            "2.5.5.11" => AttributeType.DateTime,
+            "2.5.5.17" => AttributeType.Sid,
+            "2.5.5.10" => AttributeType.Base64,
+            "2.5.5.15" => AttributeType.Base64,
+            _ => AttributeType.String
+        };
+    }
+
+    /// <summary>
+    /// Returns the function that casts a single value to a representation.
+    /// </summary>
+    /// <param name="type">The representation to cast to.</param>
+    /// <returns>The function casting one value.</returns>
+    public static Func<byte[], object?> GetElementDecoder(AttributeType type)
+    {
+        return type switch
+        {
+            AttributeType.Boolean => DecoderBoolean,
+            AttributeType.Integer => DecoderInteger,
+            AttributeType.LargeInteger => DecoderLargeInteger,
+            AttributeType.DateTime => DecoderDateTime,
+            AttributeType.FileTime => DecoderFileTime,
+            AttributeType.Guid => DecoderObjectGUID,
+            AttributeType.Sid => DecoderObjectSID,
+            AttributeType.Base64 => DecoderBase64,
+            AttributeType.Bytes => DecoderOctetString,
             _ => DecoderUnicode
         };
+    }
+
+    /// <summary>
+    /// Builds the decoder of an attribute from its representation and shape.
+    /// </summary>
+    /// <param name="type">The representation each value is cast to.</param>
+    /// <param name="singleValued">
+    /// <c>true</c> to surface the first value as a scalar; <c>false</c> to surface every value as an array.
+    /// </param>
+    /// <returns>The decoder.</returns>
+    public static Func<byte[][], object?> CreateDecoder(AttributeType type, bool singleValued)
+    {
+        Func<byte[], object?> element = GetElementDecoder(type);
+
+        return singleValued ? Scalar(element) : Array(element);
+    }
+
+    /// <summary>
+    /// Builds a decoder that surfaces the first value of an attribute as a scalar.
+    /// </summary>
+    /// <param name="element">The function casting one value.</param>
+    /// <returns>A decoder returning the cast first value, or <c>null</c> when the attribute holds none.</returns>
+    public static Func<byte[][], object?> Scalar(Func<byte[], object?> element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        return values => values.Length == 0 ? null : element(values[0]);
+    }
+
+    /// <summary>
+    /// Builds a decoder that surfaces every value of an attribute as an array, whatever their number.
+    /// </summary>
+    /// <param name="element">The function casting one value.</param>
+    /// <returns>A decoder returning an <see cref="T:object[]"/> with one cast element per value.</returns>
+    public static Func<byte[][], object?> Array(Func<byte[], object?> element)
+    {
+        ArgumentNullException.ThrowIfNull(element);
+
+        return values =>
+        {
+            object?[] result = new object?[values.Length];
+
+            for (int index = 0; index < values.Length; index++)
+            {
+                result[index] = element(values[index]);
+            }
+
+            return result;
+        };
+    }
+
+    /// <summary>
+    /// Wraps a decoder so that it surfaces only the first element of what the decoder returns.
+    /// </summary>
+    /// <param name="decoder">The decoder to flatten.</param>
+    /// <returns>A decoder returning a scalar.</returns>
+    public static Func<byte[][], object?> Flatten(Func<byte[][], object?> decoder)
+    {
+        ArgumentNullException.ThrowIfNull(decoder);
+
+        return values =>
+        {
+            object? decoded = decoder(values);
+
+            return decoded is object?[] array ? array.FirstOrDefault() : decoded;
+        };
+    }
+
+    /// <summary>
+    /// Applies an override to the decoder of an attribute.
+    /// </summary>
+    /// <param name="schema">The definition the schema declares for the attribute, or <c>null</c> when it declares none.</param>
+    /// <param name="attributeOverride">The override to apply.</param>
+    /// <returns>The decoder honouring the override, falling back to the schema for what it leaves unset.</returns>
+    /// <exception cref="ArgumentException">Thrown when the override names an unknown <see cref="AttributeType"/>.</exception>
+    public static Func<byte[][], object?> CreateDecoder(AttributeSchema? schema, AttributeOverride attributeOverride)
+    {
+        ArgumentNullException.ThrowIfNull(attributeOverride);
+
+        AttributeType type = schema?.Type ?? AttributeType.String;
+
+        if (!string.IsNullOrWhiteSpace(attributeOverride.Type)
+            && !Enum.TryParse(attributeOverride.Type, true, out type))
+        {
+            throw new ArgumentException(
+                $"'{attributeOverride.Type}' is not an attribute type. Use one of: {string.Join(", ", Enum.GetNames<AttributeType>())}.",
+                nameof(attributeOverride));
+        }
+
+        bool singleValued = attributeOverride.MultiValue.HasValue
+            ? !attributeOverride.MultiValue.Value
+            : schema?.IsSingleValued ?? false;
+
+        return CreateDecoder(type, singleValued);
+    }
+
+    /// <summary>
+    /// Decodes an attribute the schema says nothing about: each value becomes text when its bytes
+    /// are well-formed UTF-8 and Base64 otherwise, surfaced as a scalar for one value and as an
+    /// array for several.
+    /// </summary>
+    /// <param name="values">Every value of the attribute.</param>
+    /// <returns>The decoded value or values, or <c>null</c> when the attribute holds none.</returns>
+    public static object? DecodeDefault(byte[][] values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+
+        if (values.Length == 0)
+        {
+            return null;
+        }
+
+        if (values.Length == 1)
+        {
+            return DecodeTextOrBase64(values[0]);
+        }
+
+        object?[] result = new object?[values.Length];
+
+        for (int index = 0; index < values.Length; index++)
+        {
+            result[index] = DecodeTextOrBase64(values[index]);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Decodes one value as text when its bytes are well-formed UTF-8, and as Base64 otherwise.
+    /// </summary>
+    /// <param name="bytes">The raw attribute value.</param>
+    /// <returns>The text or the Base64 form of the value.</returns>
+    private static string DecodeTextOrBase64(byte[] bytes)
+    {
+        try
+        {
+            return StrictUtf8.GetString(bytes);
+        }
+        catch (ArgumentException)
+        {
+            return Convert.ToBase64String(bytes);
+        }
+    }
+
+    /// <summary>
+    /// Reads the first value of an attribute of a search entry as text.
+    /// </summary>
+    /// <param name="entry">The entry to read from.</param>
+    /// <param name="attributeName">The attribute to read.</param>
+    /// <returns>The text, or <c>null</c> when the attribute is absent or empty.</returns>
+    private static string? ReadText(SearchEntry entry, string attributeName)
+    {
+        return entry.Attributes.TryGetValue(attributeName, out byte[][]? values) && values.Length > 0
+            ? Encoding.UTF8.GetString(values[0])
+            : null;
     }
 
     /// <summary>
@@ -206,22 +383,62 @@ public class SchemaProvider
     /// Decodes a byte array to a 32-bit integer.
     /// </summary>
     /// <param name="bytes">The raw attribute value.</param>
-    /// <returns>An integer value.</returns>
+    /// <returns>An integer value, or the text itself when it is not a 32-bit number.</returns>
     public static object? DecoderInteger(byte[] bytes)
     {
         string value = Encoding.UTF8.GetString(bytes);
-        return int.TryParse(value, out int result) ? result : 0;
+        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int result) ? result : value;
     }
 
     /// <summary>
     /// Decodes a byte array to a 64-bit integer (large integer).
     /// </summary>
     /// <param name="bytes">The raw attribute value.</param>
-    /// <returns>A long value.</returns>
+    /// <returns>A long value, or the text itself when it is not a 64-bit number.</returns>
     public static object? DecoderLargeInteger(byte[] bytes)
     {
         string value = Encoding.UTF8.GetString(bytes);
-        return long.TryParse(value, out long result) ? result : 0L;
+        return long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long result) ? result : value;
+    }
+
+    /// <summary>
+    /// Decodes a byte array holding a 64-bit file time, as <c>lastLogonTimestamp</c>,
+    /// <c>pwdLastSet</c> and <c>accountExpires</c> do, to a UTC <see cref="DateTime"/>.
+    /// </summary>
+    /// <param name="bytes">The raw attribute value.</param>
+    /// <returns>
+    /// The point in time, or <c>null</c> for <c>0</c> and for the largest value, both of which the
+    /// directory uses to mean never.
+    /// </returns>
+    public static object? DecoderFileTime(byte[] bytes)
+    {
+        string value = Encoding.UTF8.GetString(bytes);
+
+        if (!long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out long fileTime)
+            || fileTime <= 0
+            || fileTime >= FileTimeNever)
+        {
+            return null;
+        }
+
+        try
+        {
+            return DateTime.FromFileTimeUtc(fileTime);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Decodes a byte array to Base64 text, which survives every serialization a value passes through.
+    /// </summary>
+    /// <param name="bytes">The raw attribute value.</param>
+    /// <returns>The Base64 text.</returns>
+    public static object? DecoderBase64(byte[] bytes)
+    {
+        return Convert.ToBase64String(bytes);
     }
 
     /// <summary>

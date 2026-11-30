@@ -1,5 +1,6 @@
 using PenguinConverters.Keyra.Settings;
-using PenguinConverters.Syntra.Core.Settings;
+using PenguinConverters.Syntra.ActiveDirectory;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 
 namespace PenguinConverters.Syntra.Provider.ActiveDirectory.Source;
 
@@ -27,6 +28,11 @@ public class Configuration
     public const string DefaultLdapFilterDeleted = "isDeleted=*";
 
     /// <summary>
+    /// LDAP filter pattern restricting a filter to deleted objects.
+    /// </summary>
+    public const string LdapFilterDeletedPattern = "(&({0})(isDeleted=*))";
+
+    /// <summary>
     /// Default LDAP page size for paged result queries.
     /// </summary>
     public const int DefaultPageSize = 300;
@@ -41,7 +47,8 @@ public class Configuration
     public string? BaseDN { get; set; }
 
     /// <summary>
-    /// Gets or sets the fully qualified domain name of the LDAP server.
+    /// Gets or sets the fully qualified domain name of the LDAP server, or of the domain, which
+    /// resolves to every domain controller behind it.
     /// </summary>
     public string? ServerName { get; set; }
 
@@ -52,14 +59,25 @@ public class Configuration
     public int Port { get; set; } = DefaultPort;
 
     /// <summary>
-    /// Gets or sets the LDAP search filter used for full synchronization.
+    /// Gets or sets the LDAP search filter selecting the objects to synchronize.
     /// </summary>
     public string LdapFilter { get; set; } = DefaultLdapFilter;
 
     /// <summary>
-    /// Gets or sets the LDAP search filter for locating deleted objects in delta sync.
+    /// Gets or sets the LDAP search filter selecting deleted objects when
+    /// <see cref="DeltaDeletions"/> is enabled. A filter that does not mention <c>isDeleted</c> is
+    /// restricted to deleted objects. A tombstone keeps only a few attributes, so a filter on
+    /// <c>objectCategory</c> matches none; filter on <c>objectClass</c> instead.
     /// </summary>
     public string LdapFilterDeleted { get; set; } = DefaultLdapFilterDeleted;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether a delta run also reports the objects deleted since
+    /// the previous run, read from the deleted objects container of the domain. The account needs
+    /// permission to read that container. A full run reports no deletions; the consumer
+    /// reconciles them.
+    /// </summary>
+    public bool DeltaDeletions { get; set; }
 
     /// <summary>
     /// Gets or sets the LDAP username credential.
@@ -87,9 +105,17 @@ public class Configuration
 
     /// <summary>
     /// Gets or sets the LDAP authentication type (Negotiate, Basic, etc.).
-    /// Defaults to <c>Negotiate</c>.
+    /// Defaults to <c>Negotiate</c>. The Novell client binds with user name and password
+    /// whatever this is set to.
     /// </summary>
     public string AuthType { get; set; } = "Negotiate";
+
+    /// <summary>
+    /// Gets or sets the LDAP client library: <c>Auto</c>, <c>Microsoft</c> or <c>Novell</c>.
+    /// <c>Auto</c>, the default, uses the Microsoft client on Windows and the Novell client on
+    /// Linux and Unix.
+    /// </summary>
+    public string LdapClientVendor { get; set; } = nameof(PenguinConverters.Syntra.ActiveDirectory.Ldap.LdapClientVendor.Auto);
 
     /// <summary>
     /// Gets or sets the LDAP query page size.
@@ -98,10 +124,23 @@ public class Configuration
     public int PageSize { get; set; } = DefaultPageSize;
 
     /// <summary>
+    /// Gets or sets the longest a single LDAP request may take, in seconds.
+    /// Defaults to <c>600</c>.
+    /// </summary>
+    public int TimeoutSeconds { get; set; } = Connection.DefaultTimeoutSeconds;
+
+    /// <summary>
     /// Gets or sets a value indicating whether SSL is enabled on the LDAP connection.
     /// Defaults to <c>true</c>.
     /// </summary>
     public bool SecureSocketLayer { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the per-attribute overrides of what the directory schema declares, keyed by
+    /// attribute name. An override decides whether an attribute is surfaced as a scalar or as an
+    /// array, and which type its values are cast to.
+    /// </summary>
+    public Dictionary<string, AttributeOverride>? Attributes { get; set; }
 
     /// <summary>
     /// Gets or sets the relationship definitions for resolving nested group memberships
@@ -125,7 +164,7 @@ public class Relationship
     public string? LdapFilter { get; set; }
 
     /// <summary>
-    /// Gets or sets the attribute name to load from related objects.
+    /// Gets or sets the name of the link attribute whose values are resolved into relationships.
     /// </summary>
     public string? Attribute { get; set; }
 

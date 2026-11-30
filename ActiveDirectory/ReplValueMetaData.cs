@@ -53,20 +53,20 @@ public class ReplValueMetaData
     public int Version { get; set; }
 
     /// <summary>
-    /// Gets or sets the time of the last originating change in file time format.
+    /// Gets or sets the time of the last originating change, as ISO 8601 text.
     /// </summary>
     [XmlElement("ftimeLastOriginatingChange")]
     public string? LastOriginatingChangeTime { get; set; }
 
     /// <summary>
-    /// Gets or sets the time this value was created in file time format.
+    /// Gets or sets the time this value was created, as ISO 8601 text.
     /// </summary>
     [XmlElement("ftimeCreated")]
     public string? CreatedTime { get; set; }
 
     /// <summary>
-    /// Gets or sets the time this value was deleted in file time format.
-    /// A value of <c>0</c> indicates the value has not been deleted.
+    /// Gets or sets the time this value was deleted, as ISO 8601 text.
+    /// <c>1601-01-01T00:00:00Z</c> indicates the value has not been deleted.
     /// </summary>
     [XmlElement("ftimeDeleted")]
     public string? DeletedTime { get; set; }
@@ -100,15 +100,7 @@ public class ReplValueMetaData
     /// </summary>
     public bool IsDeleted
     {
-        get
-        {
-            if (string.IsNullOrWhiteSpace(DeletedTime))
-            {
-                return false;
-            }
-
-            return long.TryParse(DeletedTime, out long deletedFileTime) && deletedFileTime > 0;
-        }
+        get => ReplicationTime.TryParse(DeletedTime, out _);
     }
 
     #endregion
@@ -134,7 +126,7 @@ public class ReplValueMetaData
 
         try
         {
-            using StringReader reader = new StringReader(value);
+            using StringReader reader = new StringReader(value.Trim('\0', ' ', '\t', '\r', '\n'));
             metaData = (ReplValueMetaData?)Serializer.Deserialize(reader);
 
             return metaData is not null;
@@ -152,24 +144,7 @@ public class ReplValueMetaData
     /// <returns>The parsed <see cref="DateTime"/>, or <c>null</c> if the value cannot be parsed.</returns>
     public DateTime? GetLastOriginatingChangeDateTime()
     {
-        if (string.IsNullOrWhiteSpace(LastOriginatingChangeTime))
-        {
-            return null;
-        }
-
-        if (long.TryParse(LastOriginatingChangeTime, out long fileTime) && fileTime > 0)
-        {
-            try
-            {
-                return DateTime.FromFileTimeUtc(fileTime);
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        return null;
+        return ReplicationTime.TryParse(LastOriginatingChangeTime, out DateTime timestamp) ? timestamp : null;
     }
 
     #endregion

@@ -64,6 +64,11 @@
         "resolved": "2.23.0",
         "contentHash": "nWArUZTdU7iqZLycLKWe0TDms48KKGE6pONH2terYNa8REXiqixrMOkf1sk5DHGMaUTqONU2YkS4SAXBhLStgw=="
       },
+      "Microsoft.Bcl.AsyncInterfaces": {
+        "type": "Transitive",
+        "resolved": "10.0.15",
+        "contentHash": "FgW54xgaEM6RGqJQxJpxYJ9RzqXyCtZya77B1VdAJLIepgwuTLvbwdcJgyJNbD7gHiYEnbiI/u0P8x1xBTbU0A=="
+      },
       "Microsoft.CodeCoverage": {
         "type": "Transitive",
         "resolved": "18.12.0",
@@ -87,6 +92,11 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.0",
           "System.Diagnostics.DiagnosticSource": "11.0.0"
         }
+      },
+      "Microsoft.Extensions.ObjectPool": {
+        "type": "Transitive",
+        "resolved": "8.0.11",
+        "contentHash": "6ApKcHNJigXBfZa6XlDQ8feJpq7SG1ogZXg6M4FiNzgd6irs3LUAzo0Pfn4F2ZI9liGnH1XIBR/OtSbZmJAV5w=="
       },
       "Microsoft.Testing.Extensions.Telemetry": {
         "type": "Transitive",
@@ -147,6 +157,17 @@
           "Microsoft.TestPlatform.ObjectModel": "18.12.0"
         }
       },
+      "Novell.Directory.Ldap.NETStandard": {
+        "type": "Transitive",
+        "resolved": "4.1.0",
+        "contentHash": "TKYw9ErtpSpnNsD59zDWNyG+I7vNnrjx3MVtJfPC0fTJRX3ABfMUG7dEaEbzaIhvDWsoyCUMcoJiakew+96RsA==",
+        "dependencies": {
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.15",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.15",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.15",
+          "Microsoft.Extensions.ObjectPool": "8.0.11"
+        }
+      },
       "PenguinConverters.CandyStore": {
         "type": "Transitive",
         "resolved": "3.5.1.2",
@@ -194,6 +215,7 @@
       "PenguinConverters.Syntra.ActiveDirectory": {
         "type": "Project",
         "dependencies": {
+          "Novell.Directory.Ldap.NETStandard": "[4.1.0, )",
           "PenguinConverters.Syntra.Core": "[1.0.0, )",
           "System.DirectoryServices.Protocols": "[11.0.*, )"
         }

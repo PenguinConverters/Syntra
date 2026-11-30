@@ -1,27 +1,53 @@
 using System.DirectoryServices.Protocols;
+using System.Globalization;
 using System.Net;
 using System.Runtime.CompilerServices;
-using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PenguinConverters.Keyra;
 using PenguinConverters.Keyra.Settings;
-using PenguinConverters.Syntra.Core.Settings;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 using PenguinConverters.Syntra.Core.Types;
 
 namespace PenguinConverters.Syntra.ActiveDirectory;
 
 /// <summary>
-/// Provides LDAP connectivity to Active Directory using <see cref="System.DirectoryServices.Protocols"/>.
-/// Supports paged search, attribute modification, range retrieval, and credential validation.
+/// Provides LDAP connectivity to Active Directory: paged search, range retrieval of large
+/// attributes, object creation, attribute modification, deletion and credential validation.
 /// </summary>
-public class Connection : IDisposable
+/// <remarks>
+/// The session is carried by an <see cref="ILdapClient"/>. <see cref="LdapClientVendor.Auto"/>
+/// selects the Microsoft client on Windows and the Novell client everywhere else, so a host on
+/// Linux or Unix reaches the directory over LDAPS without a native LDAP library.
+/// One session is opened on first use and reused for every operation until the connection is disposed.
+/// </remarks>
+public class Connection : IAsyncDisposable, IDisposable
 {
+    #region Constants
+
+    /// <summary>
+    /// The default longest duration of a single request, in seconds.
+    /// </summary>
+    public const int DefaultTimeoutSeconds = 600;
+
+    /// <summary>
+    /// The filter matching any object, used for base-scoped reads of one entry.
+    /// </summary>
+    private const string AnyObjectFilter = "(objectClass=*)";
+
+    /// <summary>
+    /// The attribute option that marks a partial set of values.
+    /// </summary>
+    private const string RangeOption = ";range=";
+
+    #endregion
+
     #region Fields
 
-    private LdapConnection? _ldapConnection;
-    private bool _disposed;
     private readonly ILogger _logger;
+    private readonly SemaphoreSlim _openLock = new SemaphoreSlim(1, 1);
+    private ILdapClient? _client;
+    private bool _disposed;
 
     #endregion
 
@@ -54,7 +80,7 @@ public class Connection : IDisposable
     public string BaseSearchDn { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the list of domain controllers to connect to.
+    /// Gets or sets the list of domain controllers. The session is opened against the first.
     /// </summary>
     public List<string> DomainControllers { get; set; } = [];
 
@@ -64,7 +90,7 @@ public class Connection : IDisposable
     public int Port { get; set; } = 636;
 
     /// <summary>
-    /// Gets or sets the page size for paged LDAP search results.
+    /// Gets or sets the page size for paged LDAP search results; <c>0</c> disables paging.
     /// </summary>
     public int PageSize { get; set; } = 1000;
 
@@ -74,7 +100,8 @@ public class Connection : IDisposable
     public bool SecureSocketLayer { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets the authentication type for the LDAP connection.
+    /// Gets or sets the authentication type for the LDAP connection. The Novell client binds with
+    /// a user name and password whatever this is set to.
     /// </summary>
     public AuthType AuthenticationType { get; set; } = AuthType.Negotiate;
 
@@ -87,6 +114,29 @@ public class Connection : IDisposable
     /// Gets or sets the referral chasing behavior.
     /// </summary>
     public ReferralChasingOptions ReferralChasingOptions { get; set; } = ReferralChasingOptions.None;
+
+    /// <summary>
+    /// Gets or sets the longest a single request may take.
+    /// </summary>
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(DefaultTimeoutSeconds);
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the first domain controller names one host.
+    /// <c>false</c> lets the Microsoft client on Windows treat the name as a domain and locate one
+    /// of its domain controllers; the Novell client always connects to the name as given.
+    /// </summary>
+    public bool FullyQualifiedDnsHostName { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the LDAP client library the session is carried by.
+    /// </summary>
+    public LdapClientVendor Vendor { get; set; } = LdapClientVendor.Auto;
+
+    /// <summary>
+    /// Gets or sets the function that creates the LDAP client for a vendor. <c>null</c> creates the
+    /// built-in client of the vendor.
+    /// </summary>
+    public Func<LdapClientVendor, ILdapClient>? ClientFactory { get; set; }
 
     /// <summary>
     /// Gets or sets the username credential as a <see cref="Secret"/>.
@@ -105,25 +155,115 @@ public class Connection : IDisposable
     public Decryptor? Decryptor { get; set; }
 
     /// <summary>
-    /// Gets the dictionary of attribute encoders keyed by attribute name.
-    /// Used to decode LDAP attribute values to .NET types.
+    /// Gets the decoders keyed by attribute name. A decoder receives every value of the attribute
+    /// as the bytes the server sent and returns what is surfaced for it.
     /// </summary>
-    public Dictionary<string, Func<byte[], object?>> EncodersByName { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, Func<byte[][], object?>> DecodersByName { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
-    /// Gets the dictionary of attribute encoders keyed by OID or syntax type.
-    /// Used as a fallback when no name-specific encoder is found.
+    /// Gets or sets the decoder applied to an attribute that has none registered by name.
     /// </summary>
-    public Dictionary<string, Func<byte[], object?>> EncodersByType { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Func<byte[][], object?> DefaultDecoder { get; set; } = SchemaProvider.DecodeDefault;
 
     #endregion
 
     #region Methods
 
     /// <summary>
-    /// Asynchronously streams directory entries matching the specified LDAP filter using paged search.
-    /// Each page is fetched as the previous one is consumed, so callers never wait for the
-    /// full result set to materialize.
+    /// Resolves <see cref="LdapClientVendor.Auto"/> to the client used on the current operating system.
+    /// </summary>
+    /// <param name="vendor">The configured vendor.</param>
+    /// <returns>
+    /// <paramref name="vendor"/> itself when it names a client; otherwise
+    /// <see cref="LdapClientVendor.Microsoft"/> on Windows and <see cref="LdapClientVendor.Novell"/> elsewhere.
+    /// </returns>
+    public static LdapClientVendor ResolveVendor(LdapClientVendor vendor)
+    {
+        if (vendor != LdapClientVendor.Auto)
+        {
+            return vendor;
+        }
+
+        return OperatingSystem.IsWindows() ? LdapClientVendor.Microsoft : LdapClientVendor.Novell;
+    }
+
+    /// <summary>
+    /// Adds or replaces the decoder of one attribute.
+    /// </summary>
+    /// <param name="attributeName">The attribute name.</param>
+    /// <param name="decoder">The decoder receiving every value of the attribute.</param>
+    /// <returns>This connection for chaining.</returns>
+    public Connection AddDecoder(string attributeName, Func<byte[][], object?> decoder)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(attributeName);
+        ArgumentNullException.ThrowIfNull(decoder);
+
+        DecodersByName[attributeName] = decoder;
+
+        return this;
+    }
+
+    /// <summary>
+    /// Asynchronously opens the session against the first domain controller and binds, unless it
+    /// is open already.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>A task that completes when the session is bound.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when no domain controller is configured or a protected credential cannot be disclosed.
+    /// </exception>
+    /// <exception cref="DirectoryRequestException">Thrown when the server refuses the connection or the bind.</exception>
+    public async Task OpenAsync(CancellationToken cancellationToken = default)
+    {
+        await GetClientAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Asynchronously streams the entries matching a search exactly as the server returned them,
+    /// with every attribute value as bytes. The search is paged by <see cref="PageSize"/>; each
+    /// page is requested when the previous one has been consumed.
+    /// </summary>
+    /// <param name="baseDn">The distinguished name the search starts at; empty addresses the RootDSE.</param>
+    /// <param name="ldapFilter">The LDAP search filter.</param>
+    /// <param name="scope">How far below <paramref name="baseDn"/> the search reaches.</param>
+    /// <param name="attributesToLoad">The attributes to return; <c>null</c> or empty returns every user attribute.</param>
+    /// <param name="showDeleted">If <c>true</c>, includes tombstone (deleted) objects in the results.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the search.</param>
+    /// <returns>An asynchronous stream of entries.</returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the server fails the search.</exception>
+    public async IAsyncEnumerable<SearchEntry> SearchAsync(
+        string baseDn,
+        string ldapFilter,
+        SearchScope scope,
+        IReadOnlyList<string>? attributesToLoad,
+        bool showDeleted = false,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        ILdapClient client = await GetClientAsync(cancellationToken).ConfigureAwait(false);
+
+        int pageSize = scope == SearchScope.Base ? 0 : PageSize;
+        SearchQuery query = new SearchQuery(baseDn ?? string.Empty, ldapFilter, scope, attributesToLoad, pageSize, showDeleted);
+
+        byte[]? cookie = null;
+
+        do
+        {
+            SearchPage page = await client.SearchAsync(query, cookie, cancellationToken).ConfigureAwait(false);
+
+            foreach (SearchEntry entry in page.Entries)
+            {
+                yield return entry;
+            }
+
+            cookie = page.Cookie;
+        }
+        while (cookie is not null);
+    }
+
+    /// <summary>
+    /// Asynchronously streams directory entries matching the specified LDAP filter, with every
+    /// attribute decoded by the decoder registered for it. An attribute whose values the server
+    /// returned only in part is completed by range retrieval.
     /// </summary>
     /// <param name="ldapFilter">The LDAP search filter expression.</param>
     /// <param name="attributesToLoad">The attributes to retrieve for each entry.</param>
@@ -137,141 +277,151 @@ public class Connection : IDisposable
     /// <returns>
     /// An asynchronous stream of dictionaries, each representing a directory entry with its attributes.
     /// </returns>
-    public async IAsyncEnumerable<IDictionary<string, object?>> RetrieveAsync(
+    /// <exception cref="DirectoryRequestException">Thrown when the server fails the search.</exception>
+    public IAsyncEnumerable<IDictionary<string, object?>> RetrieveAsync(
         string ldapFilter,
         string[] attributesToLoad,
         string? baseDn = null,
         bool showDeleted = false,
+        CancellationToken cancellationToken = default)
+    {
+        return RetrieveAsync(ldapFilter, attributesToLoad, baseDn ?? BaseSearchDn, SearchScope, showDeleted, cancellationToken);
+    }
+
+    /// <summary>
+    /// Asynchronously streams directory entries matching the specified LDAP filter within an
+    /// explicit scope, with every attribute decoded by the decoder registered for it.
+    /// </summary>
+    /// <param name="ldapFilter">The LDAP search filter expression.</param>
+    /// <param name="attributesToLoad">The attributes to retrieve for each entry.</param>
+    /// <param name="baseDn">The base DN for the search.</param>
+    /// <param name="scope">How far below <paramref name="baseDn"/> the search reaches.</param>
+    /// <param name="showDeleted">If <c>true</c>, includes tombstone (deleted) objects in the results.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the search.</param>
+    /// <returns>
+    /// An asynchronous stream of dictionaries, each representing a directory entry with its attributes.
+    /// </returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the server fails the search.</exception>
+    public async IAsyncEnumerable<IDictionary<string, object?>> RetrieveAsync(
+        string ldapFilter,
+        string[]? attributesToLoad,
+        string baseDn,
+        SearchScope scope,
+        bool showDeleted = false,
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        LdapConnection connection = OpenLdapConnection();
-        string searchBase = baseDn ?? BaseSearchDn;
-
-        SearchRequest request = new SearchRequest(searchBase, ldapFilter, SearchScope, attributesToLoad);
-
-        PageResultRequestControl pageControl = new PageResultRequestControl(PageSize);
-        request.Controls.Add(pageControl);
-
-        if (showDeleted)
+        await foreach (SearchEntry entry in SearchAsync(baseDn, ldapFilter, scope, attributesToLoad, showDeleted, cancellationToken)
+            .ConfigureAwait(false))
         {
-            request.Controls.Add(new ShowDeletedControl());
-        }
+            QuickDictionary result = new QuickDictionary(entry.Attributes.Count, StringComparer.OrdinalIgnoreCase);
+            List<string>? partialAttributes = null;
 
-        while (true)
-        {
-            SearchResponse response = await connection
-                .SendRequestAsync<SearchResponse>(request, cancellationToken)
-                .ConfigureAwait(false);
-
-            if (response is null)
+            foreach (KeyValuePair<string, byte[][]> attribute in entry.Attributes)
             {
-                yield break;
-            }
+                int rangeIndex = attribute.Key.IndexOf(RangeOption, StringComparison.OrdinalIgnoreCase);
 
-            foreach (SearchResultEntry entry in response.Entries)
-            {
-                QuickDictionary result = new QuickDictionary(
-                    entry.Attributes.Count,
-                    StringComparer.OrdinalIgnoreCase);
-
-                foreach (string attributeName in entry.Attributes.AttributeNames)
+                if (rangeIndex > 0)
                 {
-                    DirectoryAttribute attribute = entry.Attributes[attributeName];
-                    if (attribute.Count == 0)
-                    {
-                        result[attributeName] = null;
-                        continue;
-                    }
-
-                    if (attribute.Count == 1)
-                    {
-                        result[attributeName] = DecodeAttributeValue(attributeName, attribute[0]);
-                    }
-                    else
-                    {
-                        object?[] values = new object?[attribute.Count];
-                        for (int i = 0; i < attribute.Count; i++)
-                        {
-                            values[i] = DecodeAttributeValue(attributeName, attribute[i]);
-                        }
-                        result[attributeName] = values;
-                    }
+                    partialAttributes ??= [];
+                    partialAttributes.Add(attribute.Key[..rangeIndex]);
+                    continue;
                 }
 
-                yield return result;
+                if (attribute.Value.Length == 0 && partialAttributes is not null && partialAttributes.Contains(attribute.Key, StringComparer.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                result[attribute.Key] = Decode(attribute.Key, attribute.Value);
             }
 
-            // Check for page continuation
-            PageResultResponseControl? pageResponse = response.Controls
-                .OfType<PageResultResponseControl>()
-                .FirstOrDefault();
-
-            if (pageResponse is null || pageResponse.Cookie.Length == 0)
+            if (partialAttributes is not null)
             {
-                break;
+                foreach (string attributeName in partialAttributes)
+                {
+                    List<byte[]> values = await RetrieveCollectionBytesAsync(entry.DistinguishedName, attributeName, cancellationToken)
+                        .ConfigureAwait(false);
+
+                    result[attributeName] = Decode(attributeName, values.ToArray());
+                }
             }
 
-            pageControl.Cookie = pageResponse.Cookie;
+            yield return result;
         }
     }
 
     /// <summary>
-    /// Asynchronously retrieves a multi-valued attribute using range retrieval to handle
-    /// large value sets.
+    /// Asynchronously retrieves every value of a multi-valued attribute using range retrieval,
+    /// however many values the server returns per request.
     /// </summary>
     /// <param name="baseDn">The distinguished name of the object.</param>
     /// <param name="attribute">The attribute name to retrieve.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the retrieval.</param>
-    /// <returns>A list of decoded attribute values.</returns>
+    /// <returns>A list with one decoded element per value.</returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the server fails a request.</exception>
     public async Task<List<object?>> RetrieveCollectionAttributeAsync(
         string baseDn,
         string attribute,
         CancellationToken cancellationToken = default)
     {
-        LdapConnection connection = OpenLdapConnection();
-        List<object?> results = new List<object?>();
+        List<byte[]> values = await RetrieveCollectionBytesAsync(baseDn, attribute, cancellationToken).ConfigureAwait(false);
+        List<object?> results = new List<object?>(values.Count);
 
-        int rangeStart = 0;
-        const int rangeStep = 1500;
+        foreach (byte[] value in values)
+        {
+            object? decoded = Decode(attribute, [value]);
+
+            results.Add(decoded is object?[] { Length: 1 } single ? single[0] : decoded);
+        }
+
+        return results;
+    }
+
+    /// <summary>
+    /// Asynchronously retrieves every value of a multi-valued attribute as bytes using range retrieval.
+    /// </summary>
+    /// <param name="baseDn">The distinguished name of the object.</param>
+    /// <param name="attribute">The attribute name to retrieve.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the retrieval.</param>
+    /// <returns>The values in the order the server returned them.</returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the server fails a request.</exception>
+    public async Task<List<byte[]>> RetrieveCollectionBytesAsync(
+        string baseDn,
+        string attribute,
+        CancellationToken cancellationToken = default)
+    {
+        ILdapClient client = await GetClientAsync(cancellationToken).ConfigureAwait(false);
+        List<byte[]> results = new List<byte[]>();
+
         bool moreData = true;
 
         while (moreData)
         {
-            string rangeAttribute = $"{attribute};range={rangeStart}-{rangeStart + rangeStep - 1}";
-            SearchRequest request = new SearchRequest(baseDn, "(objectClass=*)", SearchScope.Base, rangeAttribute);
+            string rangeAttribute = string.Create(
+                CultureInfo.InvariantCulture, $"{attribute}{RangeOption}{results.Count}-*");
 
-            SearchResponse response = await connection
-                .SendRequestAsync<SearchResponse>(request, cancellationToken)
-                .ConfigureAwait(false);
+            SearchQuery query = new SearchQuery(baseDn, AnyObjectFilter, SearchScope.Base, [rangeAttribute], 0, false);
+            SearchPage page = await client.SearchAsync(query, null, cancellationToken).ConfigureAwait(false);
 
-            if (response.Entries.Count == 0)
+            moreData = false;
+
+            if (page.Entries.Count == 0)
             {
                 break;
             }
 
-            SearchResultEntry entry = response.Entries[0];
-            moreData = false;
-
-            foreach (string attrName in entry.Attributes.AttributeNames)
+            foreach (KeyValuePair<string, byte[][]> returned in page.Entries[0].Attributes)
             {
-                DirectoryAttribute attr = entry.Attributes[attrName];
-
-                for (int i = 0; i < attr.Count; i++)
+                if (returned.Value.Length == 0)
                 {
-                    results.Add(DecodeAttributeValue(attribute, attr[i]));
+                    continue;
                 }
 
-                // Check if the attribute name indicates more data (range=X-*)
-                if (attrName.Contains('*'))
-                {
-                    break;
-                }
+                results.AddRange(returned.Value);
 
-                if (attr.Count == rangeStep)
-                {
-                    rangeStart += rangeStep;
-                    moreData = true;
-                }
+                int rangeIndex = returned.Key.IndexOf(RangeOption, StringComparison.OrdinalIgnoreCase);
+
+                moreData = rangeIndex > 0 && !returned.Key.EndsWith('*');
             }
         }
 
@@ -279,11 +429,69 @@ public class Connection : IDisposable
     }
 
     /// <summary>
-    /// Asynchronously attempts to replace an attribute value on a directory object.
+    /// Asynchronously applies changes to the attributes of one object as a single operation.
+    /// </summary>
+    /// <param name="distinguishedName">The DN of the object to modify.</param>
+    /// <param name="changes">The changes to apply.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the modification.</param>
+    /// <returns>A task that completes when the changes are applied.</returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the server refuses the modification.</exception>
+    public async Task ModifyAsync(
+        string distinguishedName,
+        IReadOnlyList<AttributeChange> changes,
+        CancellationToken cancellationToken = default)
+    {
+        ILdapClient client = await GetClientAsync(cancellationToken).ConfigureAwait(false);
+
+        await client.ModifyAsync(distinguishedName, changes, cancellationToken).ConfigureAwait(false);
+
+        _logger.LogDebug(
+            "Modified {Count} attribute(s) on {DN}: {Attributes}",
+            changes.Count, distinguishedName, string.Join(", ", changes.Select(change => $"{change.Name} ({change.Operation})")));
+    }
+
+    /// <summary>
+    /// Asynchronously creates a directory object.
+    /// </summary>
+    /// <param name="distinguishedName">The DN of the new object.</param>
+    /// <param name="attributes">The attributes of the new object.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the creation.</param>
+    /// <returns>A task that completes when the object exists.</returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the server refuses the creation.</exception>
+    public async Task AddAsync(
+        string distinguishedName,
+        IReadOnlyList<AttributeChange> attributes,
+        CancellationToken cancellationToken = default)
+    {
+        ILdapClient client = await GetClientAsync(cancellationToken).ConfigureAwait(false);
+
+        await client.AddAsync(distinguishedName, attributes, cancellationToken).ConfigureAwait(false);
+
+        _logger.LogInformation("Created object: {DN}", distinguishedName);
+    }
+
+    /// <summary>
+    /// Asynchronously deletes a directory object.
+    /// </summary>
+    /// <param name="distinguishedName">The DN of the object to delete.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the deletion.</param>
+    /// <returns>A task that completes when the object is deleted.</returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the server refuses the deletion.</exception>
+    public async Task DeleteAsync(string distinguishedName, CancellationToken cancellationToken = default)
+    {
+        ILdapClient client = await GetClientAsync(cancellationToken).ConfigureAwait(false);
+
+        await client.DeleteAsync(distinguishedName, cancellationToken).ConfigureAwait(false);
+
+        _logger.LogInformation("Deleted object: {DN}", distinguishedName);
+    }
+
+    /// <summary>
+    /// Asynchronously attempts to replace the values of an attribute on a directory object.
     /// </summary>
     /// <param name="distinguishedName">The DN of the object to modify.</param>
     /// <param name="attributeName">The name of the attribute to replace.</param>
-    /// <param name="value">The new value for the attribute.</param>
+    /// <param name="value">The new value, or a sequence of values, each text or bytes.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the modification.</param>
     /// <returns><c>true</c> if the modification succeeded; otherwise, <c>false</c>.</returns>
     public Task<bool> TryAttributeModificationReplaceAsync(
@@ -293,7 +501,7 @@ public class Connection : IDisposable
         CancellationToken cancellationToken = default)
     {
         return TryModifyAttributeAsync(
-            distinguishedName, attributeName, value, DirectoryAttributeOperation.Replace, cancellationToken);
+            distinguishedName, attributeName, value, AttributeOperation.Replace, cancellationToken);
     }
 
     /// <summary>
@@ -301,7 +509,7 @@ public class Connection : IDisposable
     /// </summary>
     /// <param name="distinguishedName">The DN of the object to modify.</param>
     /// <param name="attributeName">The name of the attribute to add to.</param>
-    /// <param name="value">The value to add.</param>
+    /// <param name="value">The value to add, or a sequence of values, each text or bytes.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the modification.</param>
     /// <returns><c>true</c> if the modification succeeded; otherwise, <c>false</c>.</returns>
     public Task<bool> TryAttributeModificationAddAsync(
@@ -311,7 +519,7 @@ public class Connection : IDisposable
         CancellationToken cancellationToken = default)
     {
         return TryModifyAttributeAsync(
-            distinguishedName, attributeName, value, DirectoryAttributeOperation.Add, cancellationToken);
+            distinguishedName, attributeName, value, AttributeOperation.Add, cancellationToken);
     }
 
     /// <summary>
@@ -319,7 +527,7 @@ public class Connection : IDisposable
     /// </summary>
     /// <param name="distinguishedName">The DN of the object to modify.</param>
     /// <param name="attributeName">The name of the attribute to delete from.</param>
-    /// <param name="value">The value to remove.</param>
+    /// <param name="value">The value to remove, or a sequence of values, each text or bytes.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the modification.</param>
     /// <returns><c>true</c> if the modification succeeded; otherwise, <c>false</c>.</returns>
     public Task<bool> TryAttributeModificationDeleteAsync(
@@ -329,14 +537,16 @@ public class Connection : IDisposable
         CancellationToken cancellationToken = default)
     {
         return TryModifyAttributeAsync(
-            distinguishedName, attributeName, value, DirectoryAttributeOperation.Delete, cancellationToken);
+            distinguishedName, attributeName, value, AttributeOperation.Delete, cancellationToken);
     }
 
     /// <summary>
     /// Asynchronously attempts to create a new directory object with the specified attributes.
     /// </summary>
     /// <param name="distinguishedName">The DN of the new object.</param>
-    /// <param name="attributes">The attributes to set on the new object.</param>
+    /// <param name="attributes">
+    /// The attributes to set on the new object; each value is text, bytes, or a sequence of those.
+    /// </param>
     /// <param name="cancellationToken">A token to signal cancellation of the creation.</param>
     /// <returns><c>true</c> if the object was created successfully; otherwise, <c>false</c>.</returns>
     public async Task<bool> TryAddRequestAsync(
@@ -344,128 +554,265 @@ public class Connection : IDisposable
         IDictionary<string, object> attributes,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(attributes);
+
         try
         {
-            LdapConnection connection = OpenLdapConnection();
-            AddRequest request = new AddRequest(distinguishedName);
+            List<AttributeChange> changes = new List<AttributeChange>(attributes.Count);
 
-            foreach (KeyValuePair<string, object> kvp in attributes)
+            foreach (KeyValuePair<string, object> attribute in attributes)
             {
-                request.Attributes.Add(new DirectoryAttribute(kvp.Key, kvp.Value.ToString()));
+                changes.Add(new AttributeChange(attribute.Key, AttributeOperation.Add, ToValues(attribute.Value)));
             }
 
-            await connection.SendRequestAsync(request, cancellationToken).ConfigureAwait(false);
-            _logger.LogInformation("Created object: {DN}", distinguishedName);
+            await AddAsync(distinguishedName, changes, cancellationToken).ConfigureAwait(false);
+
             return true;
         }
-        catch (DirectoryOperationException ex)
+        catch (DirectoryRequestException ex)
         {
             _logger.LogError(ex, "Failed to create object: {DN}", distinguishedName);
             return false;
         }
-        catch (LdapException ex)
-        {
-            _logger.LogError(ex, "LDAP error creating object: {DN}", distinguishedName);
-            return false;
-        }
     }
 
     /// <summary>
-    /// Validates whether the supplied credentials are valid against the directory.
+    /// Asynchronously validates whether the supplied credentials are accepted by the directory, by
+    /// binding a separate session with them.
     /// </summary>
-    /// <remarks>
-    /// Synchronous for the same reason as <see cref="OpenLdapConnection"/>: credential validation
-    /// is a bind, and no asynchronous bind exists in <c>System.DirectoryServices.Protocols</c>.
-    /// </remarks>
     /// <param name="username">The username to validate.</param>
     /// <param name="password">The password to validate.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns><c>true</c> if the credentials are valid; otherwise, <c>false</c>.</returns>
-    public bool IsValidCredential(string username, string password)
+    /// <exception cref="InvalidOperationException">Thrown when no domain controller is configured.</exception>
+    public async Task<bool> IsValidCredentialAsync(string username, string password, CancellationToken cancellationToken = default)
     {
+        ILdapClient client = CreateClient();
+
         try
         {
-            string server = DomainControllers.FirstOrDefault()
-                ?? throw new InvalidOperationException("No domain controllers configured.");
-
-            LdapDirectoryIdentifier identifier = new LdapDirectoryIdentifier(server, Port);
-            NetworkCredential credential = new NetworkCredential(username, password);
-
-            using LdapConnection testConnection = new LdapConnection(identifier)
-            {
-                AuthType = AuthenticationType
-            };
-
-            testConnection.SessionOptions.SecureSocketLayer = SecureSocketLayer;
-            testConnection.SessionOptions.ReferralChasing = ReferralChasingOptions;
-            testConnection.Bind(credential);
+            await client
+                .ConnectAsync(CreateSettings(), new NetworkCredential(username, password), cancellationToken)
+                .ConfigureAwait(false);
 
             return true;
         }
-        catch (LdapException)
+        catch (DirectoryRequestException)
         {
             return false;
+        }
+        finally
+        {
+            await client.DisposeAsync().ConfigureAwait(false);
         }
     }
 
     /// <summary>
-    /// Opens or returns the existing LDAP connection.
+    /// Creates a copy of this <see cref="Connection"/> with the same configuration and decoders
+    /// and a session of its own.
     /// </summary>
-    /// <remarks>
-    /// This method is synchronous by design. <c>System.DirectoryServices.Protocols</c> exposes no
-    /// asynchronous bind — <see cref="LdapConnection.Bind()"/> has no APM or TAP counterpart — so
-    /// wrapping it would only move the block onto a thread-pool thread without gaining any
-    /// scalability. The bind happens once per connection; every subsequent request is genuinely
-    /// asynchronous via <see cref="LdapConnectionExtensions.SendRequestAsync"/>.
-    /// </remarks>
-    /// <returns>An open <see cref="LdapConnection"/>.</returns>
-    public LdapConnection OpenLdapConnection()
+    /// <returns>A new <see cref="Connection"/> instance with identical settings.</returns>
+    public Connection Clone()
     {
-        if (_ldapConnection is not null)
+        Connection clone = new Connection(_logger)
         {
-            return _ldapConnection;
-        }
-
-        string server = DomainControllers.FirstOrDefault()
-            ?? throw new InvalidOperationException("No domain controllers configured.");
-
-        LdapDirectoryIdentifier identifier = new LdapDirectoryIdentifier(server, Port);
-
-        _ldapConnection = new LdapConnection(identifier)
-        {
-            AuthType = AuthenticationType
+            BaseSearchDn = BaseSearchDn,
+            Port = Port,
+            PageSize = PageSize,
+            SecureSocketLayer = SecureSocketLayer,
+            AuthenticationType = AuthenticationType,
+            SearchScope = SearchScope,
+            ReferralChasingOptions = ReferralChasingOptions,
+            Timeout = Timeout,
+            FullyQualifiedDnsHostName = FullyQualifiedDnsHostName,
+            Vendor = Vendor,
+            ClientFactory = ClientFactory,
+            Username = Username,
+            Password = Password,
+            Decryptor = Decryptor,
+            DefaultDecoder = DefaultDecoder
         };
 
-        _ldapConnection.SessionOptions.SecureSocketLayer = SecureSocketLayer;
-        _ldapConnection.SessionOptions.ReferralChasing = ReferralChasingOptions;
-        _ldapConnection.SessionOptions.ProtocolVersion = 3;
+        clone.DomainControllers.AddRange(DomainControllers);
 
-        if (Username is not null && Password is not null)
+        foreach (KeyValuePair<string, Func<byte[][], object?>> decoder in DecodersByName)
         {
-            char[] usernameChars = Disclose(Username, "username");
-            char[] passwordChars = Disclose(Password, "password");
+            clone.DecodersByName[decoder.Key] = decoder.Value;
+        }
+
+        return clone;
+    }
+
+    /// <summary>
+    /// Decodes every value of an attribute with the decoder registered for it, or with
+    /// <see cref="DefaultDecoder"/> when none is.
+    /// </summary>
+    /// <param name="attributeName">The attribute name.</param>
+    /// <param name="values">Every value of the attribute.</param>
+    /// <returns>What is surfaced for the attribute, or <c>null</c> when it holds no value.</returns>
+    public object? Decode(string attributeName, byte[][] values)
+    {
+        ArgumentNullException.ThrowIfNull(values);
+
+        if (values.Length == 0)
+        {
+            return null;
+        }
+
+        return DecodersByName.TryGetValue(attributeName, out Func<byte[][], object?>? decoder)
+            ? decoder(values)
+            : DefaultDecoder(values);
+    }
+
+    /// <summary>
+    /// Asynchronously closes the session.
+    /// </summary>
+    /// <returns>A task that completes when the session is closed.</returns>
+    public async ValueTask DisposeAsync()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+
+        ILdapClient? client = _client;
+        _client = null;
+
+        if (client is not null)
+        {
+            await client.DisposeAsync().ConfigureAwait(false);
+        }
+
+        _openLock.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Closes the session.
+    /// </summary>
+    public void Dispose()
+    {
+        DisposeAsync().AsTask().GetAwaiter().GetResult();
+    }
+
+    /// <summary>
+    /// Returns the open session, opening it against the first domain controller when needed.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The bound LDAP client.</returns>
+    private async Task<ILdapClient> GetClientAsync(CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        if (_client is not null)
+        {
+            return _client;
+        }
+
+        await _openLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        try
+        {
+            if (_client is not null)
+            {
+                return _client;
+            }
+
+            LdapClientSettings settings = CreateSettings();
+            LdapClientVendor vendor = ResolveVendor(Vendor);
+
+            if (vendor == LdapClientVendor.Novell && !SecureSocketLayer)
+            {
+                _logger.LogWarning(
+                    "The Novell LDAP client binds to {Server}:{Port} with a password over a connection that is not " +
+                    "protected by TLS. Enable SecureSocketLayer.",
+                    settings.Server, settings.Port);
+            }
+
+            ILdapClient client = CreateClient();
 
             try
             {
-                NetworkCredential credential = new NetworkCredential(
-                    new string(usernameChars),
-                    new string(passwordChars));
-
-                _ldapConnection.Bind(credential);
+                await client.ConnectAsync(settings, DiscloseCredential(), cancellationToken).ConfigureAwait(false);
             }
-            finally
+            catch
             {
-                Array.Clear(usernameChars, 0, usernameChars.Length);
-                Array.Clear(passwordChars, 0, passwordChars.Length);
+                await client.DisposeAsync().ConfigureAwait(false);
+                throw;
             }
+
+            _client = client;
+
+            _logger.LogInformation(
+                "LDAP connection established to {Server}:{Port} using the {Vendor} client.",
+                settings.Server, settings.Port, vendor);
+
+            return client;
         }
-        else
+        finally
         {
-            _ldapConnection.Bind();
+            _openLock.Release();
+        }
+    }
+
+    /// <summary>
+    /// Creates the LDAP client for the configured vendor.
+    /// </summary>
+    /// <returns>A client that is not yet connected.</returns>
+    private ILdapClient CreateClient()
+    {
+        LdapClientVendor vendor = ResolveVendor(Vendor);
+
+        if (ClientFactory is not null)
+        {
+            return ClientFactory(vendor);
         }
 
-        _logger.LogInformation("LDAP connection established to {Server}:{Port}", server, Port);
+        return vendor == LdapClientVendor.Novell ? new NovellLdapClient() : new MicrosoftLdapClient();
+    }
 
-        return _ldapConnection;
+    /// <summary>
+    /// Builds the client settings addressing the first configured domain controller.
+    /// </summary>
+    /// <returns>The client settings.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when no domain controller is configured.</exception>
+    private LdapClientSettings CreateSettings()
+    {
+        string server = DomainControllers.FirstOrDefault()
+            ?? throw new InvalidOperationException("No domain controllers configured.");
+
+        return new LdapClientSettings(
+            server, Port, SecureSocketLayer, AuthenticationType, ReferralChasingOptions, Timeout, FullyQualifiedDnsHostName);
+    }
+
+    /// <summary>
+    /// Discloses the configured credential, held as plaintext or as Keyra ciphertext.
+    /// </summary>
+    /// <returns>The credential, or <c>null</c> when no user name and password are configured.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when a credential is protected and no usable key is available.
+    /// </exception>
+    private NetworkCredential? DiscloseCredential()
+    {
+        if (Username is null || Password is null)
+        {
+            return null;
+        }
+
+        char[] usernameChars = Disclose(Username, "username");
+        char[] passwordChars = Disclose(Password, "password");
+
+        try
+        {
+            return new NetworkCredential(new string(usernameChars), new string(passwordChars));
+        }
+        finally
+        {
+            System.Array.Clear(usernameChars, 0, usernameChars.Length);
+            System.Array.Clear(passwordChars, 0, passwordChars.Length);
+        }
     }
 
     /// <summary>
@@ -475,9 +822,7 @@ public class Connection : IDisposable
     /// <param name="name">The credential's name, used in the failure message.</param>
     /// <returns>The disclosed characters. The caller clears them once the bind has been attempted.</returns>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when the credential is protected and no usable key is available. Binding with the
-    /// undisclosed ciphertext would fail against the directory anyway, and reports the cause as a
-    /// rejected password rather than as the missing key it is.
+    /// Thrown when the credential is protected and no usable key is available.
     /// </exception>
     private char[] Disclose(Secret secret, string name)
     {
@@ -494,118 +839,78 @@ public class Connection : IDisposable
     }
 
     /// <summary>
-    /// Creates a deep copy of this <see cref="Connection"/> with the same configuration.
+    /// Asynchronously attempts one change to one attribute of a directory object.
     /// </summary>
-    /// <returns>A new <see cref="Connection"/> instance with identical settings.</returns>
-    public Connection Clone()
-    {
-        Connection clone = new Connection(_logger)
-        {
-            BaseSearchDn = BaseSearchDn,
-            Port = Port,
-            PageSize = PageSize,
-            SecureSocketLayer = SecureSocketLayer,
-            AuthenticationType = AuthenticationType,
-            SearchScope = SearchScope,
-            ReferralChasingOptions = ReferralChasingOptions,
-            Username = Username,
-            Password = Password,
-            Decryptor = Decryptor
-        };
-
-        clone.DomainControllers.AddRange(DomainControllers);
-
-        foreach (KeyValuePair<string, Func<byte[], object?>> kvp in EncodersByName)
-        {
-            clone.EncodersByName[kvp.Key] = kvp.Value;
-        }
-
-        foreach (KeyValuePair<string, Func<byte[], object?>> kvp in EncodersByType)
-        {
-            clone.EncodersByType[kvp.Key] = kvp.Value;
-        }
-
-        return clone;
-    }
-
-    /// <summary>
-    /// Decodes a raw attribute value using the registered encoders.
-    /// </summary>
-    private object? DecodeAttributeValue(string attributeName, object rawValue)
-    {
-        if (EncodersByName.TryGetValue(attributeName, out Func<byte[], object?>? encoder))
-        {
-            return rawValue is byte[] bytes ? encoder(bytes) : rawValue;
-        }
-
-        // Fall back to string decoding
-        return rawValue switch
-        {
-            byte[] byteArray => Encoding.UTF8.GetString(byteArray),
-            _ => rawValue
-        };
-    }
-
-    /// <summary>
-    /// Asynchronously attempts to modify an attribute on a directory object.
-    /// </summary>
+    /// <param name="distinguishedName">The DN of the object to modify.</param>
+    /// <param name="attributeName">The attribute to change.</param>
+    /// <param name="value">The value, or a sequence of values, each text or bytes.</param>
+    /// <param name="operation">What the change does to the attribute.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the modification.</param>
+    /// <returns><c>true</c> if the modification succeeded; otherwise, <c>false</c>.</returns>
     private async Task<bool> TryModifyAttributeAsync(
         string distinguishedName,
         string attributeName,
         object value,
-        DirectoryAttributeOperation operation,
+        AttributeOperation operation,
         CancellationToken cancellationToken)
     {
         try
         {
-            LdapConnection connection = OpenLdapConnection();
-            DirectoryAttributeModification modification = new DirectoryAttributeModification
-            {
-                Name = attributeName,
-                Operation = operation
-            };
-
-            if (value is byte[] bytes)
-            {
-                modification.Add(bytes);
-            }
-            else
-            {
-                modification.Add(value.ToString());
-            }
-
-            ModifyRequest request = new ModifyRequest(distinguishedName, modification);
-            await connection.SendRequestAsync(request, cancellationToken).ConfigureAwait(false);
-
-            _logger.LogDebug("Modified attribute '{Attribute}' on {DN} ({Operation})",
-                attributeName, distinguishedName, operation);
+            await ModifyAsync(
+                distinguishedName,
+                [new AttributeChange(attributeName, operation, ToValues(value))],
+                cancellationToken).ConfigureAwait(false);
 
             return true;
         }
-        catch (DirectoryOperationException ex)
+        catch (DirectoryRequestException ex)
         {
             _logger.LogError(ex, "Failed to modify attribute '{Attribute}' on {DN} ({Operation})",
                 attributeName, distinguishedName, operation);
             return false;
         }
-        catch (LdapException ex)
-        {
-            _logger.LogError(ex, "LDAP error modifying attribute '{Attribute}' on {DN} ({Operation})",
-                attributeName, distinguishedName, operation);
-            return false;
-        }
     }
 
     /// <summary>
-    /// Releases the LDAP connection.
+    /// Normalizes a value handed to a write operation into the list of values sent to the server.
     /// </summary>
-    public void Dispose()
+    /// <param name="value">Text, bytes, or a sequence of those.</param>
+    /// <returns>The values, each a <see cref="string"/> or a <see cref="T:byte[]"/>.</returns>
+    private static IReadOnlyList<object> ToValues(object? value)
     {
-        if (!_disposed)
+        switch (value)
         {
-            _ldapConnection?.Dispose();
-            _ldapConnection = null;
-            _disposed = true;
+            case null:
+                return [];
+
+            case string text:
+                return [text];
+
+            case char[] characters:
+                return [new string(characters)];
+
+            case byte[] bytes:
+                return [bytes];
+
+            case System.Collections.IEnumerable sequence:
+                List<object> values = [];
+
+                foreach (object? element in sequence)
+                {
+                    if (element is null)
+                    {
+                        continue;
+                    }
+
+                    values.Add(element is byte[] or string
+                        ? element
+                        : Convert.ToString(element, CultureInfo.InvariantCulture) ?? string.Empty);
+                }
+
+                return values;
+
+            default:
+                return [Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty];
         }
     }
 

@@ -129,11 +129,19 @@ consumers whose target requires ordered or single-threaded writes use `await for
 A `CancellationToken` flows from the host through the consumer into the provider, so a
 service shutdown or Ctrl+C stops an in-flight sync at the next await point.
 
-The LDAP library is the one place where the underlying SDK does not offer a Task-based API:
-`System.DirectoryServices.Protocols` exposes only the APM `BeginSendRequest`/`EndSendRequest`
-pair. `LdapConnectionExtensions.SendRequestAsync` bridges it to `await` and maps cancellation
-onto `LdapConnection.Abort`. Bind remains synchronous — the SDK has no asynchronous bind, and
-wrapping it would move the block to a thread-pool thread without gaining scalability.
+The LDAP library reaches the directory through an `ILdapClient`, of which there are two. On
+Windows it is `System.DirectoryServices.Protocols`, which binds with Negotiate or Kerberos. That
+SDK exposes only the APM `BeginSendRequest`/`EndSendRequest` pair, which
+`LdapConnectionExtensions.SendRequestAsync` bridges to `await`, mapping cancellation onto
+`LdapConnection.Abort`; its bind remains synchronous — the SDK has no asynchronous bind, and
+wrapping it would move the block to a thread-pool thread without gaining scalability. On Linux and
+Unix it is the managed `Novell.Directory.Ldap.NETStandard`, which is asynchronous throughout,
+needs no native LDAP library and speaks LDAPS through the .NET TLS stack. `LdapClientVendor`
+overrides the choice. See [docs/active-directory.md](docs/active-directory.md).
+
+A provider that cannot complete its retrieval throws rather than ending its stream early. A
+consumer reconciles deletions only after a stream that ended normally, so a stream cut short
+without an error would make everything it did not deliver look deleted.
 
 ### Delta Mechanisms by Connector
 | Connector | Delta Key | Mechanism |

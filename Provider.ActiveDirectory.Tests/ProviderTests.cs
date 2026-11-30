@@ -1,0 +1,501 @@
+using System.Text;
+using System.Text.Json;
+using PenguinConverters.Syntra.ActiveDirectory;
+using PenguinConverters.Syntra.ActiveDirectory.Ldap;
+using PenguinConverters.Syntra.ActiveDirectory.Tests.Fakes;
+using PenguinConverters.Syntra.Core.Entities;
+using PenguinConverters.Syntra.Provider.ActiveDirectory.Settings;
+using PenguinConverters.Syntra.Provider.ActiveDirectory.Source;
+
+namespace PenguinConverters.Syntra.Provider.ActiveDirectory.Tests;
+
+[TestFixture]
+public class ProviderTests
+{
+    #region Constants
+
+    private const string BaseDn = "DC=example,DC=com";
+    private const string UserFilter = "(&(objectCategory=person)(objectClass=user))";
+
+    #endregion
+
+    #region Methods
+
+    private static FakeDirectory CreateDirectory()
+    {
+        return new FakeDirectory(highestCommittedUsn: 5000)
+            .AddDefaultSchema()
+            .Add($"CN=alice,OU=People,{BaseDn}",
+                ("objectClass", ["user"]), ("objectCategory", ["person"]), ("sAMAccountName", ["alice"]),
+                ("description", ["first"]), ("uSNCreated", ["100"]), ("uSNChanged", ["4000"]), ("userAccountControl", ["512"]))
+            .Add($"CN=bob,OU=People,{BaseDn}",
+                ("objectClass", ["user"]), ("objectCategory", ["person"]), ("sAMAccountName", ["bob"]),
+                ("uSNCreated", ["4500"]), ("uSNChanged", ["4600"]), ("userAccountControl", ["514"]))
+            .Add($"CN=carol,OU=People,{BaseDn}",
+                ("objectClass", ["user"]), ("objectCategory", ["person"]), ("sAMAccountName", ["carol"]),
+                ("uSNCreated", ["200"]), ("uSNChanged", ["300"]), ("userAccountControl", ["512"]));
+    }
+
+    private static Provider CreateProvider(FakeDirectory directory, Configuration configuration, State? state = null)
+    {
+        Provider provider = new Provider
+        {
+            Configuration = configuration,
+            ResolveDomainControllers = false,
+            Connection = new ConnectionBuilder()
+                .AddDomainController("example.com")
+                .AddBaseDN(configuration.BaseDN!)
+                .SetPageSize(2)
+                .SetClientFactory(_ => directory.CreateClient())
+                .Build()
+        };
+
+        if (state is not null)
+        {
+            provider.State = state;
+        }
+
+        return provider;
+    }
+
+    private static Configuration CreateConfiguration()
+    {
+        return new Configuration { BaseDN = BaseDn, ServerName = "example.com", LdapFilter = UserFilter };
+    }
+
+    private static State CreateState(FakeDirectory directory, long watermark)
+    {
+        return new State
+        {
+            HighestCommittedUSN = watermark,
+            Server = "dc01.example.com",
+            ServerObjectGuid = directory.ServerObjectGuid.ToString()
+        };
+    }
+
+    private static async Task<List<IEntity>> RetrieveAsync(Provider provider, params string[] properties)
+    {
+        List<IEntity> entities = [];
+
+        await foreach (IEntity entity in provider.RetrieveAsync(properties))
+        {
+            entities.Add(entity);
+        }
+
+        return entities;
+    }
+
+    [Test]
+    public async Task RetrieveAsync_NoWatermark_ReturnsEveryObjectAsCreatedAndRecordsState()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        await using Provider provider = CreateProvider(directory, CreateConfiguration());
+
+        //Act
+        List<IEntity> entities = await RetrieveAsync(provider, "sAMAccountName", "description", "userAccountControl");
+
+        //Assert
+        Assert.That(entities.Select(entity => entity.Identifier), Is.EqualTo(new[]
+        {
+            $"CN=alice,OU=People,{BaseDn}", $"CN=bob,OU=People,{BaseDn}", $"CN=carol,OU=People,{BaseDn}"
+        }));
+        Assert.That(entities.Select(entity => entity.State), Is.All.EqualTo(EntityState.Created));
+        Assert.That(entities[0]["uSNChanged"], Is.EqualTo(4000L));
+        Assert.That(entities[0]["userAccountControl"], Is.EqualTo(512));
+        Assert.That(entities[0]["description"], Is.EqualTo(new object?[] { "first" }));
+
+        using JsonDocument state = JsonDocument.Parse(provider.Metadata!);
+        Assert.That(state.RootElement.GetProperty("HighestCommittedUSN").GetInt64(), Is.EqualTo(5000));
+        Assert.That(state.RootElement.GetProperty("Server").GetString(), Is.EqualTo("dc01.example.com"));
+        Assert.That(state.RootElement.GetProperty("ServerObjectGuid").GetString(), Is.EqualTo(directory.ServerObjectGuid.ToString()));
+        Assert.That(provider.HadErrors, Is.False);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_WatermarkOfSameDomainController_ReturnsOnlyChangesAndClassifiesThem()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        await using Provider provider = CreateProvider(directory, CreateConfiguration(), CreateState(directory, 3500));
+
+        //Act
+        List<IEntity> entities = await RetrieveAsync(provider, "sAMAccountName");
+
+        //Assert
+        Assert.That(entities.Select(entity => entity["sAMAccountName"]), Is.EqualTo(new[] { "alice", "bob" }));
+        Assert.That(entities[0].State, Is.EqualTo(EntityState.Updated));
+        Assert.That(entities[1].State, Is.EqualTo(EntityState.Created));
+        Assert.That(
+            directory.Searches.Any(search => search.Filter == "(&(&(objectCategory=person)(objectClass=user))(uSNChanged>=3500))"),
+            Is.True);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_WatermarkOfAnotherDomainController_PerformsFullPass()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        State state = new State { HighestCommittedUSN = 4900, Server = "old.example.com", ServerObjectGuid = Guid.NewGuid().ToString() };
+        await using Provider provider = CreateProvider(directory, CreateConfiguration(), state);
+
+        //Act
+        List<IEntity> entities = await RetrieveAsync(provider, "sAMAccountName");
+
+        //Assert
+        Assert.That(entities, Has.Count.EqualTo(3));
+        Assert.That(directory.Searches.Any(search => search.Filter.Contains("uSNChanged>=")), Is.False);
+
+        using JsonDocument recorded = JsonDocument.Parse(provider.Metadata!);
+        Assert.That(recorded.RootElement.GetProperty("ServerObjectGuid").GetString(), Is.EqualTo(directory.ServerObjectGuid.ToString()));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_SearchFailsAfterTwoEntries_ThrowsAndWithholdsState()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        directory.SearchFailure = new DirectoryRequestException("The server is busy.", 51);
+        directory.SearchFailureFilter = "objectCategory=person";
+        directory.FailAfterEntries = 2;
+
+        await using Provider provider = CreateProvider(directory, CreateConfiguration(), CreateState(directory, 0));
+        List<IEntity> received = [];
+
+        //Act
+        DirectoryRequestException? failure = null;
+
+        try
+        {
+            await foreach (IEntity entity in provider.RetrieveAsync(["sAMAccountName"]))
+            {
+                received.Add(entity);
+            }
+        }
+        catch (DirectoryRequestException ex)
+        {
+            failure = ex;
+        }
+
+        //Assert
+        Assert.That(failure, Is.Not.Null);
+        Assert.That(failure!.ResultCode, Is.EqualTo(51));
+        Assert.That(received, Has.Count.EqualTo(2));
+        Assert.That(provider.HadErrors, Is.True);
+        Assert.That(provider.Metadata, Is.Null);
+    }
+
+    [Test]
+    public void RetrieveAsync_NoDomainControllerAnswers_Throws()
+    {
+        //Arrange
+        Provider provider = new Provider
+        {
+            Configuration = CreateConfiguration(),
+            ResolveDomainControllers = false,
+            Connection = new ConnectionBuilder()
+                .AddDomainController("example.com")
+                .AddBaseDN(BaseDn)
+                .SetClientFactory(_ => new UnreachableClient())
+                .Build()
+        };
+
+        //Assert
+        Assert.That(async () => await RetrieveAsync(provider, "sAMAccountName"), Throws.InvalidOperationException);
+        Assert.That(provider.HadErrors, Is.True);
+        Assert.That(provider.Metadata, Is.Null);
+    }
+
+    [Test]
+    public void RetrieveAsync_NoConnection_Throws()
+    {
+        //Arrange
+        Provider provider = new Provider { Configuration = CreateConfiguration() };
+
+        //Assert
+        Assert.That(async () => await RetrieveAsync(provider, "sAMAccountName"), Throws.InvalidOperationException);
+        Assert.That(provider.HadErrors, Is.True);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_ConfiguredOverride_MakesMultiValuedAttributeScalar()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Configuration configuration = CreateConfiguration();
+        configuration.Attributes = new Dictionary<string, AttributeOverride>
+        {
+            ["description"] = new AttributeOverride { MultiValue = false },
+            ["userAccountControl"] = new AttributeOverride { Type = "String" }
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration);
+
+        //Act
+        List<IEntity> entities = await RetrieveAsync(provider, "description", "userAccountControl");
+
+        //Assert
+        Assert.That(entities[0]["description"], Is.EqualTo("first"));
+        Assert.That(entities[0]["userAccountControl"], Is.EqualTo("512"));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_DecoderRegisteredInCode_WinsOverSchemaAndConfiguration()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Configuration configuration = CreateConfiguration();
+        configuration.Attributes = new Dictionary<string, AttributeOverride>
+        {
+            ["description"] = new AttributeOverride { MultiValue = false }
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration);
+        provider.AddAttributeDecoder("description", values => $"{values.Length} value(s)");
+
+        //Act
+        List<IEntity> entities = await RetrieveAsync(provider, "description");
+
+        //Assert
+        Assert.That(entities[0]["description"], Is.EqualTo("1 value(s)"));
+    }
+
+    [Test]
+    public void RetrieveAsync_OverrideWithUnknownType_Throws()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Configuration configuration = CreateConfiguration();
+        configuration.Attributes = new Dictionary<string, AttributeOverride>
+        {
+            ["description"] = new AttributeOverride { Type = "Nonsense" }
+        };
+
+        Provider provider = CreateProvider(directory, configuration);
+
+        //Assert
+        Assert.That(
+            async () => await RetrieveAsync(provider, "description"),
+            Throws.InvalidOperationException.With.Message.Contains("description"));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_Relationship_ReturnsOneLinkPerValue()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        directory.MaxValRange = 2;
+        directory.Add($"CN=staff,OU=Groups,{BaseDn}",
+            ("objectClass", ["group"]), ("uSNCreated", ["10"]), ("uSNChanged", ["20"]),
+            ("member", [$"CN=alice,OU=People,{BaseDn}", $"CN=bob,OU=People,{BaseDn}", $"CN=carol,OU=People,{BaseDn}"]));
+
+        Configuration configuration = new Configuration
+        {
+            BaseDN = BaseDn,
+            ServerName = "example.com",
+            LdapFilter = "(objectClass=group)",
+            Relationships = [new Relationship { Attribute = "member" }]
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration);
+
+        //Act
+        List<IEntity> links = await RetrieveAsync(provider, "parent", "child");
+
+        //Assert
+        Assert.That(links, Has.Count.EqualTo(3));
+        Assert.That(links.Select(link => link["parent"]), Is.All.EqualTo($"CN=staff,OU=Groups,{BaseDn}"));
+        Assert.That(links.Select(link => link["child"]), Is.EqualTo(new[]
+        {
+            $"CN=alice,OU=People,{BaseDn}", $"CN=bob,OU=People,{BaseDn}", $"CN=carol,OU=People,{BaseDn}"
+        }));
+        Assert.That(links[0].Identifier, Is.EqualTo($"CN=staff,OU=Groups,{BaseDn}/CN=alice,OU=People,{BaseDn}"));
+        Assert.That(links.Select(link => link.State), Is.All.EqualTo(EntityState.Created));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_RelationshipDelta_ReportsAddedAndRemovedLinksSinceWatermark()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        directory.Add($"CN=staff,OU=Groups,{BaseDn}",
+            ("objectClass", ["group"]), ("uSNCreated", ["10"]), ("uSNChanged", ["4700"]),
+            ("msDS-ReplValueMetaData",
+            [
+                ValueMetaData("member", $"CN=alice,OU=People,{BaseDn}", 1, 4700),
+                ValueMetaData("member", $"CN=bob,OU=People,{BaseDn}", 2, 4650),
+                ValueMetaData("member", $"CN=carol,OU=People,{BaseDn}", 1, 300),
+                ValueMetaData("managedBy", $"CN=carol,OU=People,{BaseDn}", 1, 4800)
+            ]));
+
+        Configuration configuration = new Configuration
+        {
+            BaseDN = BaseDn,
+            ServerName = "example.com",
+            LdapFilter = "(objectClass=group)",
+            Delta = true,
+            Relationships = [new Relationship { Attribute = "member" }]
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration, CreateState(directory, 4000));
+
+        //Act
+        List<IEntity> links = await RetrieveAsync(provider, "parent", "child");
+
+        //Assert
+        Assert.That(links, Has.Count.EqualTo(2));
+        Assert.That(links[0]["child"], Is.EqualTo($"CN=alice,OU=People,{BaseDn}"));
+        Assert.That(links[0].State, Is.EqualTo(EntityState.Created));
+        Assert.That(links[1]["child"], Is.EqualTo($"CN=bob,OU=People,{BaseDn}"));
+        Assert.That(links[1].State, Is.EqualTo(EntityState.Deleted));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_DeltaDeletionsEnabled_ReportsTombstonesWithinBaseDn()
+    {
+        //Arrange
+        const string peopleDn = "OU=People," + BaseDn;
+        FakeDirectory directory = CreateDirectory();
+        directory.Add($"CN=dave\\0ADEL:1,CN=Deleted Objects,{BaseDn}",
+            ("objectClass", ["user"]), ("isDeleted", ["TRUE"]), ("lastKnownParent", [peopleDn]),
+            ("sAMAccountName", ["dave"]), ("uSNCreated", ["50"]), ("uSNChanged", ["4800"]));
+        directory.Add($"CN=erin\\0ADEL:2,CN=Deleted Objects,{BaseDn}",
+            ("objectClass", ["user"]), ("isDeleted", ["TRUE"]), ("lastKnownParent", [$"OU=Elsewhere,{BaseDn}"]),
+            ("sAMAccountName", ["erin"]), ("uSNCreated", ["60"]), ("uSNChanged", ["4810"]));
+        directory.Add($"CN=frank\\0ADEL:3,CN=Deleted Objects,{BaseDn}",
+            ("objectClass", ["user"]), ("isDeleted", ["TRUE"]), ("lastKnownParent", [peopleDn]),
+            ("sAMAccountName", ["frank"]), ("uSNCreated", ["70"]), ("uSNChanged", ["900"]));
+
+        Configuration configuration = new Configuration
+        {
+            BaseDN = peopleDn,
+            ServerName = "example.com",
+            LdapFilter = UserFilter,
+            LdapFilterDeleted = "(objectClass=user)",
+            Delta = true,
+            DeltaDeletions = true
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration, CreateState(directory, 4550));
+
+        //Act
+        List<IEntity> entities = await RetrieveAsync(provider, "sAMAccountName");
+
+        //Assert
+        Assert.That(entities.Select(entity => (entity["sAMAccountName"], entity.State)), Is.EqualTo(new[]
+        {
+            ((object?)"bob", EntityState.Updated),
+            ((object?)"dave", EntityState.Deleted)
+        }));
+        Assert.That(
+            directory.Searches.Any(search => search.ShowDeleted
+                && search.BaseDn == $"<WKGUID=18E2EA80684F11D2B9AA00C04F79F805,{BaseDn}>"
+                && search.Filter == "(&(&(objectClass=user)(isDeleted=*))(uSNChanged>=4550))"),
+            Is.True);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_DeltaDeletionsNotEnabled_NeverSearchesTombstones()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Configuration configuration = CreateConfiguration();
+        configuration.Delta = true;
+
+        await using Provider provider = CreateProvider(directory, configuration, CreateState(directory, 3500));
+
+        //Act
+        await RetrieveAsync(provider, "sAMAccountName");
+
+        //Assert
+        Assert.That(directory.Searches.Any(search => search.ShowDeleted), Is.False);
+    }
+
+    [Test]
+    [TestCase("OU=People,DC=example,DC=com", "DC=example,DC=com")]
+    [TestCase("DC=example,DC=com", "DC=example,DC=com")]
+    [TestCase("ou=a,ou=b,dc=corp,dc=example,dc=com", "dc=corp,dc=example,dc=com")]
+    [TestCase("OU=People", null)]
+    public void GetDomainDistinguishedName_ReturnsDomainSuffix(string distinguishedName, string? expected)
+    {
+        //Act
+        string? domain = Provider.GetDomainDistinguishedName(distinguishedName);
+
+        //Assert
+        Assert.That(domain, Is.EqualTo(expected));
+    }
+
+    [Test]
+    [TestCase("(objectClass=user)", "objectClass=user")]
+    [TestCase("objectClass=user", "objectClass=user")]
+    [TestCase("(&(a=b)(c=d))", "&(a=b)(c=d)")]
+    [TestCase(" (a=b) ", "a=b")]
+    public void TrimFilterParentheses_RemovesOneEnclosingPair(string filter, string expected)
+    {
+        //Act
+        string trimmed = Provider.TrimFilterParentheses(filter);
+
+        //Assert
+        Assert.That(trimmed, Is.EqualTo(expected));
+    }
+
+    private static string ValueMetaData(string attribute, string objectDn, int version, long localUsn)
+    {
+        return new StringBuilder()
+            .Append("<DS_REPL_VALUE_META_DATA>\n")
+            .Append($"\t<pszAttributeName>{attribute}</pszAttributeName>\n")
+            .Append($"\t<pszObjectDn>{objectDn}</pszObjectDn>\n")
+            .Append("\t<cbData>0</cbData>\n\t<pbData></pbData>\n")
+            .Append("\t<ftimeDeleted>1601-01-01T00:00:00Z</ftimeDeleted>\n")
+            .Append("\t<ftimeCreated>2026-06-05T23:47:28Z</ftimeCreated>\n")
+            .Append($"\t<dwVersion>{version}</dwVersion>\n")
+            .Append("\t<ftimeLastOriginatingChange>2026-06-05T23:47:28Z</ftimeLastOriginatingChange>\n")
+            .Append($"\t<usnOriginatingChange>{localUsn}</usnOriginatingChange>\n")
+            .Append($"\t<usnLocalChange>{localUsn}</usnLocalChange>\n")
+            .Append("</DS_REPL_VALUE_META_DATA>\n\0")
+            .ToString();
+    }
+
+    #endregion
+
+    #region Nested Types
+
+    private sealed class UnreachableClient : ILdapClient
+    {
+        #region Methods
+
+        public Task ConnectAsync(LdapClientSettings settings, System.Net.NetworkCredential? credential, CancellationToken cancellationToken)
+        {
+            throw new DirectoryRequestException("The LDAP server is unavailable.", 81);
+        }
+
+        public Task<SearchPage> SearchAsync(SearchQuery query, byte[]? cookie, CancellationToken cancellationToken)
+        {
+            throw new InvalidOperationException();
+        }
+
+        public Task AddAsync(string distinguishedName, IReadOnlyList<AttributeChange> attributes, CancellationToken cancellationToken)
+        {
+            throw new InvalidOperationException();
+        }
+
+        public Task ModifyAsync(string distinguishedName, IReadOnlyList<AttributeChange> changes, CancellationToken cancellationToken)
+        {
+            throw new InvalidOperationException();
+        }
+
+        public Task DeleteAsync(string distinguishedName, CancellationToken cancellationToken)
+        {
+            throw new InvalidOperationException();
+        }
+
+        public ValueTask DisposeAsync()
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        #endregion
+    }
+
+    #endregion
+}
