@@ -246,8 +246,8 @@
       },
       "Microsoft.Graph": {
         "type": "Transitive",
-        "resolved": "6.10.0",
-        "contentHash": "hmSO3zNrzc3poitbCDnWOC4vP3z6f2nianaZEscX+/ItVlmxEzIbZ9dDLJ79MTfc5+4hoQT5rbX7FpZW9GNN0g==",
+        "resolved": "6.11.1",
+        "contentHash": "CptS36T3Ci/xQTJ1aH7BCoyW3ZudRwJE7eDj4w25A+MWrIEZJdQSsg0+EbdjXQxKwfVuDAReWhJ84dW64jBoYQ==",
         "dependencies": {
           "Microsoft.Graph.Core": "4.0.1"
         }
@@ -594,7 +594,7 @@
         "type": "Project",
         "dependencies": {
           "Azure.Identity": "[1.*, )",
-          "Microsoft.Graph": "[6.10.0, )",
+          "Microsoft.Graph": "[6.11.1, )",
           "Microsoft.Kiota.Abstractions": "[2.2.0, )",
           "PenguinConverters.Syntra.Core": "[1.0.0, )"
         }
