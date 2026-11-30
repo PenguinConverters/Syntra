@@ -167,6 +167,52 @@ public sealed partial class FakeDirectory
     }
 
     /// <summary>
+    /// Makes the directory answer an LDAP ping with the site it serves from and the site it
+    /// assigns to the client.
+    /// </summary>
+    /// <param name="domainControllerSite">The site of the domain controller.</param>
+    /// <param name="clientSite">The site of the client, or <c>null</c> when it has none.</param>
+    /// <returns>This directory for chaining.</returns>
+    public FakeDirectory SetSites(string domainControllerSite, string? clientSite)
+    {
+        List<byte> response = [23, 0, 0, 0, 0xFC, 0xF1, 0x07, 0x00, .. Guid.NewGuid().ToByteArray()];
+
+        void AppendName(string? name)
+        {
+            foreach (string label in (name ?? string.Empty).Split('.', StringSplitOptions.RemoveEmptyEntries))
+            {
+                response.Add((byte)label.Length);
+                response.AddRange(Encoding.UTF8.GetBytes(label));
+            }
+
+            response.Add(0);
+        }
+
+        AppendName("example.com");
+        response.AddRange([0xC0, 24]);
+        response.AddRange([4, (byte)'d', (byte)'c', (byte)'0', (byte)'1', 0xC0, 24]);
+        AppendName("EXAMPLE");
+        AppendName("DC01");
+        AppendName(null);
+
+        int siteOffset = response.Count;
+        AppendName(domainControllerSite);
+
+        if (string.Equals(clientSite, domainControllerSite, StringComparison.Ordinal))
+        {
+            response.AddRange([0xC0, (byte)siteOffset]);
+        }
+        else
+        {
+            AppendName(clientSite);
+        }
+
+        response.AddRange([5, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF]);
+
+        return SetBytes(string.Empty, "netlogon", response.ToArray());
+    }
+
+    /// <summary>
     /// Adds an attribute definition to the schema partition.
     /// </summary>
     /// <param name="name">The LDAP display name.</param>

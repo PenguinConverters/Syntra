@@ -27,9 +27,11 @@ public class State
     public string? ServerObjectGuid { get; set; }
 
     /// <summary>
-    /// Gets the UTC timestamp when this state was recorded.
+    /// Gets or sets the UTC time of the last successful synchronization, or <c>null</c> when
+    /// none has completed. Its age decides whether a domain controller that cannot be found is
+    /// waited for or replaced.
     /// </summary>
-    public DateTime DateTime => DateTime.UtcNow;
+    public DateTime? DateTime { get; set; }
 
     #endregion
 }

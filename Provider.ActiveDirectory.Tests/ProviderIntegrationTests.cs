@@ -207,8 +207,24 @@ public class ProviderIntegrationTests
     /// <param name="metadata">The state of a previous run, or <c>null</c> for a full pass.</param>
     /// <param name="properties">The attributes to read.</param>
     /// <returns>The entities returned and the state the run left behind.</returns>
-    private static async Task<(List<IEntity> Entities, byte[]? Metadata)> RetrieveAsync(
+    private static Task<(List<IEntity> Entities, byte[]? Metadata)> RetrieveAsync(
         Configuration configuration, byte[]? metadata, params string[] properties)
+    {
+        return RetrieveAsync(configuration, metadata, true, properties);
+    }
+
+    /// <summary>
+    /// Builds a provider the way a host does and reads everything it returns.
+    /// </summary>
+    /// <param name="configuration">The provider configuration.</param>
+    /// <param name="metadata">The state of a previous run, or <c>null</c> for a full pass.</param>
+    /// <param name="useOperatingSystemLocator">
+    /// <c>false</c> to have the provider select the domain controller of a domain itself.
+    /// </param>
+    /// <param name="properties">The attributes to read.</param>
+    /// <returns>The entities returned and the state the run left behind.</returns>
+    private static async Task<(List<IEntity> Entities, byte[]? Metadata)> RetrieveAsync(
+        Configuration configuration, byte[]? metadata, bool useOperatingSystemLocator, params string[] properties)
     {
         ProviderBuilder builder = new ProviderBuilder();
         builder.AddConfiguration([]);
@@ -218,6 +234,7 @@ public class ProviderIntegrationTests
             : JsonSerializer.Deserialize(bytes, type)!);
 
         IProvider provider = builder.Build();
+        ((Provider)provider).UseOperatingSystemLocator = useOperatingSystemLocator;
         List<IEntity> entities = [];
 
         try
@@ -270,6 +287,30 @@ public class ProviderIntegrationTests
         Assert.That(entities.Select(entity => entity["memberOf"]), Is.All.Null.Or.InstanceOf<object?[]>());
         Assert.That(ReadState(metadata, "HighestCommittedUSN").GetInt64(), Is.GreaterThan(0));
         Assert.That(Guid.TryParse(ReadState(metadata, "ServerObjectGuid").GetString(), out _), Is.True);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_DomainName_SelectsADomainControllerTheDomainRegisters()
+    {
+        //Arrange
+        IReadOnlyList<string> registered = await new DomainNameResolver()
+            .GetDomainControllersAsync(_server, null, CancellationToken.None);
+
+        if (registered.Count == 0)
+        {
+            Assert.Ignore($"'{_server}' is not a domain name.");
+        }
+
+        Configuration configuration = CreateConfiguration(UserFilter);
+
+        //Act
+        (_, byte[]? located) = await RetrieveAsync(configuration, null, true, "sAMAccountName");
+        (_, byte[]? selected) = await RetrieveAsync(configuration, null, false, "sAMAccountName");
+
+        //Assert
+        Assert.That(registered, Does.Contain(ReadState(located, "Server").GetString()).IgnoreCase);
+        Assert.That(registered, Does.Contain(ReadState(selected, "Server").GetString()).IgnoreCase);
+        Assert.That(ReadState(selected, "DateTime").GetDateTime(), Is.GreaterThan(DateTime.UtcNow.AddMinutes(-10)));
     }
 
     [Test]

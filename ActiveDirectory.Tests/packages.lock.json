@@ -59,6 +59,11 @@
           "System.Diagnostics.EventLog": "6.0.0"
         }
       },
+      "DnsClient": {
+        "type": "Transitive",
+        "resolved": "1.8.0",
+        "contentHash": "RRwtaCXkXWsx0mmsReGDqCbRLtItfUbkRJlet1FpdciVhyMGKcPd57T1+8Jki9ojHlq9fntVhXQroOOgRak8DQ=="
+      },
       "Microsoft.ApplicationInsights": {
         "type": "Transitive",
         "resolved": "2.23.0",
@@ -215,6 +220,7 @@
       "PenguinConverters.Syntra.ActiveDirectory": {
         "type": "Project",
         "dependencies": {
+          "DnsClient": "[1.8.0, )",
           "Novell.Directory.Ldap.NETStandard": "[4.1.0, )",
           "PenguinConverters.Syntra.Core": "[1.0.0, )",
           "System.DirectoryServices.Protocols": "[11.0.*, )"
