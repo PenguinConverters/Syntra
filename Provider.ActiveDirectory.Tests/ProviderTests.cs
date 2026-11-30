@@ -41,7 +41,7 @@ public class ProviderTests
         Provider provider = new Provider
         {
             Configuration = configuration,
-            ResolveDomainControllers = false,
+            DomainNameResolver = null,
             Connection = new ConnectionBuilder()
                 .AddDomainController("example.com")
                 .AddBaseDN(configuration.BaseDN!)
@@ -192,7 +192,7 @@ public class ProviderTests
         Provider provider = new Provider
         {
             Configuration = CreateConfiguration(),
-            ResolveDomainControllers = false,
+            DomainNameResolver = null,
             Connection = new ConnectionBuilder()
                 .AddDomainController("example.com")
                 .AddBaseDN(BaseDn)

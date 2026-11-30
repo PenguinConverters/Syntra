@@ -37,6 +37,12 @@ public class Configuration
     /// </summary>
     public const int DefaultPageSize = 300;
 
+    /// <summary>
+    /// Default number of hours the domain controller of the previous run is waited for before
+    /// another one is selected.
+    /// </summary>
+    public const int DefaultDomainControllerFailoverHours = 48;
+
     #endregion
 
     #region Properties
@@ -128,6 +134,16 @@ public class Configuration
     /// Defaults to <c>600</c>.
     /// </summary>
     public int TimeoutSeconds { get; set; } = Connection.DefaultTimeoutSeconds;
+
+    /// <summary>
+    /// Gets or sets the number of hours the domain controller of the previous run is waited for.
+    /// A delta continues only on the domain controller that issued its watermark. While that
+    /// domain controller cannot be found and the last successful synchronization is younger than
+    /// this, a run fails and the state is kept. Once it is older, the state is discarded, a domain
+    /// controller is selected anew and the run is a full pass. <c>0</c> selects anew at once.
+    /// Defaults to <c>48</c>.
+    /// </summary>
+    public int DomainControllerFailoverHours { get; set; } = DefaultDomainControllerFailoverHours;
 
     /// <summary>
     /// Gets or sets a value indicating whether SSL is enabled on the LDAP connection.

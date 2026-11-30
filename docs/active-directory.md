@@ -41,6 +41,7 @@ Source:
   LdapClientVendor: Auto                  # Auto | Microsoft | Novell
   PageSize: 300
   TimeoutSeconds: 600
+  DomainControllerFailoverHours: 48
   Username: { Value: "svc-syntra@corp.example.com" }
   Password: { Value: "<ciphertext>", Protected: true }
   DeltaDeletions: false
@@ -52,15 +53,38 @@ Source:
 
 ### Domain controller selection
 
-`ServerName` is expanded through DNS into the hosts behind it and each is probed for its RootDSE.
-The first that answers is used, and its `objectGUID` and `highestCommittedUSN` are stored in the
-synchronization state. On the next run the domain controller with that `objectGUID` is preferred,
-because a USN watermark is only meaningful on the domain controller that issued it. When that
-domain controller cannot be found, another is adopted and the run is a full pass.
+What `ServerName` is decides how the first run selects its domain controller:
 
-When no address of the name answers as a domain controller, the Microsoft client on Windows asks
-the domain controller locator for one. The Novell client connects to names as given, so on Linux
-and Unix name a domain controller, or a name whose addresses are domain controllers.
+| `ServerName` is | Recognised by | The first run uses |
+|---|---|---|
+| a domain, `corp.example.com` | the service records `_ldap._tcp.dc._msdcs.<name>` | the domain controller the directory recommends for the site of this host |
+| a name of several hosts, `ldap.corp.example.com` | several addresses | the first host that answers |
+| one host, `dc01.corp.example.com` | one address | that domain controller |
+
+For a domain, the Microsoft client on Windows leaves the choice to the domain controller locator
+of the operating system. Everywhere else the provider takes the same steps itself: it tries the
+registered domain controllers in the order of their service records, asks the first that answers
+which site the directory assigns to the address of this host (an LDAP ping), and then tries the
+domain controllers registered for that site under `_ldap._tcp.<site>._sites.dc._msdcs.<name>`.
+When the directory assigns no site, or no domain controller of the site answers, the first that
+answered is used.
+
+The `objectGUID` of the server object of the selected domain controller, its
+`highestCommittedUSN` and the time of the run are stored in the synchronization state. A USN is
+only meaningful on the domain controller that issued it, so every following run searches that
+domain controller and no other. It is recognised by the `objectGUID`, not by its name: a renamed
+domain controller is still the same one, and one rebuilt under the old name is not.
+
+When the domain controller of the previous run cannot be found among those behind `ServerName`:
+
+| Last successful run | The run |
+|---|---|
+| younger than `DomainControllerFailoverHours` (default `48`) | fails; the state is kept and the next run tries again |
+| older, or of unknown age | discards the state, selects a domain controller as a first run does, and is a full pass |
+
+`DomainControllerFailoverHours: 0` selects anew at once. When `ServerName` names one host and
+that host is not the domain controller of the previous run, it is adopted at once with a full
+pass: there is nothing to wait for.
 
 ### Full and delta
 
@@ -234,5 +258,6 @@ Microsoft client.
 ## Not covered
 
 - `nTSecurityDescriptor` is surfaced as Base64. It is not decoded into access control entries.
-- The Novell client does not locate domain controllers through DNS service records.
+- Site selection outside the domain controller locator of Windows does not follow site links to
+  the next closest site: when no domain controller of the own site answers, any other is used.
 - Renaming or moving an existing object is not done: `distinguishedName` is used at creation only.

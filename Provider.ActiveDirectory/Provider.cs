@@ -108,6 +108,11 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     public const string LdapDeletedObjectsContainerPattern = "<WKGUID=18E2EA80684F11D2B9AA00C04F79F805,{0}>";
 
     /// <summary>
+    /// The longest a request may take while domain controllers are probed, in seconds.
+    /// </summary>
+    public const int ProbeTimeoutSeconds = 30;
+
+    /// <summary>
     /// The property holding the distinguished name of the object a relationship originates from.
     /// </summary>
     public const string RelationshipParentProperty = "parent";
@@ -163,10 +168,16 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     }
 
     /// <summary>
-    /// Gets or sets a value indicating whether the configured server name is expanded through
-    /// DNS into the domain controllers behind it before one is selected.
+    /// Gets or sets the resolver asked what the configured server name is and which domain
+    /// controllers stand behind it. <c>null</c> takes every configured name for a host.
     /// </summary>
-    internal bool ResolveDomainControllers { get; set; } = true;
+    internal IDomainNameResolver? DomainNameResolver { get; set; } = new DomainNameResolver();
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the domain controller locator of the operating
+    /// system selects the domain controller of a domain where it is available.
+    /// </summary>
+    internal bool UseOperatingSystemLocator { get; set; } = true;
 
     /// <summary>
     /// Gets a value indicating whether errors occurred during retrieval.
@@ -274,6 +285,7 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
             : _highestObservedUsn;
         _state.Server = _server.DnsHostName;
         _state.ServerObjectGuid = _server.ObjectGuid;
+        _state.DateTime = DateTime.UtcNow;
 
         RawMetadata = SerializeState();
 
@@ -380,14 +392,15 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     }
 
     /// <summary>
-    /// Records that the retrieval failed, so that the watermark is withheld.
+    /// Records that the retrieval failed. The synchronization state stays the one the run was
+    /// handed: it is written by a run that completes and by no other, so its time is that of the
+    /// last successful synchronization.
     /// </summary>
     /// <param name="exception">The failure.</param>
     /// <param name="message">The description logged with it.</param>
     private void RecordFailure(Exception exception, string message)
     {
         _hadErrors = true;
-        RawMetadata = null;
 
         Logger.LogError(exception, "{Message} The synchronization state is not updated.", message);
     }
@@ -726,81 +739,78 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     }
 
     /// <summary>
-    /// Selects the domain controller to search and pins the connection to it, preserving DC
-    /// affinity with the previous run.
+    /// Selects the domain controller to search and pins the connection to it.
     /// </summary>
     /// <remarks>
-    /// Each candidate domain controller is probed in turn for its RootDSE and server object until
-    /// one matches the objectGUID recorded by the previous run. A USN watermark is only
-    /// meaningful on the DC that issued it: falling through to a replica would silently skip
-    /// changes that have not replicated yet. When no DC matches, the one probed last is adopted
-    /// and the watermark is reset, so the retrieval that follows performs a full pass against it.
+    /// A run that continues a previous one searches only the domain controller that issued its
+    /// watermark, recognised by the objectGUID of its server object and not by its name: a USN is
+    /// meaningful on that domain controller alone. While it cannot be found among the domain
+    /// controllers behind the configured name, the run fails and the state is kept, until the last
+    /// successful synchronization is older than
+    /// <see cref="Source.Configuration.DomainControllerFailoverHours"/>. The state is then
+    /// discarded and a domain controller is selected as for a first run, which makes the
+    /// retrieval a full pass.
+    /// A first run selects by what the configured name is. For a domain it takes the domain
+    /// controller the directory recommends for the site of this host. For a name of several hosts
+    /// it takes the first that answers. A name of one host is that domain controller; when it is
+    /// not the one of the previous run, it is adopted at once and the retrieval is a full pass.
     /// </remarks>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns>A task that completes when the connection addresses the selected domain controller.</returns>
-    /// <exception cref="InvalidOperationException">Thrown when no domain controller answers.</exception>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when no domain controller answers, or when the domain controller of the previous run
+    /// cannot be found and is still waited for.
+    /// </exception>
     private async Task SelectServerAsync(CancellationToken cancellationToken)
     {
-        List<string> candidates = ResolveDomainControllers
-            ? await ResolveDomainControllersAsync(_connection!.DomainControllers, cancellationToken).ConfigureAwait(false)
-            : _connection!.DomainControllers.ToList();
-
+        Dictionary<string, ServerInfo?> probed = new Dictionary<string, ServerInfo?>(StringComparer.OrdinalIgnoreCase);
+        ServerTopology topology = await ResolveTopologyAsync(cancellationToken).ConfigureAwait(false);
         string? previousObjectGuid = _state.ServerObjectGuid;
-        bool matched = false;
-        ServerInfo? selected = null;
+        ServerInfo? selected;
 
-        if (previousObjectGuid is null)
+        if (previousObjectGuid is not null)
         {
-            Logger.LogInformation("No previous server state found. Selecting first available DC.");
-        }
-        else
-        {
-            Logger.LogTrace("Looking for DC with objectGUID '{Guid}'.", previousObjectGuid);
-        }
+            selected = await FindPreviousServerAsync(topology, previousObjectGuid, probed, cancellationToken).ConfigureAwait(false);
 
-        foreach (string domainController in candidates)
-        {
-            ServerInfo? candidate = await ReadServerInfoAsync(domainController, cancellationToken).ConfigureAwait(false);
-
-            if (candidate is null)
+            if (selected is not null)
             {
-                continue;
+                Pin(selected);
+
+                Logger.LogInformation(
+                    "Domain controller '{Server}' is the one of the previous run (objectGUID '{Guid}'); DC affinity preserved.",
+                    selected.DnsHostName, selected.ObjectGuid);
+
+                return;
             }
 
-            selected = candidate;
-
-            if (previousObjectGuid is null)
+            if (topology.Kind == ServerNameKind.Host)
             {
-                break;
+                Logger.LogWarning(
+                    "The configured domain controller '{Server}' is not the one of the previous run ('{Previous}', objectGUID '{Guid}').",
+                    topology.Candidates.FirstOrDefault(), _state.Server, previousObjectGuid);
             }
-
-            if (string.Equals(candidate.ObjectGuid, previousObjectGuid, StringComparison.OrdinalIgnoreCase))
+            else
             {
-                matched = true;
-                break;
+                EnsureFailoverIsDue(previousObjectGuid);
             }
-
-            Logger.LogTrace(
-                "Domain controller '{Server}' has objectGUID '{Guid}' and does not match the previous state.",
-                domainController, candidate.ObjectGuid);
         }
 
-        if (selected is null
-            && OperatingSystem.IsWindows()
-            && PenguinConverters.Syntra.ActiveDirectory.Connection.ResolveVendor(_connection.Vendor) == LdapClientVendor.Microsoft)
+        selected = topology.Kind == ServerNameKind.Domain
+            ? await LocateAsync(topology, probed, cancellationToken).ConfigureAwait(false)
+            : await FirstRespondingAsync(topology.Candidates, null, probed, cancellationToken).ConfigureAwait(false);
+
+        if (selected is null && CanUseOperatingSystemLocator())
         {
-            foreach (string configured in _connection.DomainControllers.ToList())
+            foreach (string configured in _connection!.DomainControllers.ToList())
             {
                 Logger.LogInformation(
                     "No address of '{Server}' answered as a domain controller. Locating a domain controller of that domain.",
                     configured);
 
-                selected = await ReadServerInfoAsync(configured, cancellationToken, false).ConfigureAwait(false);
+                selected = await ReadServerInfoAsync(configured, null, cancellationToken, false).ConfigureAwait(false);
 
                 if (selected is not null)
                 {
-                    matched = previousObjectGuid is not null
-                        && string.Equals(selected.ObjectGuid, previousObjectGuid, StringComparison.OrdinalIgnoreCase);
                     break;
                 }
             }
@@ -809,21 +819,22 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
         if (selected is null)
         {
             throw new InvalidOperationException(
-                $"None of the domain controllers ({string.Join(", ", candidates)}) answered the RootDSE query.");
+                $"None of the domain controllers ({string.Join(", ", topology.Candidates)}) answered the RootDSE query.");
         }
 
-        _server = selected;
-        _connection.DomainControllers.Clear();
-        _connection.DomainControllers.Add(selected.DnsHostName);
-
-        if (matched)
+        if (previousObjectGuid is not null
+            && string.Equals(selected.ObjectGuid, previousObjectGuid, StringComparison.OrdinalIgnoreCase))
         {
+            Pin(selected);
+
             Logger.LogInformation(
-                "Preferred domain controller '{Server}' matched the previous state; DC affinity preserved.",
+                "Domain controller '{Server}' is the one of the previous run; DC affinity preserved.",
                 selected.DnsHostName);
 
             return;
         }
+
+        Pin(selected);
 
         bool hadWatermark = _state.HighestCommittedUSN > 0;
 
@@ -837,79 +848,319 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
         if (hadWatermark)
         {
             Logger.LogWarning(
-                "The domain controller of the previous run was not found. Selected '{Server}'; its USN sequence " +
+                "Selected domain controller '{Server}' in place of the one of the previous run. Its USN sequence " +
                 "is a different one, so this retrieval performs a full pass.",
                 selected.DnsHostName);
         }
         else
         {
-            Logger.LogInformation("Selected domain controller '{Server}'.", selected.DnsHostName);
+            Logger.LogInformation(
+                "Selected domain controller '{Server}' (site '{Site}').", selected.DnsHostName, selected.SiteName);
         }
     }
 
     /// <summary>
-    /// Expands DNS names into the host names of every server behind them, so that a domain name
-    /// yields its domain controllers rather than a single endpoint.
+    /// Pins the connection to a domain controller.
     /// </summary>
-    /// <param name="serverNames">The configured server or domain DNS names.</param>
-    /// <param name="cancellationToken">A token to signal cancellation.</param>
-    /// <returns>
-    /// The resolved host names; a name that cannot be expanded is kept as configured.
-    /// </returns>
-    private async Task<List<string>> ResolveDomainControllersAsync(
-        IReadOnlyList<string> serverNames,
-        CancellationToken cancellationToken)
+    /// <param name="server">The domain controller.</param>
+    private void Pin(ServerInfo server)
     {
-        List<string> domainControllers = [];
-        HashSet<string> seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        _server = server;
+        _connection!.DomainControllers.Clear();
+        _connection.DomainControllers.Add(server.DnsHostName);
+    }
 
-        foreach (string serverName in serverNames)
+    /// <summary>
+    /// Determines whether the domain controller locator of the operating system is available to
+    /// the session.
+    /// </summary>
+    /// <returns><c>true</c> on Windows with the Microsoft client, unless switched off.</returns>
+    private bool CanUseOperatingSystemLocator()
+    {
+        return UseOperatingSystemLocator
+            && OperatingSystem.IsWindows()
+            && PenguinConverters.Syntra.ActiveDirectory.Connection.ResolveVendor(_connection!.Vendor) == LdapClientVendor.Microsoft;
+    }
+
+    /// <summary>
+    /// Fails the run while the domain controller of the previous run is still waited for.
+    /// </summary>
+    /// <param name="previousObjectGuid">The objectGUID of the domain controller that was not found.</param>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when the last successful synchronization is younger than
+    /// <see cref="Source.Configuration.DomainControllerFailoverHours"/>.
+    /// </exception>
+    private void EnsureFailoverIsDue(string previousObjectGuid)
+    {
+        int hours = _configuration!.DomainControllerFailoverHours;
+        DateTime? last = _state.DateTime;
+
+        if (hours > 0 && last is not null)
         {
-            int before = domainControllers.Count;
+            TimeSpan age = DateTime.UtcNow - last.Value.ToUniversalTime();
 
-            try
+            if (age < TimeSpan.FromHours(hours))
             {
-                IPAddress[] addresses = await Dns.GetHostAddressesAsync(serverName, cancellationToken).ConfigureAwait(false);
-
-                foreach (IPAddress address in addresses)
-                {
-                    try
-                    {
-                        IPHostEntry host = await Dns.GetHostEntryAsync(address.ToString(), cancellationToken).ConfigureAwait(false);
-
-                        if (!string.IsNullOrWhiteSpace(host.HostName) && seen.Add(host.HostName))
-                        {
-                            domainControllers.Add(host.HostName);
-                        }
-                    }
-                    catch (SocketException ex)
-                    {
-                        Logger.LogTrace(ex, "Address {Address} of '{Server}' has no host name.", address, serverName);
-                    }
-                }
-            }
-            catch (SocketException ex)
-            {
-                Logger.LogWarning(
-                    ex, "Could not expand '{Server}' into domain controllers; using it as configured.", serverName);
-            }
-            catch (ArgumentException ex)
-            {
-                Logger.LogWarning(
-                    ex, "'{Server}' is not a resolvable host name; using it as configured.", serverName);
-            }
-
-            if (domainControllers.Count == before && seen.Add(serverName))
-            {
-                domainControllers.Add(serverName);
+                throw new InvalidOperationException(string.Format(
+                    CultureInfo.InvariantCulture,
+                    "The domain controller of the previous run, '{0}' (objectGUID '{1}'), cannot be found. The last " +
+                    "successful synchronization was {2:F1} hours ago; another domain controller is selected, with a " +
+                    "full pass, once that is more than {3} hours.",
+                    _state.Server, previousObjectGuid, age.TotalHours, hours));
             }
         }
 
-        Logger.LogTrace(
-            "Resolved '{Servers}' to {Count} domain controller(s): {DomainControllers}",
-            string.Join(", ", serverNames), domainControllers.Count, string.Join(", ", domainControllers));
+        Logger.LogWarning(
+            "The domain controller of the previous run, '{Server}' (objectGUID '{Guid}'), cannot be found and the last " +
+            "successful synchronization ({Last}) is older than {Hours} hours. The state is discarded and a domain " +
+            "controller is selected anew.",
+            _state.Server, previousObjectGuid, last?.ToString("u", CultureInfo.InvariantCulture) ?? "unknown", hours);
+    }
 
-        return domainControllers;
+    /// <summary>
+    /// Determines what the configured server name is: a domain, a name of several hosts, or one
+    /// host, and which domain controllers stand behind it.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The kind of name and the domain controllers behind it.</returns>
+    private async Task<ServerTopology> ResolveTopologyAsync(CancellationToken cancellationToken)
+    {
+        List<string> configured = _connection!.DomainControllers.ToList();
+        IDomainNameResolver? resolver = DomainNameResolver;
+        ServerTopology topology;
+
+        if (resolver is null)
+        {
+            topology = new ServerTopology(
+                configured.Count > 1 ? ServerNameKind.Alias : ServerNameKind.Host, null, configured);
+        }
+        else
+        {
+            topology = await ResolveTopologyAsync(configured, resolver, cancellationToken).ConfigureAwait(false);
+        }
+
+        Logger.LogTrace(
+            "'{Servers}' is a {Kind} with {Count} domain controller(s): {DomainControllers}",
+            string.Join(", ", configured), topology.Kind, topology.Candidates.Count, string.Join(", ", topology.Candidates));
+
+        return topology;
+    }
+
+    /// <summary>
+    /// Asks the domain name system what the configured server names are.
+    /// </summary>
+    /// <param name="configured">The configured server names.</param>
+    /// <param name="resolver">The resolver to ask.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The kind of name and the domain controllers behind it.</returns>
+    private static async Task<ServerTopology> ResolveTopologyAsync(
+        List<string> configured, IDomainNameResolver resolver, CancellationToken cancellationToken)
+    {
+        foreach (string name in configured)
+        {
+            IReadOnlyList<string> domainControllers = await resolver
+                .GetDomainControllersAsync(name, null, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (domainControllers.Count > 0)
+            {
+                return new ServerTopology(ServerNameKind.Domain, name, domainControllers);
+            }
+        }
+
+        List<string> hosts = [];
+
+        foreach (string name in configured)
+        {
+            foreach (string host in await resolver.GetHostNamesAsync(name, cancellationToken).ConfigureAwait(false))
+            {
+                if (!hosts.Contains(host, StringComparer.OrdinalIgnoreCase))
+                {
+                    hosts.Add(host);
+                }
+            }
+        }
+
+        return new ServerTopology(hosts.Count > 1 ? ServerNameKind.Alias : ServerNameKind.Host, null, hosts);
+    }
+
+    /// <summary>
+    /// Looks for the domain controller of the previous run among the domain controllers behind
+    /// the configured name, trying the name it had first.
+    /// </summary>
+    /// <param name="topology">The domain controllers behind the configured name.</param>
+    /// <param name="previousObjectGuid">The objectGUID of the server object of the previous run.</param>
+    /// <param name="probed">The domain controllers probed so far.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The domain controller, or <c>null</c> when none carries that objectGUID.</returns>
+    private async Task<ServerInfo?> FindPreviousServerAsync(
+        ServerTopology topology,
+        string previousObjectGuid,
+        Dictionary<string, ServerInfo?> probed,
+        CancellationToken cancellationToken)
+    {
+        Logger.LogTrace("Looking for the domain controller with objectGUID '{Guid}'.", previousObjectGuid);
+
+        IEnumerable<string> ordered = topology.Candidates
+            .OrderBy(candidate => string.Equals(candidate, _state.Server, StringComparison.OrdinalIgnoreCase) ? 0 : 1);
+
+        foreach (string domainController in ordered)
+        {
+            ServerInfo? candidate = await ProbeAsync(domainController, topology.DomainName, probed, cancellationToken)
+                .ConfigureAwait(false);
+
+            if (candidate is null)
+            {
+                continue;
+            }
+
+            if (string.Equals(candidate.ObjectGuid, previousObjectGuid, StringComparison.OrdinalIgnoreCase))
+            {
+                return candidate;
+            }
+
+            Logger.LogTrace(
+                "Domain controller '{Server}' has objectGUID '{Guid}' and is not the one of the previous run.",
+                domainController, candidate.ObjectGuid);
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Selects the domain controller of a domain the directory recommends for this host: one
+    /// serving the site the directory assigns to the address of this host.
+    /// </summary>
+    /// <remarks>
+    /// On Windows with the Microsoft client the domain controller locator of the operating system
+    /// decides. Elsewhere the same steps are taken here: the domain controllers the domain
+    /// registers are tried in the order of their service records, the first that answers names
+    /// the site of this host, and the domain controllers registered for that site are tried next.
+    /// When the directory assigns no site, or no domain controller of the site answers, the first
+    /// that answered is used.
+    /// </remarks>
+    /// <param name="topology">The domain and its domain controllers.</param>
+    /// <param name="probed">The domain controllers probed so far.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The domain controller, or <c>null</c> when none answers.</returns>
+    private async Task<ServerInfo?> LocateAsync(
+        ServerTopology topology,
+        Dictionary<string, ServerInfo?> probed,
+        CancellationToken cancellationToken)
+    {
+        string domainName = topology.DomainName!;
+
+        if (CanUseOperatingSystemLocator())
+        {
+            ServerInfo? located = await ReadServerInfoAsync(domainName, domainName, cancellationToken, false).ConfigureAwait(false);
+
+            if (located is not null)
+            {
+                Logger.LogInformation(
+                    "The domain controller locator selected '{Server}' (site '{Site}') for domain '{Domain}'.",
+                    located.DnsHostName, located.SiteName, domainName);
+
+                return located;
+            }
+        }
+
+        ServerInfo? first = await FirstRespondingAsync(topology.Candidates, domainName, probed, cancellationToken).ConfigureAwait(false);
+
+        if (first is null)
+        {
+            return null;
+        }
+
+        if (first.ClientSiteName is null)
+        {
+            Logger.LogInformation(
+                "The directory assigns no site to this host. Using '{Server}', the first domain controller of '{Domain}' that answered.",
+                first.DnsHostName, domainName);
+
+            return first;
+        }
+
+        if (string.Equals(first.SiteName, first.ClientSiteName, StringComparison.OrdinalIgnoreCase))
+        {
+            Logger.LogInformation(
+                "Domain controller '{Server}' serves site '{Site}', the site of this host.",
+                first.DnsHostName, first.ClientSiteName);
+
+            return first;
+        }
+
+        IReadOnlyList<string> siteDomainControllers = await DomainNameResolver!
+            .GetDomainControllersAsync(domainName, first.ClientSiteName, cancellationToken)
+            .ConfigureAwait(false);
+
+        ServerInfo? nearest = await FirstRespondingAsync(siteDomainControllers, domainName, probed, cancellationToken).ConfigureAwait(false);
+
+        if (nearest is not null)
+        {
+            Logger.LogInformation(
+                "Domain controller '{Server}' serves site '{Site}', the site of this host.",
+                nearest.DnsHostName, first.ClientSiteName);
+
+            return nearest;
+        }
+
+        Logger.LogWarning(
+            "No domain controller of site '{Site}' answered. Using '{Server}' of site '{ServerSite}'.",
+            first.ClientSiteName, first.DnsHostName, first.SiteName);
+
+        return first;
+    }
+
+    /// <summary>
+    /// Probes domain controllers in order and returns the first that answers.
+    /// </summary>
+    /// <param name="domainControllers">The host names to probe.</param>
+    /// <param name="domainName">The domain to ask each for its sites, or <c>null</c> not to ask.</param>
+    /// <param name="probed">The domain controllers probed so far.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The first domain controller that answered, or <c>null</c> when none did.</returns>
+    private async Task<ServerInfo?> FirstRespondingAsync(
+        IReadOnlyList<string> domainControllers,
+        string? domainName,
+        Dictionary<string, ServerInfo?> probed,
+        CancellationToken cancellationToken)
+    {
+        foreach (string domainController in domainControllers)
+        {
+            ServerInfo? candidate = await ProbeAsync(domainController, domainName, probed, cancellationToken).ConfigureAwait(false);
+
+            if (candidate is not null)
+            {
+                return candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Probes a domain controller once per selection.
+    /// </summary>
+    /// <param name="domainController">The host name of the domain controller.</param>
+    /// <param name="domainName">The domain to ask it for its sites, or <c>null</c> not to ask.</param>
+    /// <param name="probed">The domain controllers probed so far.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The server metadata, or <c>null</c> when the domain controller did not answer.</returns>
+    private async Task<ServerInfo?> ProbeAsync(
+        string domainController,
+        string? domainName,
+        Dictionary<string, ServerInfo?> probed,
+        CancellationToken cancellationToken)
+    {
+        if (probed.TryGetValue(domainController, out ServerInfo? known))
+        {
+            return known;
+        }
+
+        ServerInfo? server = await ReadServerInfoAsync(domainController, domainName, cancellationToken).ConfigureAwait(false);
+        probed[domainController] = server;
+
+        return server;
     }
 
     /// <summary>
@@ -917,6 +1168,10 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// names, producing the metadata that identifies that DC.
     /// </summary>
     /// <param name="domainController">The host name of the domain controller to probe.</param>
+    /// <param name="domainName">
+    /// The domain to ask the domain controller for its site and the site of this host, or
+    /// <c>null</c> not to ask.
+    /// </param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <param name="fullyQualifiedDnsHostName">
     /// <c>false</c> to treat <paramref name="domainController"/> as a domain name and let the
@@ -927,6 +1182,7 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// </returns>
     private async Task<ServerInfo?> ReadServerInfoAsync(
         string domainController,
+        string? domainName,
         CancellationToken cancellationToken,
         bool fullyQualifiedDnsHostName = true)
     {
@@ -935,6 +1191,11 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
         probe.DomainControllers.Clear();
         probe.DomainControllers.Add(domainController);
         probe.FullyQualifiedDnsHostName = fullyQualifiedDnsHostName;
+
+        if (probe.Timeout > TimeSpan.FromSeconds(ProbeTimeoutSeconds))
+        {
+            probe.Timeout = TimeSpan.FromSeconds(ProbeTimeoutSeconds);
+        }
 
         try
         {
@@ -992,11 +1253,20 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
                 }
             }
 
-            ServerInfo server = new ServerInfo(dnsHostName ?? domainController, objectGuid, highestCommittedUsn);
+            NetlogonResponse? sites = domainName is null
+                ? null
+                : await ReadSitesAsync(probe, domainName, cancellationToken).ConfigureAwait(false);
+
+            ServerInfo server = new ServerInfo(
+                dnsHostName ?? domainController,
+                objectGuid,
+                highestCommittedUsn,
+                sites?.DomainControllerSiteName,
+                sites?.ClientSiteName);
 
             Logger.LogTrace(
-                "Probed domain controller '{Server}': objectGUID '{Guid}', highestCommittedUSN {Usn}.",
-                server.DnsHostName, server.ObjectGuid, server.HighestCommittedUsn);
+                "Probed domain controller '{Server}': objectGUID '{Guid}', highestCommittedUSN {Usn}, site '{Site}', site of this host '{ClientSite}'.",
+                server.DnsHostName, server.ObjectGuid, server.HighestCommittedUsn, server.SiteName, server.ClientSiteName);
 
             return server;
         }
@@ -1009,6 +1279,50 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
         {
             await probe.DisposeAsync().ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Asks a domain controller, through an LDAP ping, for the site it serves from and the site
+    /// the directory assigns to the address of this host.
+    /// </summary>
+    /// <param name="probe">The session with the domain controller.</param>
+    /// <param name="domainName">The DNS name of the domain.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The answer, or <c>null</c> when the domain controller gave none.</returns>
+    private async Task<NetlogonResponse?> ReadSitesAsync(
+        Connection probe, string domainName, CancellationToken cancellationToken)
+    {
+        if (!domainName.All(character => char.IsAsciiLetterOrDigit(character) || character is '.' or '-' or '_'))
+        {
+            return null;
+        }
+
+        try
+        {
+            await foreach (SearchEntry entry in probe
+                .SearchAsync(
+                    string.Empty,
+                    string.Format(CultureInfo.InvariantCulture, NetlogonResponse.FilterPattern, domainName),
+                    SearchScope.Base,
+                    [NetlogonResponse.AttributeName],
+                    false,
+                    cancellationToken)
+                .ConfigureAwait(false))
+            {
+                if (entry.Attributes.TryGetValue(NetlogonResponse.AttributeName, out byte[][]? values)
+                    && values.Length > 0
+                    && NetlogonResponse.TryParse(values[0], out NetlogonResponse? response))
+                {
+                    return response;
+                }
+            }
+        }
+        catch (DirectoryRequestException ex)
+        {
+            Logger.LogTrace("Domain controller did not answer the LDAP ping for '{Domain}': {Reason}", domainName, ex.Message);
+        }
+
+        return null;
     }
 
     /// <summary>
@@ -1133,7 +1447,39 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// <param name="DnsHostName">The DNS host name of the domain controller.</param>
     /// <param name="ObjectGuid">The objectGUID of its server object, or <c>null</c> when it could not be read.</param>
     /// <param name="HighestCommittedUsn">The highest USN committed, or <c>0</c> when it could not be read.</param>
-    private sealed record ServerInfo(string DnsHostName, string? ObjectGuid, long HighestCommittedUsn);
+    /// <param name="SiteName">The site it serves from, or <c>null</c> when it was not asked or did not say.</param>
+    /// <param name="ClientSiteName">The site the directory assigns to this host, or <c>null</c> when there is none.</param>
+    private sealed record ServerInfo(
+        string DnsHostName, string? ObjectGuid, long HighestCommittedUsn, string? SiteName, string? ClientSiteName);
+
+    /// <summary>
+    /// What a configured server name is.
+    /// </summary>
+    private enum ServerNameKind
+    {
+        /// <summary>
+        /// The name of one host.
+        /// </summary>
+        Host,
+
+        /// <summary>
+        /// A name of several hosts.
+        /// </summary>
+        Alias,
+
+        /// <summary>
+        /// The name of a domain, which registers its domain controllers as service records.
+        /// </summary>
+        Domain
+    }
+
+    /// <summary>
+    /// The domain controllers behind the configured server name.
+    /// </summary>
+    /// <param name="Kind">What the configured name is.</param>
+    /// <param name="DomainName">The DNS name of the domain, or <c>null</c> when the name is not a domain.</param>
+    /// <param name="Candidates">The host names of the domain controllers, in the order to try them.</param>
+    private sealed record ServerTopology(ServerNameKind Kind, string? DomainName, IReadOnlyList<string> Candidates);
 
     #endregion
 }

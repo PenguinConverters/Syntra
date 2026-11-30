@@ -64,6 +64,11 @@
           "Azure.Core": "1.51.1"
         }
       },
+      "DnsClient": {
+        "type": "Transitive",
+        "resolved": "1.8.0",
+        "contentHash": "RRwtaCXkXWsx0mmsReGDqCbRLtItfUbkRJlet1FpdciVhyMGKcPd57T1+8Jki9ojHlq9fntVhXQroOOgRak8DQ=="
+      },
       "Microsoft.Bcl.AsyncInterfaces": {
         "type": "Transitive",
         "resolved": "10.0.15",
@@ -724,6 +729,7 @@
       "PenguinConverters.Syntra.ActiveDirectory": {
         "type": "Project",
         "dependencies": {
+          "DnsClient": "[1.8.0, )",
           "Novell.Directory.Ldap.NETStandard": "[4.1.0, )",
           "PenguinConverters.Syntra.Core": "[1.0.0, )",
           "System.DirectoryServices.Protocols": "[11.0.*, )"
