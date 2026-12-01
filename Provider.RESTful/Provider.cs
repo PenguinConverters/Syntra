@@ -6,6 +6,7 @@ using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Keyra.Settings;
 using PenguinConverters.Syntra.Core.Entities;
+using PenguinConverters.Syntra.Core.Mapping;
 using PenguinConverters.Syntra.Core.Types;
 using PenguinConverters.Syntra.Provider.RESTful.Settings;
 using PenguinConverters.Syntra.Provider.RESTful.Source;
@@ -77,8 +78,9 @@ public class Provider : Core.Source.Provider, IDisposable
     private State _state = new State();
     private RestClient? _restClient;
     private DateTime? _offset;
-    private bool _hadErrors;
     private bool _disposed;
+    private Dictionary<string, object?> _requestedSettings = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+    private HashSet<string> _declaredNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     #endregion
 
@@ -92,6 +94,9 @@ public class Provider : Core.Source.Provider, IDisposable
         get => _configuration;
         set => _configuration = value;
     }
+
+    /// <inheritdoc />
+    protected override object? SourceSettings => _configuration;
 
     /// <summary>
     /// Gets or sets the reader the endpoints are read through.
@@ -111,13 +116,6 @@ public class Provider : Core.Source.Provider, IDisposable
         get => _state;
         set => _state = value;
     }
-
-    /// <summary>
-    /// Gets a value indicating whether anything failed during retrieval. When it is <c>true</c>
-    /// the watermark is withheld, so the next run repeats the range rather than skipping past
-    /// records that were never read.
-    /// </summary>
-    public bool HadErrors => _hadErrors;
 
     /// <summary>
     /// Gets the per-property value handlers, keyed by property name and compared
@@ -188,7 +186,7 @@ public class Provider : Core.Source.Provider, IDisposable
 
         if (_restClient is null)
         {
-            _hadErrors = true;
+            HadErrors = true;
             Logger.LogError("The RESTful provider HTTP client is not established.");
             yield break;
         }
@@ -199,7 +197,13 @@ public class Provider : Core.Source.Provider, IDisposable
         // The running watermark starts at the previous one, so a run that reads nothing leaves it
         // where it was instead of resetting it to the beginning of time.
         _offset = ResolveOffset(endPoint);
-        _hadErrors = false;
+        HadErrors = false;
+
+        _declaredNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        ValidateLevel(_configuration, null, _declaredNames);
+
+        _requestedSettings = ResolveSourceProperties(requested);
 
         PrepareConfiguration(_configuration, requested, _offset);
 
@@ -249,7 +253,7 @@ public class Provider : Core.Source.Provider, IDisposable
             }
         }
 
-        if (_hadErrors)
+        if (HadErrors)
         {
             RawMetadata = null;
             Logger.LogWarning("Errors occurred during retrieval; the watermark was not updated.");
@@ -491,7 +495,8 @@ public class Provider : Core.Source.Provider, IDisposable
     /// <summary>
     /// Runs the retrieval, writing every entity it resolves into the channel.
     /// A failure aborts the retrieval but leaves the entities already produced valid: the error
-    /// is recorded on <see cref="HadErrors"/> so that the watermark is withheld.
+    /// is recorded on <see cref="Core.Source.Provider.HadErrors"/>, so that the watermark is
+    /// withheld and a consumer does not take what was not read for deleted.
     /// </summary>
     /// <param name="writer">The channel the entities are written to.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the retrieval.</param>
@@ -507,7 +512,7 @@ public class Provider : Core.Source.Provider, IDisposable
         }
         catch (Exception ex)
         {
-            _hadErrors = true;
+            HadErrors = true;
             Logger.LogError(ex, "RESTful retrieval failed.");
         }
         finally
@@ -517,23 +522,20 @@ public class Provider : Core.Source.Provider, IDisposable
     }
 
     /// <summary>
-    /// Reads one endpoint and either writes its objects to the channel or, when it has children,
+    /// Reads one level and either writes its objects to the channel or, when it has children,
     /// reads those for each object instead.
     /// </summary>
-    /// <param name="configuration">The endpoint configuration.</param>
-    /// <param name="parent">The object this endpoint hangs off, or <c>null</c> at the root.</param>
+    /// <param name="configuration">The level.</param>
+    /// <param name="parent">The object this level hangs off, or <c>null</c> at the root.</param>
     /// <param name="writer">The channel the entities are written to.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the read.</param>
-    /// <returns>A task that completes when the endpoint has been exhausted.</returns>
+    /// <returns>A task that completes when the level has been exhausted.</returns>
     private async Task EnumerateAsync(
         Configuration configuration,
-        Entity? parent,
+        Scope? parent,
         ChannelWriter<IEntity> writer,
         CancellationToken cancellationToken)
     {
-        string requestUri = await BuildRequestUriAsync(configuration, parent, cancellationToken)
-            .ConfigureAwait(false);
-
         Configuration[] children = configuration.Children ?? [];
 
         // The gate is local to this level. A shared one would deadlock a nested read: a child
@@ -543,11 +545,10 @@ public class Provider : Core.Source.Provider, IDisposable
 
         List<Task> pending = [];
 
-        await foreach (RestPage page in _restClient!
-            .ReadAsync(requestUri, configuration, ReadsContent ? ReadContent : null, cancellationToken)
+        await foreach (IReadOnlyList<QuickDictionary> records in ReadLevelAsync(configuration, parent, cancellationToken)
             .ConfigureAwait(false))
         {
-            foreach (QuickDictionary raw in page.Entries)
+            foreach (QuickDictionary raw in records)
             {
                 QuickDictionary? shaped = TransformEntry(ApplyValueHandlers(raw), configuration);
 
@@ -556,21 +557,20 @@ public class Provider : Core.Source.Provider, IDisposable
                     continue;
                 }
 
-                MergeConfiguredProperties(shaped, configuration);
+                Dictionary<string, object?> declared = Declare(shaped, configuration, parent?.Declared);
+
                 TrackOffset(shaped, configuration);
-
-                Entity entity = CreateEntity(shaped, configuration);
-
-                if (parent is not null)
-                {
-                    MergeParent(entity, parent, configuration);
-                }
 
                 if (children.Length == 0)
                 {
-                    await writer.WriteAsync(entity, cancellationToken).ConfigureAwait(false);
+                    await writer
+                        .WriteAsync(CreateEntity(Compose(shaped, declared), configuration), cancellationToken)
+                        .ConfigureAwait(false);
+
                     continue;
                 }
+
+                Scope scope = new Scope(shaped, declared);
 
                 foreach (Configuration child in children)
                 {
@@ -579,7 +579,7 @@ public class Provider : Core.Source.Provider, IDisposable
                     // per object ahead of them.
                     await throttle.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-                    pending.Add(ResolveChildAsync(child, entity, throttle, writer, cancellationToken));
+                    pending.Add(ResolveChildAsync(child, scope, throttle, writer, cancellationToken));
                 }
             }
 
@@ -592,20 +592,157 @@ public class Provider : Core.Source.Provider, IDisposable
     }
 
     /// <summary>
-    /// Reads one child endpoint for a single parent object.
+    /// Checks a level and every level below it before anything is read: a child names where its
+    /// objects come from, its address uses only what a level above declared, and every setting of
+    /// the connector a placeholder names exists.
     /// </summary>
-    /// <param name="configuration">The child endpoint configuration.</param>
-    /// <param name="parent">The object the child endpoint hangs off.</param>
+    /// <param name="configuration">The level.</param>
+    /// <param name="inherited">The names the levels above declare, or <c>null</c> at the root.</param>
+    /// <param name="declaredNames">Collects every name declared anywhere below the root.</param>
+    /// <exception cref="InvalidOperationException">Thrown when a level is not configured consistently.</exception>
+    private void ValidateLevel(Configuration configuration, HashSet<string>? inherited, HashSet<string> declaredNames)
+    {
+        bool child = inherited is not null;
+        string level = configuration.Property ?? configuration.EndPoint ?? string.Empty;
+
+        if (child && string.IsNullOrEmpty(configuration.Property) && string.IsNullOrEmpty(configuration.EndPoint))
+        {
+            throw new InvalidOperationException("A child level names neither an EndPoint nor a Property to read its objects from.");
+        }
+
+        IEnumerable<string?> address = [configuration.EndPoint, configuration.Body];
+
+        if (configuration.Parameters is not null)
+        {
+            address = address.Concat(configuration.Parameters.Values.Select(value => value as string));
+        }
+
+        if (configuration.HttpHeaders is not null)
+        {
+            address = address.Concat(configuration.HttpHeaders.Values);
+        }
+
+        foreach (string name in address.SelectMany(Template.GetPlaceholders))
+        {
+            if (Template.IsFunction(name) || (inherited is not null && inherited.Contains(name)))
+            {
+                continue;
+            }
+
+            if (!Template.TryReadScope(name, Template.SourceScope, out string scoped))
+            {
+                if (!child)
+                {
+                    continue;
+                }
+
+                throw new InvalidOperationException(
+                    $"Placeholder '{Template.Prefix}{name}{Template.Suffix}' of level '{level}' names nothing a level above declared under Properties.");
+            }
+
+            if (!TryResolveSource(scoped, out _))
+            {
+                throw new InvalidOperationException(
+                    $"Placeholder '{Template.Prefix}{name}{Template.Suffix}' of level '{level}' names no setting of the connector that holds a plain value.");
+            }
+        }
+
+        HashSet<string> declared = inherited is null
+            ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(inherited, StringComparer.OrdinalIgnoreCase);
+
+        if (configuration.Properties is not null)
+        {
+            ResolveSourceProperties(configuration.Properties.Values.SelectMany(value => Template.GetPlaceholders(value as string)));
+
+            declared.UnionWith(configuration.Properties.Keys);
+            declaredNames.UnionWith(configuration.Properties.Keys);
+        }
+
+        foreach (Configuration next in configuration.Children ?? [])
+        {
+            ValidateLevel(next, declared, declaredNames);
+        }
+    }
+
+    /// <summary>
+    /// Returns the names of the source properties a level has to load for its own sake: those its
+    /// declarations are made from, and those its children read their objects from.
+    /// </summary>
+    /// <param name="configuration">The level.</param>
+    /// <returns>The property names.</returns>
+    private static IEnumerable<string> GetReferencedProperties(Configuration configuration)
+    {
+        foreach (string name in Template.GetReferencedProperties(configuration.Properties))
+        {
+            yield return name;
+        }
+
+        foreach (Configuration child in configuration.Children ?? [])
+        {
+            if (!string.IsNullOrEmpty(child.Property))
+            {
+                yield return child.Property;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Returns the objects of one level, page by page: from a request addressed with what the
+    /// levels above declared, or from a property of the object above when the level names one.
+    /// </summary>
+    /// <param name="configuration">The level.</param>
+    /// <param name="parent">The object this level hangs off, or <c>null</c> at the root.</param>
+    /// <param name="cancellationToken">A token to signal cancellation of the read.</param>
+    /// <returns>The objects, as the source returned them.</returns>
+    private async IAsyncEnumerable<IReadOnlyList<QuickDictionary>> ReadLevelAsync(
+        Configuration configuration,
+        Scope? parent,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        if (parent is not null && !string.IsNullOrEmpty(configuration.Property))
+        {
+            yield return ReadPropertyValues(parent.Record, configuration.Property);
+            yield break;
+        }
+
+        bool Resolve(string name, out object? value)
+        {
+            if (parent is not null && parent.Declared.TryGetValue(name, out value))
+            {
+                return true;
+            }
+
+            return TryResolveBuiltIn(name, out value);
+        }
+
+        Configuration request = configuration.Bind(Resolve, parent is not null);
+
+        string requestUri = await BuildRequestUriAsync(request, cancellationToken).ConfigureAwait(false);
+
+        await foreach (RestPage page in _restClient!
+            .ReadAsync(requestUri, request, ReadsContent ? ReadContent : null, cancellationToken)
+            .ConfigureAwait(false))
+        {
+            yield return page.Entries;
+        }
+    }
+
+    /// <summary>
+    /// Reads one child level for a single object of the level above.
+    /// </summary>
+    /// <param name="configuration">The child level.</param>
+    /// <param name="parent">The object the child level hangs off.</param>
     /// <param name="throttle">
     /// The gate bounding how many of these reads run at once. It is entered by the caller and
     /// released here, so that the enumeration blocks rather than queueing reads ahead of it.
     /// </param>
     /// <param name="writer">The channel the entities are written to.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the read.</param>
-    /// <returns>A task that completes when the child endpoint has been exhausted.</returns>
+    /// <returns>A task that completes when the child level has been exhausted.</returns>
     private async Task ResolveChildAsync(
         Configuration configuration,
-        Entity parent,
+        Scope parent,
         SemaphoreSlim throttle,
         ChannelWriter<IEntity> writer,
         CancellationToken cancellationToken)
@@ -621,12 +758,12 @@ public class Provider : Core.Source.Provider, IDisposable
         {
             // The retry handler has already exhausted its attempts by the time a failure reaches
             // here, so this object is given up on and the rest of the pass continues.
-            _hadErrors = true;
+            HadErrors = true;
             Logger.LogError(
                 ex,
-                "Failed to read child endpoint '{EndPoint}' for '{Identifier}'.",
-                configuration.EndPoint,
-                parent.Identifier);
+                "Failed to read child level '{Level}' for '{Identifier}'.",
+                configuration.Property ?? configuration.EndPoint,
+                ResolveIdentity(parent.Record, _configuration!));
         }
         finally
         {
@@ -662,7 +799,7 @@ public class Provider : Core.Source.Provider, IDisposable
     /// Projects a record onto an entity.
     /// </summary>
     /// <param name="properties">The record.</param>
-    /// <param name="configuration">The endpoint it came from.</param>
+    /// <param name="configuration">The level it came from.</param>
     /// <returns>The entity.</returns>
     private Entity CreateEntity(QuickDictionary properties, Configuration configuration)
     {
@@ -673,67 +810,161 @@ public class Provider : Core.Source.Provider, IDisposable
     }
 
     /// <summary>
-    /// Adds the properties an endpoint stamps onto everything it produces: a value written as a
-    /// placeholder copies another property of the same record, which renames it, and any other
-    /// value is a constant that tags the record with where it came from.
+    /// Evaluates what a level declares for one of its objects, on top of what the levels above
+    /// declared.
     /// </summary>
-    /// <param name="properties">The record.</param>
-    /// <param name="configuration">The endpoint it came from.</param>
-    private static void MergeConfiguredProperties(QuickDictionary properties, Configuration configuration)
+    /// <remarks>
+    /// A placeholder is resolved against the object itself first, then against what was declared
+    /// above, then against the settings of the connector. A placeholder that names none of them
+    /// declares no value.
+    /// </remarks>
+    /// <param name="record">The object.</param>
+    /// <param name="configuration">The level it came from.</param>
+    /// <param name="inherited">What the levels above declared, or <c>null</c> at the root.</param>
+    /// <returns>Everything declared down to and including this level.</returns>
+    private Dictionary<string, object?> Declare(
+        QuickDictionary record,
+        Configuration configuration,
+        Dictionary<string, object?>? inherited)
     {
+        Dictionary<string, object?> declared = inherited is null
+            ? new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, object?>(inherited, StringComparer.OrdinalIgnoreCase);
+
         if (configuration.Properties is null)
         {
-            return;
+            return declared;
+        }
+
+        bool Resolve(string name, out object? value)
+        {
+            return Template.TryResolve(record, name, out value)
+                || declared.TryGetValue(name, out value)
+                || TryResolveBuiltIn(name, out value);
         }
 
         foreach (KeyValuePair<string, object> property in configuration.Properties)
         {
-            if (properties.ContainsKey(property.Key))
+            string? text = property.Value as string;
+            string? source = Template.ReadPlaceholder(text);
+
+            if (source is not null)
             {
-                continue;
+                declared[property.Key] = Resolve(source, out object? value) ? value : null;
             }
-
-            string? source = ReadPlaceholder(property.Value?.ToString());
-
-            properties[property.Key] = source is not null
-                ? properties.TryGetValue(source, out object? value) ? value : null
-                : property.Value;
+            else if (Template.HasPlaceholder(text))
+            {
+                declared[property.Key] = Template.Render(text!, name => Resolve(name, out object? value) ? value : null);
+            }
+            else
+            {
+                declared[property.Key] = property.Value;
+            }
         }
+
+        return declared;
     }
 
     /// <summary>
-    /// Stamps a child record with what it inherits from the object it hangs off.
+    /// Completes an object that is about to be streamed with what was declared for it and above
+    /// it, and with the settings of the connector the consumer asked for. A property the object
+    /// carries itself is left as it is.
     /// </summary>
-    /// <param name="entity">The child entity.</param>
-    /// <param name="parent">The parent entity.</param>
-    /// <param name="configuration">The child endpoint configuration.</param>
-    private static void MergeParent(Entity entity, Entity parent, Configuration configuration)
+    /// <param name="record">The object.</param>
+    /// <param name="declared">Everything declared down to and including its level.</param>
+    /// <returns>The object.</returns>
+    private QuickDictionary Compose(QuickDictionary record, Dictionary<string, object?> declared)
     {
-        if (configuration.ParentIdentityProperty is not null)
+        foreach (KeyValuePair<string, object?> property in declared)
         {
-            entity[configuration.ParentIdentityProperty] = parent.Identifier;
-        }
-
-        if (!configuration.InheritParentProperties)
-        {
-            return;
-        }
-
-        // The child's own properties win: an inherited value is context, not a correction.
-        foreach (KeyValuePair<string, object?> property in parent.Properties)
-        {
-            if (!entity.Properties.ContainsKey(property.Key))
+            if (!record.ContainsKey(property.Key))
             {
-                entity[property.Key] = property.Value;
+                record[property.Key] = property.Value;
             }
         }
+
+        foreach (KeyValuePair<string, object?> property in _requestedSettings)
+        {
+            record[property.Key] = property.Value;
+        }
+
+        return record;
+    }
+
+    /// <summary>
+    /// Resolves a placeholder name that lies in the source scope.
+    /// </summary>
+    /// <param name="name">The placeholder name.</param>
+    /// <param name="value">When this method returns <c>true</c>, the value.</param>
+    /// <returns><c>true</c> when the name is a setting or a fact of the connector.</returns>
+    private bool TryResolveBuiltIn(string name, out object? value)
+    {
+        value = null;
+
+        return Template.TryReadScope(name, Template.SourceScope, out string scoped)
+            && TryResolveSource(scoped, out value);
+    }
+
+    /// <summary>
+    /// Reads the values a property of an object holds as the objects of a level.
+    /// </summary>
+    /// <param name="record">The object holding the property.</param>
+    /// <param name="propertyName">The property.</param>
+    /// <returns>
+    /// One object per value: a value that is an object with its own properties, any other value
+    /// under the name of the property.
+    /// </returns>
+    private static List<QuickDictionary> ReadPropertyValues(QuickDictionary record, string propertyName)
+    {
+        List<QuickDictionary> values = [];
+
+        if (!record.TryGetValue(propertyName, out object? value) || value is null)
+        {
+            return values;
+        }
+
+        QuickDictionary Wrap(object? scalar)
+        {
+            return new QuickDictionary(StringComparer.OrdinalIgnoreCase) { [propertyName] = scalar };
+        }
+
+        if (value is not string text || text.Length == 0 || (text[0] != '[' && text[0] != '{'))
+        {
+            values.Add(Wrap(value));
+            return values;
+        }
+
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(text);
+
+            IEnumerable<JsonElement> elements = document.RootElement.ValueKind == JsonValueKind.Array
+                ? document.RootElement.EnumerateArray()
+                : [document.RootElement];
+
+            foreach (JsonElement element in elements)
+            {
+                values.Add(element.ValueKind switch
+                {
+                    JsonValueKind.Object => RestClient.ReadProperties(element),
+                    JsonValueKind.String => Wrap(element.GetString()),
+                    JsonValueKind.Null or JsonValueKind.Undefined => Wrap(null),
+                    _ => Wrap(element.GetRawText())
+                });
+            }
+        }
+        catch (JsonException)
+        {
+            values.Add(Wrap(value));
+        }
+
+        return values;
     }
 
     /// <summary>
     /// Builds the absolute URL of an endpoint.
     /// </summary>
-    /// <param name="configuration">The endpoint configuration.</param>
-    /// <param name="parent">The object this endpoint hangs off, or <c>null</c> at the root.</param>
+    /// <param name="configuration">The endpoint configuration, addressed for its parent object.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns>The absolute URL.</returns>
     /// <exception cref="InvalidOperationException">
@@ -741,16 +972,13 @@ public class Provider : Core.Source.Provider, IDisposable
     /// </exception>
     private async ValueTask<string> BuildRequestUriAsync(
         Configuration configuration,
-        Entity? parent,
         CancellationToken cancellationToken)
     {
         string baseUrl = _configuration!.GetBaseUrl()
             ?? throw new InvalidOperationException(
                 "The configuration names neither BaseUrl nor Host, so no service root can be resolved.");
 
-        string endPoint = ApplyPlaceholders(configuration.EndPoint ?? string.Empty, parent);
-
-        endPoint = await ResolveEndPointAsync(configuration, endPoint, cancellationToken)
+        string endPoint = await ResolveEndPointAsync(configuration, configuration.EndPoint ?? string.Empty, cancellationToken)
             .ConfigureAwait(false);
 
         StringBuilder builder = new StringBuilder(baseUrl.TrimEnd('/'));
@@ -761,50 +989,6 @@ public class Provider : Core.Source.Provider, IDisposable
         }
 
         return AppendQuery(builder, configuration.Parameters).ToString();
-    }
-
-    /// <summary>
-    /// Substitutes the placeholders of a template with properties of the parent object, which is
-    /// how a child endpoint is addressed per parent.
-    /// </summary>
-    /// <param name="template">The template.</param>
-    /// <param name="parent">The parent object, or <c>null</c>.</param>
-    /// <returns>The substituted template.</returns>
-    private static string ApplyPlaceholders(string template, Entity? parent)
-    {
-        if (parent is null || !template.Contains(Configuration.PlaceholderPrefix, StringComparison.Ordinal))
-        {
-            return template;
-        }
-
-        StringBuilder builder = new StringBuilder(template);
-
-        foreach (KeyValuePair<string, object?> property in parent.Properties)
-        {
-            builder.Replace(
-                $"{Configuration.PlaceholderPrefix}{property.Key}{Configuration.PlaceholderSuffix}",
-                Uri.EscapeDataString(property.Value?.ToString() ?? string.Empty));
-        }
-
-        return builder.ToString();
-    }
-
-    /// <summary>
-    /// Returns the property a placeholder names, or <c>null</c> when the value is not one.
-    /// </summary>
-    /// <param name="value">The configured value.</param>
-    /// <returns>The property name, or <c>null</c>.</returns>
-    private static string? ReadPlaceholder(string? value)
-    {
-        if (value is null
-            || !value.StartsWith(Configuration.PlaceholderPrefix, StringComparison.Ordinal)
-            || !value.EndsWith(Configuration.PlaceholderSuffix, StringComparison.Ordinal))
-        {
-            return null;
-        }
-
-        return value[
-            Configuration.PlaceholderPrefix.Length..^Configuration.PlaceholderSuffix.Length];
     }
 
     /// <summary>
@@ -868,10 +1052,22 @@ public class Provider : Core.Source.Provider, IDisposable
             return;
         }
 
+        // What a level loads follows from what refers to it. The deepest level is what the
+        // consumer receives, so it loads what the consumer asked for; a level above it is only
+        // passed through, so it loads what its declarations and its children are made from.
+        bool streamed = (configuration.Children?.Length ?? 0) == 0;
+
+        string[] derived = (streamed
+                ? properties.Where(property => !Template.IsScoped(property) && !_declaredNames.Contains(property))
+                : [])
+            .Concat(GetReferencedProperties(configuration))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
         string[] selected = configuration.PropertiesToLoad
             ?? (configuration.PropertiesToIgnore is null
-                ? properties
-                : properties
+                ? derived
+                : derived
                     .Where(property => !configuration.PropertiesToIgnore.Contains(
                         property, StringComparer.OrdinalIgnoreCase))
                     .ToArray());
@@ -1164,6 +1360,17 @@ public class Provider : Core.Source.Provider, IDisposable
             _restClient = null;
         }
     }
+
+    #endregion
+
+    #region Nested Types
+
+    /// <summary>
+    /// One object of a level, as the levels below it see it.
+    /// </summary>
+    /// <param name="Record">The object as the source returned it, which a child reads a property of.</param>
+    /// <param name="Declared">Everything declared down to and including its level, which is all a child may refer to.</param>
+    private sealed record Scope(QuickDictionary Record, Dictionary<string, object?> Declared);
 
     #endregion
 }

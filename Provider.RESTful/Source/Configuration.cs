@@ -1,4 +1,5 @@
 using System.Reflection;
+using PenguinConverters.Syntra.Core.Mapping;
 
 namespace PenguinConverters.Syntra.Provider.RESTful.Source;
 
@@ -96,12 +97,12 @@ public class Configuration
     /// <summary>
     /// Opening delimiter of a placeholder resolved against the parent object.
     /// </summary>
-    public const string PlaceholderPrefix = "<%";
+    public const string PlaceholderPrefix = Template.Prefix;
 
     /// <summary>
     /// Closing delimiter of a placeholder resolved against the parent object.
     /// </summary>
-    public const string PlaceholderSuffix = "%>";
+    public const string PlaceholderSuffix = Template.Suffix;
 
     #endregion
 
@@ -134,7 +135,8 @@ public class Configuration
     /// <summary>
     /// Gets or sets the endpoint path relative to the service root.
     /// A placeholder written as <c>&lt;%property%&gt;</c> is replaced with that property of the
-    /// parent object, which is how a child endpoint is addressed per parent.
+    /// parent object, which is how a child endpoint is addressed per parent. The value is escaped
+    /// segment by segment, so an identifier that is itself a path extends the path.
     /// </summary>
     public string? EndPoint { get; set; }
 
@@ -164,6 +166,7 @@ public class Configuration
     /// <summary>
     /// Gets or sets the query parameters sent with the request. The provider adds the property
     /// projection, the delta filter and the paging parameters to whatever is configured here.
+    /// A value accepts the same <c>&lt;%property%&gt;</c> placeholders as <see cref="EndPoint"/>.
     /// </summary>
     public SortedList<string, object>? Parameters { get; set; }
 
@@ -225,30 +228,34 @@ public class Configuration
     public string? IdentityProperty { get; set; }
 
     /// <summary>
-    /// Gets or sets the property the parent identity is stamped onto, so that a consumer can key
-    /// a link on both ends. Consulted on a child configuration.
+    /// Gets or sets what this level declares: values added to each of its objects and handed to
+    /// every level below. A level below sees nothing of a level above except what was declared
+    /// here, so this is how an endpoint further down is addressed and how a value from further up
+    /// reaches the objects that are streamed.
     /// </summary>
-    public string? ParentIdentityProperty { get; set; }
-
-    /// <summary>
-    /// Gets or sets a value indicating whether the properties of the parent object are merged
-    /// into each object a child endpoint returns. Defaults to <c>false</c>; the properties named
-    /// by <see cref="Properties"/> are merged either way.
-    /// </summary>
-    public bool InheritParentProperties { get; set; }
-
-    /// <summary>
-    /// Gets or sets properties added to every object this endpoint produces. A value written as
-    /// <c>&lt;%property%&gt;</c> copies that property of the object itself, which renames it;
-    /// any other value is a constant, which tags the object with the endpoint it came from.
-    /// </summary>
+    /// <remarks>
+    /// A value written as <c>&lt;%property%&gt;</c> is that property of the object, or a value a
+    /// level above declared, or a setting of the connector written as
+    /// <c>&lt;%Source:Name%&gt;</c>. A text with placeholders in it is composed from them. Any
+    /// other value is a constant.
+    /// </remarks>
     public SortedList<string, object>? Properties { get; set; }
 
     /// <summary>
-    /// Gets or sets the endpoints read for each object this one returns. When it is set, the
-    /// objects of the child endpoints are streamed and the objects of this one are not.
+    /// Gets or sets the levels read for each object this one returns. When it is set, the objects
+    /// of the deepest level are streamed and the objects of this one are not. A child is either a
+    /// request of its own, named by <see cref="EndPoint"/>, or a property of the object above it,
+    /// named by <see cref="Property"/>.
     /// </summary>
     public Configuration[]? Children { get; set; }
+
+    /// <summary>
+    /// Gets or sets the property of the object above this level whose values are the objects of
+    /// this level. No request is made: the values were returned with that object. A value that is
+    /// an object brings its own properties; any other value is held under the name of the property.
+    /// Consulted on a child, and takes the place of <see cref="EndPoint"/> there.
+    /// </summary>
+    public string? Property { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether only what changed since the previous run is
@@ -389,6 +396,106 @@ public class Configuration
     /// </remarks>
     public virtual void ApplyDefaults()
     {
+    }
+
+    /// <summary>
+    /// Returns this endpoint addressed for one object of the level above: the placeholders in
+    /// <see cref="EndPoint"/>, <see cref="Parameters"/>, <see cref="HttpHeaders"/> and
+    /// <see cref="Body"/> are filled with what the levels above declared.
+    /// </summary>
+    /// <remarks>
+    /// A value put into <see cref="EndPoint"/> is escaped segment by segment, so an identifier
+    /// that is itself a path - <c>/subscriptions/…/resourceGroups/…</c> - extends the path it is
+    /// put into. A value put into <see cref="Body"/> is escaped for a JSON string. The endpoint
+    /// itself is left as configured, because it is addressed again for every object. A
+    /// placeholder that calls a function of the connector is left as written for the connector.
+    /// </remarks>
+    /// <param name="resolve">Resolves a placeholder name against what is in scope.</param>
+    /// <returns>The addressed endpoint, or this instance when it carries no placeholder.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when a placeholder names nothing a level above declared.
+    /// </exception>
+    public Configuration Bind(PlaceholderResolver resolve)
+    {
+        return Bind(resolve, true);
+    }
+
+    /// <summary>
+    /// Returns this endpoint with its placeholders filled, optionally leaving those that cannot
+    /// be resolved as written.
+    /// </summary>
+    /// <param name="resolve">Resolves a placeholder name against what is in scope.</param>
+    /// <param name="strict">
+    /// <c>true</c> to fail on a placeholder that cannot be resolved; <c>false</c> to leave it as
+    /// written, which is how the root level hands it to the connector.
+    /// </param>
+    /// <returns>The addressed endpoint, or this instance when it carries no placeholder.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when <paramref name="strict"/> is set and a placeholder cannot be resolved.
+    /// </exception>
+    public Configuration Bind(PlaceholderResolver resolve, bool strict)
+    {
+        ArgumentNullException.ThrowIfNull(resolve);
+
+        bool parameters = Parameters is not null && Parameters.Values.Any(value => Template.HasPlaceholder(value as string));
+        bool headers = HttpHeaders is not null && HttpHeaders.Values.Any(Template.HasPlaceholder);
+
+        if (!parameters && !headers && !Template.HasPlaceholder(EndPoint) && !Template.HasPlaceholder(Body))
+        {
+            return this;
+        }
+
+        bool Resolve(string name, out object? value)
+        {
+            if (resolve(name, out value))
+            {
+                return true;
+            }
+
+            if (!strict || Template.IsFunction(name))
+            {
+                return false;
+            }
+
+            throw new InvalidOperationException(
+                $"Placeholder '{PlaceholderPrefix}{name}{PlaceholderSuffix}' of endpoint '{EndPoint}' names nothing a level above declared under Properties.");
+        }
+
+        Configuration bound = (Configuration)MemberwiseClone();
+
+        if (EndPoint is not null)
+        {
+            bound.EndPoint = Template.Render(EndPoint, Resolve, Template.EncodePath);
+        }
+
+        if (Body is not null)
+        {
+            bound.Body = Template.Render(Body, Resolve, Template.EncodeJson);
+        }
+
+        if (parameters)
+        {
+            bound.Parameters = new SortedList<string, object>(Parameters!.Comparer);
+
+            foreach (KeyValuePair<string, object> parameter in Parameters)
+            {
+                bound.Parameters.Add(
+                    parameter.Key,
+                    parameter.Value is string text ? Template.Render(text, Resolve) : parameter.Value);
+            }
+        }
+
+        if (headers)
+        {
+            bound.HttpHeaders = new SortedList<string, string>(HttpHeaders!.Comparer);
+
+            foreach (KeyValuePair<string, string> header in HttpHeaders)
+            {
+                bound.HttpHeaders.Add(header.Key, Template.Render(header.Value, Resolve));
+            }
+        }
+
+        return bound;
     }
 
     /// <summary>

@@ -64,16 +64,32 @@ public class Configuration
     public string? ObjectNamespace { get; set; }
 
     /// <summary>
-    /// Gets or sets the column definitions for the target table.
-    /// Keys are column names, values define column metadata.
+    /// Gets or sets the primary key columns used for MERGE matching, each with the value it
+    /// takes. This is the short form of stating a key under <see cref="Properties"/>.
     /// </summary>
-    public Dictionary<string, ColumnDefinition>? Columns { get; set; }
+    /// <remarks>
+    /// Nothing written takes the source property named like the column. <c>&lt;%name%&gt;</c>
+    /// takes another property, or a setting of the source written as
+    /// <c>&lt;%Source:Name%&gt;</c>. A text with placeholders in it is composed from them. Any
+    /// other text is a constant, and a constant marks the rows this synchronization owns: only
+    /// rows carrying it are considered by reconciliation.
+    /// </remarks>
+    public Dictionary<string, string?>? PrimaryKeys { get; set; }
 
     /// <summary>
-    /// Gets or sets the list of column names that form the primary key
-    /// used for MERGE matching.
+    /// Gets or sets the columns whose value is not simply the source property of the same name,
+    /// keyed by column name. Every other writable column of the table is filled from the source
+    /// property named like it and needs no entry.
     /// </summary>
-    public List<string>? PrimaryKeys { get; set; }
+    public Dictionary<string, PropertyDefinition?>? Properties { get; set; }
+
+    /// <summary>
+    /// Gets or sets the columns that are never written, although the source may return a
+    /// property of the same name. A column named after the table, which the database maintains
+    /// itself, needs no entry: it is left alone unless it is stated under
+    /// <see cref="PrimaryKeys"/> or <see cref="Properties"/>.
+    /// </summary>
+    public List<string>? ColumnsToIgnore { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether a full synchronization removes the target rows
@@ -177,33 +193,23 @@ public class Configuration
 }
 
 /// <summary>
-/// Defines a column in the target SQL table.
+/// States where one column of the target table takes its value from.
 /// </summary>
-public class ColumnDefinition
+public class PropertyDefinition
 {
     #region Properties
 
     /// <summary>
-    /// Gets or sets the SQL data type for this column (e.g., "nvarchar(255)", "int").
+    /// Gets or sets the value of the column: nothing for the source property named like the
+    /// column, <c>&lt;%name%&gt;</c> for another property or a setting, a text with placeholders
+    /// to compose one, or any other text as a constant.
     /// </summary>
-    /// <remarks>
-    /// Advisory only. The staging table is built from the target table's live definition in
-    /// <c>sys.columns</c>, not from this value, so staged types always match the destination
-    /// exactly and the MERGE performs no implicit conversion. A stale or wrong value here can no
-    /// longer cause a type mismatch at run time. Retained for documentation and for tooling that
-    /// generates a target table from the same configuration.
-    /// </remarks>
-    public string? SqlType { get; set; }
+    public string? Value { get; set; }
 
     /// <summary>
-    /// Gets or sets the source property name that maps to this column.
+    /// Gets or sets a value indicating whether the column is part of the primary key.
     /// </summary>
-    public string? SourceProperty { get; set; }
-
-    /// <summary>
-    /// Gets or sets a value indicating whether this column is part of the primary key.
-    /// </summary>
-    public bool IsPrimaryKey { get; set; }
+    public bool PrimaryKey { get; set; }
 
     #endregion
 }

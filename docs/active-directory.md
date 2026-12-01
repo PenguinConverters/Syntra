@@ -5,7 +5,7 @@ Three projects make up the Active Directory connector:
 | Project | Role |
 |---|---|
 | `ActiveDirectory` | LDAP library: connection, paged search, range retrieval, schema casting, writes |
-| `Provider.ActiveDirectory` | Source connector: objects or relationships, full and delta |
+| `Provider.ActiveDirectory` | Source connector: objects or the values of an attribute, full and delta |
 | `Consumer.ActiveDirectory` | Destination connector: creates and updates objects, maintains memberships |
 
 ## LDAP client per operating system
@@ -153,22 +153,47 @@ provider.AddAttributeDecoder("proxyAddresses", values => values
 `SchemaProvider.Scalar(...)`, `SchemaProvider.Array(...)` and `SchemaProvider.Flatten(...)` compose
 such a function from the built-in per-value decoders.
 
-### Relationships
+### Search filter, declared properties and built-in names
 
-With a relationship configured the provider returns one entity per link instead of one per
-object, with the properties `parent` and `child`:
+`LdapFilter` is required. Without one a search would read every object below `BaseDN`, so a run
+with no filter fails before it searches.
+
+`Properties` declares values added to each object: another name for an attribute, a composed
+text, a constant, or a setting of the connector. The settings are available as
+`<%Source:ServerName%>`, `<%Source:BaseDN%>` and so on, and the domain controller the run
+selected as `<%Source:DomainController%>`. Placeholders and the target mapping are described in
+[configuration-mapping.md](configuration-mapping.md).
+
+The attributes loaded for an object are those the target asks for and those `Properties` is made
+from. `PropertiesToLoad` replaces that list.
+
+### Values of an attribute as a level of their own
+
+A child that names an attribute under `Property` returns one entity per value of that attribute
+instead of one per object: the value under the name of the attribute, with what the object
+declared.
 
 ```yaml
 Source:
   LdapFilter: "(&(objectCategory=group)(objectClass=group))"
-  Relationships:
-    - Attribute: member
+  Properties: { group: "<%distinguishedName%>" }
+  Children:
+    - Property: member
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: ADMember
+  PrimaryKeys:
+    groupDistinguishedName: "<%group%>"
+    memberDistinguishedName: "<%member%>"
+    ADMemberDomainFQDN: "<%Source:ServerName%>"
 ```
 
-A full pass reads the link attribute through range retrieval, however many values a server
-returns per request. With `Delta: true` it reads `msDS-ReplValueMetaData` instead, which keeps one
-entry per value ever written: a value changed since the watermark is returned `Created` when its
-version is odd and `Deleted` when it is even.
+The configuration is the same for a full and a delta run. A full pass reads the attribute
+through range retrieval, however many values a server returns per request. With `Delta: true` it
+reads `msDS-ReplValueMetaData` instead, which keeps one entry per value ever written: a value
+changed since the watermark is returned `Created` when its version is odd and `Deleted` when it
+is even.
 
 ## Consumer
 
@@ -191,6 +216,11 @@ Target:
 
 Connection settings are those of the provider. `BaseDN` and `LdapFilter` are the boundary of
 everything the consumer reads, writes or removes.
+
+Only the attributes stated are written. `Properties` is the complete form; `PrimaryKeys` is the
+short form for a key, `PrimaryKeys: { sAMAccountName: "<%mailNickname%>" }`. A value is nothing
+(the source property named like the attribute), a placeholder, a composed text or a constant, as
+described in [configuration-mapping.md](configuration-mapping.md).
 
 ### Matching and writing
 

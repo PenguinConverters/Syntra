@@ -270,7 +270,11 @@ public class ConsumerIntegrationTests
         Guid objectId = Guid.NewGuid();
         Configuration configuration = Configure(
             "stage.Account", "Tests.Account", new[] { "Tenant", "Login" }, "Tenant", "Login", "ObjectId", "Enabled", "Tags", "Payload", "Missing");
-        configuration.Columns!["Login"].SourceProperty = "sAMAccountName";
+        configuration.Properties = new Dictionary<string, PropertyDefinition?>
+        {
+            ["Login"] = new PropertyDefinition { Value = "<%sAMAccountName%>" },
+            ["Missing"] = new PropertyDefinition()
+        };
         JsonElement json = JsonDocument.Parse("{\"enabled\":true,\"tenant\":7}").RootElement;
 
         //Act
@@ -596,6 +600,145 @@ public class ConsumerIntegrationTests
     }
 
     /// <summary>
+    /// The table is the column list: a column is filled from the source property of its name
+    /// without being configured, a stated column takes the value written for it, and a column
+    /// the database maintains or the configuration withholds is left alone.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_ColumnsFromSchema_FillsByNameAndAppliesStatedValues()
+    {
+        //Arrange
+        ExecuteOnDatabase("""
+            CREATE TABLE dbo.Member (
+                id NVARCHAR(40) NOT NULL,
+                objectId NVARCHAR(40) NOT NULL,
+                tenantId NVARCHAR(60) NOT NULL,
+                ObjectClass NVARCHAR(20) NOT NULL,
+                displayName NVARCHAR(100) NULL,
+                label NVARCHAR(200) NULL,
+                origin NVARCHAR(100) NULL,
+                note NVARCHAR(100) NULL DEFAULT N'kept',
+                unknown NVARCHAR(100) NULL,
+                MemberInserted DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+                CONSTRAINT PK_Member PRIMARY KEY (id, objectId, tenantId, ObjectClass));
+            """);
+        Configuration configuration = new Configuration
+        {
+            ConnectionString = new Secret { Value = _connectionString, Protected = false },
+            TableName = "Member",
+            ObjectNamespace = "Tests.Member",
+            PrimaryKeys = new Dictionary<string, string?>
+            {
+                ["id"] = null,
+                ["objectId"] = "<%group%>",
+                ["tenantId"] = "<%Source:TenantId%>",
+                ["ObjectClass"] = "Group"
+            },
+            Properties = new Dictionary<string, PropertyDefinition?>
+            {
+                ["label"] = new PropertyDefinition { Value = "<%displayName%> (<%properties.kind%>)" },
+                ["origin"] = new PropertyDefinition { Value = "<%Job:ObjectNamespace%>" }
+            },
+            ColumnsToIgnore = ["note"]
+        };
+        Consumer consumer = CreateConsumer(configuration);
+        ListProvider provider = new ListProvider(new[]
+        {
+            Entity(("id", "u1"), ("group", "g1"), ("Source:TenantId", "contoso"), ("displayName", "Ada"),
+                ("properties", "{\"kind\":\"user\"}"), ("note", "overwritten"), ("MemberInserted", "2000-01-01"))
+        });
+
+        //Act
+        await consumer.SynchronizeAsync(provider);
+        await consumer.FinalizeAsync(provider);
+        await consumer.DisposeAsync();
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(
+                provider.Requested,
+                Is.EquivalentTo(new[] { "id", "group", "Source:TenantId", "displayName", "properties", "unknown" }));
+            Assert.That(Scalar<string>("SELECT objectId + N'|' + tenantId + N'|' + ObjectClass FROM dbo.Member WHERE id = N'u1'"), Is.EqualTo("g1|contoso|Group"));
+            Assert.That(Scalar<string>("SELECT displayName FROM dbo.Member"), Is.EqualTo("Ada"));
+            Assert.That(Scalar<string>("SELECT label FROM dbo.Member"), Is.EqualTo("Ada (user)"));
+            Assert.That(Scalar<string>("SELECT origin FROM dbo.Member"), Is.EqualTo("Tests.Member"));
+            Assert.That(Scalar<string>("SELECT note FROM dbo.Member"), Is.EqualTo("kept"));
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Member WHERE MemberInserted > '2020-01-01'"), Is.EqualTo(1));
+            Assert.That(_logger.Messages(LogLevel.Warning), Has.Some.Contains("unknown").And.Contains("received no value"));
+        });
+    }
+
+    /// <summary>
+    /// A constant written for a key column marks the rows the synchronization owns, so
+    /// reconciliation leaves the rows of another synchronization in the same table alone.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Reconcile_ConstantKey_RemovesOnlyTheRowsCarryingIt()
+    {
+        //Arrange
+        ExecuteOnDatabase("""
+            CREATE TABLE dbo.Owned (id INT NOT NULL, ObjectClass NVARCHAR(20) NOT NULL, CONSTRAINT PK_Owned PRIMARY KEY (id, ObjectClass));
+            INSERT dbo.Owned (id, ObjectClass) VALUES (1, N'Group'), (2, N'Group'), (1, N'User'), (2, N'User');
+            """);
+        Configuration configuration = new Configuration
+        {
+            ConnectionString = new Secret { Value = _connectionString, Protected = false },
+            TableName = "Owned",
+            ObjectNamespace = "Tests.Owned",
+            PrimaryKeys = new Dictionary<string, string?> { ["id"] = null, ["ObjectClass"] = "Group" },
+            ReconcileDeletions = true,
+            Threshold = 100
+        };
+
+        //Act
+        Consumer consumer = await RunAsync(configuration, Entity(("id", 1)));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Owned WHERE ObjectClass = N'Group'"), Is.EqualTo(1));
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Owned WHERE ObjectClass = N'User'"), Is.EqualTo(2));
+        });
+    }
+
+    /// <summary>
+    /// A provider that completed its stream but left something out keeps every row in place.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Reconcile_ProviderHadErrors_RemovesNothing()
+    {
+        //Arrange
+        ExecuteOnDatabase("""
+            CREATE TABLE dbo.Partial (Id INT NOT NULL PRIMARY KEY, Name NVARCHAR(50) NULL);
+            INSERT dbo.Partial (Id, Name)
+            SELECT TOP (10) ROW_NUMBER() OVER (ORDER BY (SELECT NULL)), N'old' FROM sys.all_columns;
+            """);
+        Configuration configuration = Configure("Partial", "Tests.Partial", new[] { "Id" }, "Id", "Name");
+        configuration.ReconcileDeletions = true;
+        configuration.Threshold = 100;
+        Consumer consumer = CreateConsumer(configuration);
+        ListProvider provider = new ListProvider(new[] { Entity(("Id", 1), ("Name", "new")) }) { HadErrors = true };
+
+        //Act
+        await consumer.SynchronizeAsync(provider);
+        await consumer.FinalizeAsync(provider);
+        await consumer.DisposeAsync();
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Partial"), Is.EqualTo(10));
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Partial WHERE Name = N'new'"), Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
     /// A share of missing rows equal to the threshold is still removed.
     /// </summary>
     /// <returns>A task that completes when the test has finished.</returns>
@@ -824,8 +967,7 @@ public class ConsumerIntegrationTests
             ConnectionString = new Secret { Value = _connectionString, Protected = false },
             TableName = tableName,
             ObjectNamespace = objectNamespace,
-            PrimaryKeys = primaryKeys.ToList(),
-            Columns = columns.ToDictionary(name => name, name => new ColumnDefinition())
+            PrimaryKeys = primaryKeys.ToDictionary(name => name, _ => (string?)null),
         };
     }
 
@@ -1002,10 +1144,18 @@ public class ConsumerIntegrationTests
         /// <inheritdoc />
         public byte[]? Metadata => null;
 
+        /// <inheritdoc />
+        public bool HadErrors { get; set; }
+
         /// <summary>
         /// Gets or sets the action invoked after the first entity has been returned and consumed.
         /// </summary>
         public Action? AfterFirstEntity { get; set; }
+
+        /// <summary>
+        /// Gets the properties the consumer asked for.
+        /// </summary>
+        public List<string> Requested { get; private set; } = [];
 
         #endregion
 
@@ -1016,6 +1166,8 @@ public class ConsumerIntegrationTests
             IEnumerable<string> properties,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
+            Requested = properties.ToList();
+
             for (int i = 0; i < _entities.Count; i++)
             {
                 if (i == 1)

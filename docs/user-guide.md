@@ -95,15 +95,9 @@ Target:
     Value: "BASE64_ENCRYPTED_VALUE"
     Protected: true
   PrimaryKeys:
-    - objectGUID
-  Columns:
-    objectGUID: {}
-    sAMAccountName: {}
-    displayName: {}
-    mail:
-      SourceProperty: "proxyMail"
-    department: {}
-    manager: {}
+    objectGUID:
+  Properties:
+    mail: { Value: "<%proxyMail%>" }
   BatchSize: 2000
   HasDeletedColumn: true
   DeletedColumnName: "ADUserDeleted"
@@ -115,13 +109,19 @@ The Active Directory connector - LDAP client per operating system, attribute cas
 overrides, deleted objects, relationships and the write-back consumer - is described in
 [active-directory.md](active-directory.md).
 
+The Azure Resources connector - walking from subscriptions down to resources, and its defaults -
+is described in [azure-resources.md](azure-resources.md).
+
 Everything inside `Source` and `Target` is handed to the connector named by `Type` as
 written; the host itself reads only `Type`. The name in `ObjectNamespace` (the file name
 when it is not set) is passed to the target as well, where `Consumer.AzureSQL` names its
 staging table after it.
 
-For `Consumer.AzureSQL`, `Columns` maps each target column to its definition. A column
-is read from the source property of the same name unless `SourceProperty` names another.
+For `Consumer.AzureSQL` the table is the column list: every writable column is filled from the
+source property named like it. `PrimaryKeys` names the key columns, and `Properties` states a
+column whose value is something else - another property, a composed text or a constant. How
+values, placeholders and nested levels are written is described once, for every connector, in
+[configuration-mapping.md](configuration-mapping.md).
 `BatchSize` is the number of rows applied per `MERGE`; above roughly 3,000 rows SQL Server
 locks the whole table for the duration of a batch instead of the rows written.
 

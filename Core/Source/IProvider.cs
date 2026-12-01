@@ -15,6 +15,13 @@ public interface IProvider
     /// </summary>
     byte[]? Metadata { get; }
 
+    /// <summary>
+    /// Gets a value indicating whether the retrieval left out anything it should have returned.
+    /// A provider may complete its stream after a failure; a consumer reads this before it takes
+    /// what the stream did not carry for deleted.
+    /// </summary>
+    bool HadErrors { get; }
+
     #endregion
 
     #region Methods

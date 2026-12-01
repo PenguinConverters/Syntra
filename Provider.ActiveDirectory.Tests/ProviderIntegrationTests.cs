@@ -356,15 +356,16 @@ public class ProviderIntegrationTests
     {
         //Arrange
         Configuration configuration = CreateConfiguration(GroupFilter);
-        configuration.Relationships = [new Relationship { Attribute = "member" }];
+        configuration.Properties = new SortedList<string, object> { { "group", "<%distinguishedName%>" } };
+        configuration.Children = [new Child { Property = "member" }];
 
         //Act
-        (List<IEntity> links, _) = await RetrieveAsync(configuration, null, "parent", "child");
+        (List<IEntity> links, _) = await RetrieveAsync(configuration, null, "group", "member");
 
         //Assert
         Assert.That(links, Is.Not.Empty);
-        Assert.That(links.Select(link => link["parent"] as string), Is.All.Not.Null.And.Not.Empty);
-        Assert.That(links.Select(link => link["child"] as string), Is.All.Not.Null.And.Not.Empty);
+        Assert.That(links.Select(link => link["group"] as string), Is.All.Not.Null.And.Not.Empty);
+        Assert.That(links.Select(link => link["member"] as string), Is.All.Not.Null.And.Not.Empty);
         Assert.That(links.Select(link => link.Identifier), Is.Unique);
     }
 
@@ -374,11 +375,12 @@ public class ProviderIntegrationTests
         //Arrange
         Configuration configuration = CreateConfiguration(GroupFilter);
         configuration.Delta = true;
-        configuration.Relationships = [new Relationship { Attribute = "member" }];
+        configuration.Properties = new SortedList<string, object> { { "group", "<%distinguishedName%>" } };
+        configuration.Children = [new Child { Property = "member" }];
         (_, byte[]? first) = await RetrieveAsync(CreateConfiguration(UserFilter), null, "sAMAccountName");
 
         //Act
-        (List<IEntity> links, byte[]? second) = await RetrieveAsync(configuration, first, "parent", "child");
+        (List<IEntity> links, byte[]? second) = await RetrieveAsync(configuration, first, "group", "member");
 
         //Assert
         Assert.That(links.Select(link => link.State), Is.All.EqualTo(EntityState.Created).Or.EqualTo(EntityState.Deleted));

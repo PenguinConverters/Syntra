@@ -207,6 +207,62 @@ public class ProviderTests
     }
 
     [Test]
+    public void RetrieveAsync_NoLdapFilter_ThrowsBeforeAnythingIsSearched()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Provider provider = CreateProvider(directory, new Configuration { BaseDN = BaseDn, ServerName = "example.com" });
+
+        //Assert
+        Assert.That(
+            async () => await RetrieveAsync(provider, "sAMAccountName"),
+            Throws.InvalidOperationException.With.Message.Contains("LdapFilter"));
+        Assert.That(directory.Searches, Is.Empty);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_DeclaredPropertiesAndSettings_AreAddedAndTheAttributesTheyAreMadeFromLoaded()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Configuration configuration = CreateConfiguration();
+        configuration.Properties = new SortedList<string, object>
+        {
+            { "account", "<%sAMAccountName%>@<%Source:ServerName%>" },
+            { "kind", "user" }
+        };
+        await using Provider provider = CreateProvider(directory, configuration);
+
+        //Act
+        List<IEntity> entities = await RetrieveAsync(provider, "account", "kind", "Source:ServerName", "Source:DomainController");
+
+        //Assert
+        Assert.That(entities[0]["account"], Is.EqualTo("alice@example.com"));
+        Assert.That(entities.Select(entity => entity["kind"]), Is.All.EqualTo("user"));
+        Assert.That(entities.Select(entity => entity["Source:ServerName"]), Is.All.EqualTo("example.com"));
+        Assert.That(entities.Select(entity => entity["Source:DomainController"]), Is.All.EqualTo("dc01.example.com"));
+
+        IReadOnlyList<string> loaded = directory.Searches.Last(search => search.Filter == UserFilter).Attributes!;
+        Assert.That(loaded, Does.Contain("sAMAccountName"));
+        Assert.That(loaded, Has.None.EqualTo("account").And.None.EqualTo("kind").And.None.StartsWith("Source:"));
+    }
+
+    [Test]
+    public void RetrieveAsync_PlaceholderNamingASecretOrUnknownSetting_Throws()
+    {
+        //Arrange
+        Configuration configuration = CreateConfiguration();
+        configuration.Password = new PenguinConverters.Keyra.Settings.Secret { Value = "secret" };
+        configuration.Properties = new SortedList<string, object> { { "leak", "<%Source:Password%>" } };
+        Provider provider = CreateProvider(CreateDirectory(), configuration);
+
+        //Assert
+        Assert.That(
+            async () => await RetrieveAsync(provider, "leak"),
+            Throws.InvalidOperationException.With.Message.Contains("Source:Password"));
+    }
+
+    [Test]
     public void RetrieveAsync_NoConnection_Throws()
     {
         //Arrange
@@ -280,7 +336,7 @@ public class ProviderTests
     }
 
     [Test]
-    public async Task RetrieveAsync_Relationship_ReturnsOneLinkPerValue()
+    public async Task RetrieveAsync_ChildProperty_ReturnsOneEntityPerValueWithWhatTheObjectDeclared()
     {
         //Arrange
         FakeDirectory directory = CreateDirectory();
@@ -294,18 +350,19 @@ public class ProviderTests
             BaseDN = BaseDn,
             ServerName = "example.com",
             LdapFilter = "(objectClass=group)",
-            Relationships = [new Relationship { Attribute = "member" }]
+            Properties = new SortedList<string, object> { { "group", "<%distinguishedName%>" } },
+            Children = [new Child { Property = "member" }]
         };
 
         await using Provider provider = CreateProvider(directory, configuration);
 
         //Act
-        List<IEntity> links = await RetrieveAsync(provider, "parent", "child");
+        List<IEntity> links = await RetrieveAsync(provider, "group", "member");
 
         //Assert
         Assert.That(links, Has.Count.EqualTo(3));
-        Assert.That(links.Select(link => link["parent"]), Is.All.EqualTo($"CN=staff,OU=Groups,{BaseDn}"));
-        Assert.That(links.Select(link => link["child"]), Is.EqualTo(new[]
+        Assert.That(links.Select(link => link["group"]), Is.All.EqualTo($"CN=staff,OU=Groups,{BaseDn}"));
+        Assert.That(links.Select(link => link["member"]), Is.EqualTo(new[]
         {
             $"CN=alice,OU=People,{BaseDn}", $"CN=bob,OU=People,{BaseDn}", $"CN=carol,OU=People,{BaseDn}"
         }));
@@ -314,7 +371,7 @@ public class ProviderTests
     }
 
     [Test]
-    public async Task RetrieveAsync_RelationshipDelta_ReportsAddedAndRemovedLinksSinceWatermark()
+    public async Task RetrieveAsync_ChildPropertyDelta_ReportsAddedAndRemovedValuesSinceWatermark()
     {
         //Arrange
         FakeDirectory directory = CreateDirectory();
@@ -334,19 +391,20 @@ public class ProviderTests
             ServerName = "example.com",
             LdapFilter = "(objectClass=group)",
             Delta = true,
-            Relationships = [new Relationship { Attribute = "member" }]
+            Properties = new SortedList<string, object> { { "group", "<%distinguishedName%>" } },
+            Children = [new Child { Property = "member" }]
         };
 
         await using Provider provider = CreateProvider(directory, configuration, CreateState(directory, 4000));
 
         //Act
-        List<IEntity> links = await RetrieveAsync(provider, "parent", "child");
+        List<IEntity> links = await RetrieveAsync(provider, "group", "member");
 
         //Assert
         Assert.That(links, Has.Count.EqualTo(2));
-        Assert.That(links[0]["child"], Is.EqualTo($"CN=alice,OU=People,{BaseDn}"));
+        Assert.That(links[0]["member"], Is.EqualTo($"CN=alice,OU=People,{BaseDn}"));
         Assert.That(links[0].State, Is.EqualTo(EntityState.Created));
-        Assert.That(links[1]["child"], Is.EqualTo($"CN=bob,OU=People,{BaseDn}"));
+        Assert.That(links[1]["member"], Is.EqualTo($"CN=bob,OU=People,{BaseDn}"));
         Assert.That(links[1].State, Is.EqualTo(EntityState.Deleted));
     }
 

@@ -56,14 +56,6 @@
           "Azure.Core": "1.53.0"
         }
       },
-      "Azure.ResourceManager": {
-        "type": "Transitive",
-        "resolved": "1.14.0",
-        "contentHash": "i925pQG3EPXQ+jgTfO/26aODZ7IqWBo34nYg+kCgCPLGsMulbzjuJDiJH+PHV+xoWEjFKGvm1SBaAAXbG4887A==",
-        "dependencies": {
-          "Azure.Core": "1.51.1"
-        }
-      },
       "DnsClient": {
         "type": "Transitive",
         "resolved": "1.8.0",
@@ -773,9 +765,8 @@
       "PenguinConverters.Syntra.Provider.AzureResources": {
         "type": "Project",
         "dependencies": {
-          "Azure.Identity": "[1.*, )",
-          "Azure.ResourceManager": "[1.*, )",
-          "PenguinConverters.Syntra.Core": "[1.0.0, )"
+          "PenguinConverters.Syntra.Core": "[1.0.0, )",
+          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.0, )"
         }
       },
       "PenguinConverters.Syntra.Provider.AzureSQL": {
