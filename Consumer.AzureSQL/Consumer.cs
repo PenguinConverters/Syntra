@@ -2,6 +2,7 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Syntra.Core.Entities;
+using PenguinConverters.Syntra.Core.Mapping;
 using PenguinConverters.Syntra.Core.Source;
 using PenguinConverters.Syntra.Consumer.AzureSQL.Target;
 
@@ -90,9 +91,34 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     private List<Type> _columnTypes = new List<Type>();
 
     /// <summary>
-    /// The source property each staged data column is read from, in staging order.
+    /// The function reading the value of each staged data column from an entity, in staging order.
     /// </summary>
-    private List<string> _sourceProperties = new List<string>();
+    private List<Func<IEntity, object?>> _readers = new List<Func<IEntity, object?>>();
+
+    /// <summary>
+    /// What each staged data column takes its value from, for messages.
+    /// </summary>
+    private List<string> _valueNames = new List<string>();
+
+    /// <summary>
+    /// Whether each staged data column is filled from the source property of its own name.
+    /// </summary>
+    private List<bool> _defaulted = new List<bool>();
+
+    /// <summary>
+    /// Whether each staged data column was given a value by at least one entity.
+    /// </summary>
+    private bool[] _supplied = [];
+
+    /// <summary>
+    /// The source properties the configured values refer to, which the provider is asked for.
+    /// </summary>
+    private HashSet<string> _requestedProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// The key columns holding a constant, which mark the rows this synchronization owns.
+    /// </summary>
+    private Dictionary<string, string?> _constantKeys = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// The positions of the primary key columns within the staged data columns.
@@ -216,7 +242,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         {
             await OpenAndPrepareAsync(cancellationToken).ConfigureAwait(false);
 
-            IEnumerable<string> properties = _sourceProperties.Distinct(StringComparer.OrdinalIgnoreCase);
+            IEnumerable<string> properties = _requestedProperties;
 
             await foreach (IEntity entity in provider
                 .RetrieveAsync(properties, cancellationToken)
@@ -231,6 +257,8 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             await FlushAsync(cancellationToken).ConfigureAwait(false);
 
             _streamCompleted = true;
+
+            WarnAboutColumnsWithoutSource();
 
             Logger.LogInformation(
                 "Azure SQL synchronization completed: {Staged} row(s) staged, {Affected} target row(s) written, " +
@@ -261,7 +289,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         {
             if (_keyTable is not null && _connection is not null)
             {
-                if (_streamCompleted && !HadErrors)
+                if (_streamCompleted && !HadErrors && !provider.HadErrors)
                 {
                     await ReconcileAsync(cancellationToken).ConfigureAwait(false);
                 }
@@ -310,9 +338,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             problem = "Azure SQL consumer configuration is not set.";
         else if (string.IsNullOrWhiteSpace(_configuration.TableName))
             problem = "Azure SQL consumer requires a target table name.";
-        else if (_configuration.Columns is null || _configuration.Columns.Count == 0)
-            problem = "Azure SQL consumer requires at least one column definition.";
-        else if (_configuration.PrimaryKeys is null || _configuration.PrimaryKeys.Count == 0)
+        else if (!(_configuration.PrimaryKeys?.Count > 0) && !(_configuration.Properties?.Values.Any(property => property?.PrimaryKey == true) ?? false))
             problem = "Azure SQL consumer requires at least one primary key column.";
         else if (_configuration.BatchSize < 1)
             problem = "Azure SQL consumer requires a batch size of at least 1.";
@@ -470,60 +496,49 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     }
 
     /// <summary>
-    /// Selects the columns to stage: the configured columns that exist on the target, plus every
-    /// primary key column.
+    /// Selects the columns to stage and where each takes its value from.
     /// </summary>
+    /// <remarks>
+    /// The table itself is the column list: every writable column is filled from the source
+    /// property of the same name. <see cref="Configuration.PrimaryKeys"/> and
+    /// <see cref="Configuration.Properties"/> state only what differs - the key columns, and a
+    /// column whose value is another property, a composed text or a constant. A column named
+    /// after the table, which the database maintains itself, is left alone unless it is stated,
+    /// and so is every column in <see cref="Configuration.ColumnsToIgnore"/>.
+    /// </remarks>
     /// <param name="targetSchema">The writable columns of the target table.</param>
     /// <param name="softDeleteColumn">The soft-delete column, which is never staged, or <c>null</c>.</param>
     /// <returns>The primary key column names as the catalog spells them.</returns>
     /// <exception cref="InvalidOperationException">
-    /// Thrown when a primary key column is missing from the target.
+    /// Thrown when a primary key column is missing from the target, or a value names a setting
+    /// of the synchronization that does not exist.
     /// </exception>
     private List<string> ResolveColumns(Dictionary<string, TargetColumn> targetSchema, string? softDeleteColumn)
     {
         _columns = new List<TargetColumn>();
         _columnTypes = new List<Type>();
-        _sourceProperties = new List<string>();
+        _readers = new List<Func<IEntity, object?>>();
+        _valueNames = new List<string>();
+        _defaulted = new List<bool>();
         _keyOrdinals = new List<int>();
+        _requestedProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        _constantKeys = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
 
-        List<string> missingKeys = _configuration!.PrimaryKeys!
-            .Where(name => !targetSchema.ContainsKey(name))
+        Dictionary<string, (string? Value, bool Key)> stated = GetStatedColumns();
+
+        List<string> missingKeys = stated
+            .Where(column => column.Value.Key && !targetSchema.ContainsKey(column.Key))
+            .Select(column => column.Key)
             .ToList();
 
         if (missingKeys.Count > 0)
         {
             throw new InvalidOperationException(
                 $"Primary key column(s) missing or not writable on target table " +
-                $"'{_configuration.TableName}': {string.Join(", ", missingKeys)}.");
+                $"'{_configuration!.TableName}': {string.Join(", ", missingKeys)}.");
         }
 
-        List<string> skipped = new List<string>();
-        HashSet<string> staged = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        foreach (string requested in _configuration.Columns!.Keys
-            .Concat(_configuration.PrimaryKeys!)
-            .Where(name => !string.Equals(name, softDeleteColumn, StringComparison.OrdinalIgnoreCase)))
-        {
-            if (!targetSchema.TryGetValue(requested, out TargetColumn? column))
-            {
-                skipped.Add(requested);
-                continue;
-            }
-
-            if (!staged.Add(column.Name))
-                continue;
-
-            string sourceProperty = requested;
-            if (_configuration.Columns.TryGetValue(requested, out ColumnDefinition? definition) &&
-                !string.IsNullOrWhiteSpace(definition?.SourceProperty))
-            {
-                sourceProperty = definition.SourceProperty;
-            }
-
-            _columns.Add(column);
-            _columnTypes.Add(SqlValueConverter.GetClrType(column.BaseType));
-            _sourceProperties.Add(sourceProperty);
-        }
+        List<string> skipped = stated.Keys.Where(name => !targetSchema.ContainsKey(name)).ToList();
 
         if (skipped.Count > 0)
         {
@@ -531,24 +546,187 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
                 "{Count} configured column(s) are not present or not writable on target table " +
                 "'{TableName}' and will not be synchronized: {Columns}.",
                 skipped.Count,
-                _configuration.TableName,
+                _configuration!.TableName,
                 string.Join(", ", skipped));
         }
 
+        HashSet<string> ignored = new HashSet<string>(
+            _configuration!.ColumnsToIgnore ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+
         List<string> primaryKeys = new List<string>();
 
-        foreach (string key in _configuration.PrimaryKeys!)
+        foreach (TargetColumn column in targetSchema.Values)
         {
-            string name = targetSchema[key].Name;
-            if (primaryKeys.Contains(name, StringComparer.OrdinalIgnoreCase))
+            if (string.Equals(column.Name, softDeleteColumn, StringComparison.OrdinalIgnoreCase))
                 continue;
 
-            primaryKeys.Add(name);
-            _keyOrdinals.Add(_columns.FindIndex(column =>
-                string.Equals(column.Name, name, StringComparison.OrdinalIgnoreCase)));
+            bool isStated = stated.TryGetValue(column.Name, out (string? Value, bool Key) statement);
+
+            if (!isStated &&
+                (ignored.Contains(column.Name) ||
+                 column.Name.StartsWith(_configuration.TableName!, StringComparison.OrdinalIgnoreCase)))
+            {
+                continue;
+            }
+
+            int ordinal = _columns.Count;
+
+            _columns.Add(column);
+            _columnTypes.Add(SqlValueConverter.GetClrType(column.BaseType));
+            _defaulted.Add(!isStated);
+            _readers.Add(CreateReader(column.Name, statement.Value, statement.Key, ordinal, out string valueName));
+            _valueNames.Add(valueName);
+
+            if (isStated && statement.Key)
+            {
+                primaryKeys.Add(column.Name);
+                _keyOrdinals.Add(ordinal);
+            }
         }
 
+        _supplied = new bool[_columns.Count];
+
         return primaryKeys;
+    }
+
+    /// <summary>
+    /// Collects the columns the configuration states: the primary keys, in either form, and the
+    /// columns given a value of their own.
+    /// </summary>
+    /// <returns>The stated columns with the value written for each and whether it is a key.</returns>
+    private Dictionary<string, (string? Value, bool Key)> GetStatedColumns()
+    {
+        Dictionary<string, (string? Value, bool Key)> stated =
+            new Dictionary<string, (string? Value, bool Key)>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (KeyValuePair<string, PropertyDefinition?> property in
+            _configuration!.Properties ?? new Dictionary<string, PropertyDefinition?>())
+        {
+            stated[property.Key] = (property.Value?.Value, property.Value?.PrimaryKey == true);
+        }
+
+        foreach (KeyValuePair<string, string?> key in _configuration.PrimaryKeys ?? new Dictionary<string, string?>())
+        {
+            stated[key.Key] = (string.IsNullOrEmpty(key.Value) && stated.TryGetValue(key.Key, out (string? Value, bool Key) known)
+                ? known.Value
+                : key.Value, true);
+        }
+
+        return stated;
+    }
+
+    /// <summary>
+    /// Creates the function reading the value of one column from an entity.
+    /// </summary>
+    /// <remarks>
+    /// Nothing written means the source property named like the column. One placeholder means the
+    /// property it names, with its type kept. A text with placeholders is composed from them. Any
+    /// other text is a constant. A constant written for a key column also marks the rows this
+    /// synchronization owns, so it limits what reconciliation may remove.
+    /// </remarks>
+    /// <param name="columnName">The column.</param>
+    /// <param name="value">The value as configured, or <c>null</c>.</param>
+    /// <param name="isKey">Whether the column is part of the primary key.</param>
+    /// <param name="ordinal">The position of the column among the staged columns.</param>
+    /// <param name="valueName">Receives what the value is taken from, for messages.</param>
+    /// <returns>The reader.</returns>
+    private Func<IEntity, object?> CreateReader(string columnName, string? value, bool isKey, int ordinal, out string valueName)
+    {
+        string? placeholder = string.IsNullOrEmpty(value) ? columnName : Template.ReadPlaceholder(value);
+
+        if (placeholder is not null && !Template.TryReadScope(placeholder, Template.JobScope, out _))
+        {
+            string property = placeholder;
+
+            _requestedProperties.Add(Template.GetRootProperty(property));
+            valueName = property;
+
+            return entity =>
+            {
+                if (!Template.TryResolve(entity.Properties, property, out object? resolved))
+                    return null;
+
+                _supplied[ordinal] = true;
+
+                return resolved;
+            };
+        }
+
+        if (!Template.HasPlaceholder(value))
+        {
+            valueName = $"constant '{value}'";
+
+            if (isKey)
+                _constantKeys[columnName] = value;
+
+            return _ => value;
+        }
+
+        foreach (string name in Template.GetPlaceholders(value))
+        {
+            if (Template.TryReadScope(name, Template.JobScope, out _))
+                ResolveJobSetting(name);
+            else
+                _requestedProperties.Add(Template.GetRootProperty(name));
+        }
+
+        valueName = $"'{value}'";
+
+        return entity => Template.Render(
+            value!,
+            name => Template.TryReadScope(name, Template.JobScope, out _)
+                ? ResolveJobSetting(name)
+                : Template.TryResolve(entity.Properties, name, out object? resolved) ? resolved : null);
+    }
+
+    /// <summary>
+    /// Resolves a placeholder name of the job scope.
+    /// </summary>
+    /// <param name="name">The placeholder name, such as <c>Job:ObjectNamespace</c>.</param>
+    /// <returns>The value.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when the name is no setting of the synchronization.</exception>
+    private string? ResolveJobSetting(string name)
+    {
+        Template.TryReadScope(name, Template.JobScope, out string scoped);
+
+        if (string.Equals(scoped, nameof(Configuration.ObjectNamespace), StringComparison.OrdinalIgnoreCase))
+            return _configuration!.ObjectNamespace;
+
+        if (string.Equals(scoped, nameof(Configuration.TableName), StringComparison.OrdinalIgnoreCase))
+            return _configuration!.TableName;
+
+        throw new InvalidOperationException(
+            $"'{Template.Prefix}{name}{Template.Suffix}' names no setting of the synchronization. " +
+            $"Known are {Template.Scope(Template.JobScope, nameof(Configuration.ObjectNamespace))} and " +
+            $"{Template.Scope(Template.JobScope, nameof(Configuration.TableName))}.");
+    }
+
+    /// <summary>
+    /// Logs the columns that were to be filled from a source property of the same name and never
+    /// were, which is how a column name that matches nothing in the source becomes visible.
+    /// </summary>
+    private void WarnAboutColumnsWithoutSource()
+    {
+        if (_rowsStaged == 0)
+            return;
+
+        List<string> unsupplied = [];
+
+        for (int i = 0; i < _columns.Count; i++)
+        {
+            if (_defaulted[i] && !_supplied[i])
+                unsupplied.Add(_columns[i].Name);
+        }
+
+        if (unsupplied.Count > 0)
+        {
+            Logger.LogWarning(
+                "{Count} column(s) of target table '{TableName}' received no value because the source returned no " +
+                "property of that name: {Columns}. Name the property under Properties, or list the column under ColumnsToIgnore.",
+                unsupplied.Count,
+                _configuration!.TableName,
+                string.Join(", ", unsupplied));
+        }
     }
 
     /// <summary>
@@ -638,18 +816,18 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
 
             try
             {
-                values[i] = SqlValueConverter.Convert(entity[_sourceProperties[i]], _columnTypes[i]);
+                values[i] = SqlValueConverter.Convert(_readers[i](entity), _columnTypes[i]);
             }
             catch (Exception ex) when (ex is FormatException or InvalidCastException or OverflowException)
             {
-                SkipEntity(entity, $"property '{_sourceProperties[i]}' cannot be stored in column " +
+                SkipEntity(entity, $"{_valueNames[i]} cannot be stored in column " +
                     $"'{_columns[i].Name}' ({_columns[i].Declaration}): {ex.Message}");
                 return;
             }
 
             if (isKey && values[i] is DBNull)
             {
-                SkipEntity(entity, $"primary key property '{_sourceProperties[i]}' has no value");
+                SkipEntity(entity, $"primary key column '{_columns[i].Name}' has no value from {_valueNames[i]}");
                 return;
             }
         }
@@ -787,8 +965,12 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     {
         _constraints = new List<KeyValuePair<TargetColumn, string?>>();
 
-        foreach (KeyValuePair<string, string?> constraint in
-            _configuration!.DeletionConstraints ?? new Dictionary<string, string?>())
+        Dictionary<string, string?> constraints = new Dictionary<string, string?>(_constantKeys, StringComparer.OrdinalIgnoreCase);
+
+        foreach (KeyValuePair<string, string?> configured in _configuration!.DeletionConstraints ?? new Dictionary<string, string?>())
+            constraints[configured.Key] = configured.Value;
+
+        foreach (KeyValuePair<string, string?> constraint in constraints)
         {
             if (!targetSchema.TryGetValue(constraint.Key, out TargetColumn? column))
             {

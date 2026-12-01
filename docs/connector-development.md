@@ -225,27 +225,47 @@ Source:
 | Auth | `Authentication.Mode` = `None`/`Basic`/`ApiKey`/`Token`/`ClientCredentials`/`Session` |
 | Delta | `Delta`, `OffsetProperty`, `FilterParameter`, `FilterFormat`, `FilterCombineFormat`, `OffsetFormat` |
 | Deletion | `DeletedProperty`, `DeletedValue` |
-| Nesting | `Children[]`, `ParentIdentityProperty`, `InheritParentProperties`, `Properties` |
+| Nesting | `Children[]`, `Properties`, `Property` |
 | Transport | `RemoteCertificateValidation`, `Proxy`, `ReadRetryMaxCount`, `ReadRetryDelaySeconds`, `MaxDegreeOfParallelism`, timeouts |
 
 A path such as `ResultPath` or `Pagination.NextLinkPath` is dot-separated, and a numeric segment
 indexes an array — `_links.next.0.href`. A name that itself contains a dot, such as
 `@odata.nextLink`, is matched whole before the path is split.
 
-A child endpoint addresses its parent through a `<%property%>` placeholder:
+A level hands down only what it declares, and a child is addressed with that:
 
 ```yaml
   EndPoint: devices
   IdentityProperty: id
+  Properties: { deviceId: "<%id%>", deviceName: "<%name%>" }
   Children:
-    - EndPoint: devices/<%id%>/policies
-      ParentIdentityProperty: deviceId
-      InheritParentProperties: true
+    - EndPoint: devices/<%deviceId%>/policies
 ```
+
+Each policy is streamed with `deviceId` and `deviceName` beside its own properties. A child that
+names a `Property` instead of an `EndPoint` is read from the object above it without a request.
+The rules for placeholders, levels, built-in names such as `<%Source:Host%>` and what a level
+loads are the same for every connector and are described in
+[configuration-mapping.md](configuration-mapping.md).
+
+In the address of a child a value is escaped for where it is put:
+
+| Used in | The value is |
+|---|---|
+| `EndPoint` | escaped segment by segment; its slashes are kept, so an identifier that is itself a path extends the path |
+| `Parameters`, `HttpHeaders` | taken as it is and escaped with the rest of the query |
+| `Body` | escaped for a JSON string |
+
+A placeholder at the root that is neither declared nor a setting is left as written for the
+connector, which is how a function such as `<%ReportId(Weekly Scan)%>` reaches its resolver.
 
 Child endpoints are read concurrently up to `MaxDegreeOfParallelism`, and the entities they
 produce are streamed through a bounded channel, so a slow consumer throttles the retrieval rather
 than the whole result set accumulating in memory.
+
+A read that fails for one parent is logged, and the retrieval goes on with the others and
+completes. The provider then reports `HadErrors`, which withholds its watermark and keeps a
+consumer from reconciling deletions against an incomplete result.
 
 ### Deriving a connector
 
@@ -487,12 +507,7 @@ Target:
     Value: "BASE64_ENCRYPTED"
     Protected: true
   PrimaryKeys:
-    - id
-  Columns:
-    id: {}
-    displayName: {}
-    email: {}
-    department: {}
+    id:
 Schedule: "0 2 * * *"
 ```
 

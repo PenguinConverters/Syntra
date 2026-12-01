@@ -1,8 +1,10 @@
+using System.Reflection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using PenguinConverters.Keyra;
 using PenguinConverters.Keyra.Settings;
 using PenguinConverters.Syntra.Core.Entities;
+using PenguinConverters.Syntra.Core.Mapping;
 
 namespace PenguinConverters.Syntra.Core.Source;
 
@@ -42,6 +44,15 @@ public abstract class Provider : IProvider
 
     /// <inheritdoc />
     public virtual byte[]? Metadata => RawMetadata;
+
+    /// <inheritdoc />
+    public virtual bool HadErrors { get; protected set; }
+
+    /// <summary>
+    /// Gets the configuration of this connector, whose settings a configuration may refer to as
+    /// <c>&lt;%Source:Name%&gt;</c>. A setting holding a secret is never available that way.
+    /// </summary>
+    protected virtual object? SourceSettings => null;
 
     #endregion
 
@@ -107,6 +118,96 @@ public abstract class Provider : IProvider
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Resolves a fact about the run that is only known while it runs, such as the server a
+    /// connector selected. It takes precedence over a setting of the same name.
+    /// </summary>
+    /// <param name="name">The name within the source scope.</param>
+    /// <param name="value">When this method returns <c>true</c>, the value.</param>
+    /// <returns><c>true</c> when the connector knows the fact.</returns>
+    protected virtual bool TryGetSourceFact(string name, out object? value)
+    {
+        value = null;
+
+        return false;
+    }
+
+    /// <summary>
+    /// Resolves a name of the source scope: a run-time fact, or a non-secret setting of
+    /// <see cref="SourceSettings"/>.
+    /// </summary>
+    /// <param name="name">The name within the source scope, compared without regard to case.</param>
+    /// <param name="value">When this method returns <c>true</c>, the value.</param>
+    /// <returns><c>true</c> when the name is a fact or a setting holding a plain value.</returns>
+    protected bool TryResolveSource(string name, out object? value)
+    {
+        if (TryGetSourceFact(name, out value))
+        {
+            return true;
+        }
+
+        value = null;
+
+        object? settings = SourceSettings;
+
+        if (settings is null)
+        {
+            return false;
+        }
+
+        PropertyInfo? property = settings.GetType()
+            .GetProperties(BindingFlags.Public | BindingFlags.Instance)
+            .FirstOrDefault(candidate => string.Equals(candidate.Name, name, StringComparison.OrdinalIgnoreCase));
+
+        if (property is null || !property.CanRead)
+        {
+            return false;
+        }
+
+        Type type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
+
+        if (!(type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal)
+            || type == typeof(Guid) || type == typeof(DateTime) || type == typeof(DateTimeOffset)))
+        {
+            return false;
+        }
+
+        value = property.GetValue(settings);
+
+        return true;
+    }
+
+    /// <summary>
+    /// Resolves every name of the source scope among a set of placeholder names.
+    /// </summary>
+    /// <param name="names">Placeholder names; those outside the source scope are passed over.</param>
+    /// <returns>The values by their full name, such as <c>Source:TenantId</c>.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when a name of the source scope is neither a fact nor a setting holding a plain value.
+    /// </exception>
+    protected Dictionary<string, object?> ResolveSourceProperties(IEnumerable<string> names)
+    {
+        Dictionary<string, object?> resolved = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (string name in names)
+        {
+            if (!Template.TryReadScope(name, Template.SourceScope, out string scoped) || resolved.ContainsKey(name))
+            {
+                continue;
+            }
+
+            if (!TryResolveSource(scoped, out object? value))
+            {
+                throw new InvalidOperationException(
+                    $"'{Template.Prefix}{name}{Template.Suffix}' names no setting of the source connector that holds a plain value.");
+            }
+
+            resolved[name] = value;
+        }
+
+        return resolved;
     }
 
     /// <summary>

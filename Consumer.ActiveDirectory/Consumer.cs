@@ -7,6 +7,7 @@ using PenguinConverters.Syntra.ActiveDirectory;
 using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 using PenguinConverters.Syntra.Consumer.ActiveDirectory.Target;
 using PenguinConverters.Syntra.Core.Entities;
+using PenguinConverters.Syntra.Core.Mapping;
 using PenguinConverters.Syntra.Core.Source;
 
 namespace PenguinConverters.Syntra.Consumer.ActiveDirectory;
@@ -191,7 +192,7 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
             return;
         }
 
-        if (!_streamCompleted || HadErrors)
+        if (!_streamCompleted || HadErrors || provider.HadErrors)
         {
             Logger.LogWarning(
                 "Reconciliation of '{BaseDN}' was skipped because the synchronization did not complete without errors.",
@@ -284,17 +285,18 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
     /// </summary>
     /// <param name="template">The template.</param>
     /// <param name="entity">The entity supplying the values.</param>
+    /// <param name="objectNamespace">The name of the synchronization, which <c>&lt;%Job:ObjectNamespace%&gt;</c> stands for.</param>
     /// <returns>
     /// The rendered text, or <c>null</c> when a placeholder names a property the entity lacks or
     /// holds no value for.
     /// </returns>
-    internal static string? RenderTemplate(string template, IEntity entity)
+    internal static string? RenderTemplate(string template, IEntity entity, string? objectNamespace = null)
     {
         bool unresolved = false;
 
         string rendered = PlaceholderPattern().Replace(template, match =>
         {
-            string? text = entity.Properties.TryGetValue(match.Groups[1].Value, out object? value)
+            string? text = TryReadValue(entity, match.Groups[1].Value.Trim(), objectNamespace, out object? value)
                 ? ToText(value is object?[] array ? array.FirstOrDefault() : value)
                 : null;
 
@@ -311,6 +313,27 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
     }
 
     /// <summary>
+    /// Reads the value a placeholder name stands for: a property of the entity, a path into a
+    /// nested object of it, or the name of the synchronization.
+    /// </summary>
+    /// <param name="entity">The entity supplying the values.</param>
+    /// <param name="name">The placeholder name.</param>
+    /// <param name="objectNamespace">The name of the synchronization.</param>
+    /// <param name="value">When this method returns <c>true</c>, the value.</param>
+    /// <returns><c>true</c> when the name could be resolved.</returns>
+    private static bool TryReadValue(IEntity entity, string name, string? objectNamespace, out object? value)
+    {
+        if (Template.TryReadScope(name, Template.JobScope, out string scoped))
+        {
+            value = objectNamespace;
+
+            return string.Equals(scoped, nameof(Configuration.ObjectNamespace), StringComparison.OrdinalIgnoreCase);
+        }
+
+        return Template.TryResolve(entity.Properties, name, out value);
+    }
+
+    /// <summary>
     /// Matches one <c>&lt;%property%&gt;</c> placeholder of a value template.
     /// </summary>
     /// <returns>The placeholder pattern.</returns>
@@ -324,6 +347,8 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
     private bool ValidateConfiguration()
     {
         string? problem = null;
+
+        _configuration?.ApplyPrimaryKeys();
 
         if (_configuration is null)
             problem = "Active Directory consumer configuration is not set.";
@@ -364,7 +389,7 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
 
             foreach (Match match in PlaceholderPattern().Matches(template))
             {
-                properties.Add(match.Groups[1].Value);
+                properties.Add(Template.GetRootProperty(match.Groups[1].Value.Trim()));
             }
         }
 
@@ -372,9 +397,11 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
         {
             foreach (Match match in PlaceholderPattern().Matches(_configuration.DistinguishedName))
             {
-                properties.Add(match.Groups[1].Value);
+                properties.Add(Template.GetRootProperty(match.Groups[1].Value.Trim()));
             }
         }
+
+        properties.RemoveWhere(name => Template.TryReadScope(name, Template.JobScope, out _));
 
         return properties;
     }
@@ -426,7 +453,7 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
 
         if (sourceName is not null)
         {
-            entity.Properties.TryGetValue(sourceName, out object? value);
+            TryReadValue(entity, sourceName.Trim(), _configuration!.ObjectNamespace, out object? value);
 
             if (value is object?[] array)
             {
@@ -452,7 +479,7 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
         }
         else
         {
-            string? rendered = RenderTemplate(template!, entity);
+            string? rendered = RenderTemplate(template!, entity, _configuration!.ObjectNamespace);
 
             if (rendered is not null)
             {

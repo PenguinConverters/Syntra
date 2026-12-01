@@ -18,6 +18,7 @@
   <Project Path="Host.Service/Host.Service.csproj" />
   <Project Path="Provider.ActiveDirectory.Tests/Provider.ActiveDirectory.Tests.csproj" />
   <Project Path="Provider.ActiveDirectory/Provider.ActiveDirectory.csproj" />
+  <Project Path="Provider.AzureResources.Tests/Provider.AzureResources.Tests.csproj" />
   <Project Path="Provider.AzureResources/Provider.AzureResources.csproj" />
   <Project Path="Provider.AzureSQL/Provider.AzureSQL.csproj" />
   <Project Path="Provider.Ciphersuite.Tests/Provider.Ciphersuite.Tests.csproj" />
@@ -25,6 +26,7 @@
   <Project Path="Provider.CMDB.Tests/Provider.CMDB.Tests.csproj" />
   <Project Path="Provider.CMDB/Provider.CMDB.csproj" />
   <Project Path="Provider.DevOps/Provider.DevOps.csproj" />
+  <Project Path="Provider.EntraID.Tests/Provider.EntraID.Tests.csproj" />
   <Project Path="Provider.EntraID/Provider.EntraID.csproj" />
   <Project Path="Provider.Exchange/Provider.Exchange.csproj" />
   <Project Path="Provider.Infoblox.Tests/Provider.Infoblox.Tests.csproj" />

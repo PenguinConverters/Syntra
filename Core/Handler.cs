@@ -61,7 +61,7 @@ public class Handler
     public byte[]? SourceMetadata { get; private set; }
 
     /// <summary>
-    /// Gets a value indicating whether the consumer reported errors during synchronization.
+    /// Gets a value indicating whether the provider or the consumer reported errors during synchronization.
     /// </summary>
     public bool HadErrors { get; private set; }
 
@@ -118,7 +118,7 @@ public class Handler
                 }
 
                 SourceMetadata = provider.Metadata;
-                HadErrors = HadErrors || consumer.HadErrors;
+                HadErrors = HadErrors || consumer.HadErrors || provider.HadErrors;
 
                 // A connector may hold a connection pool, an open directory binding or a session
                 // it negotiated with the source. Reading the metadata is the last thing asked of

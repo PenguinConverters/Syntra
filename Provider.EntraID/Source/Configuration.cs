@@ -5,11 +5,11 @@ namespace PenguinConverters.Syntra.Provider.EntraID.Source;
 /// <summary>
 /// Configuration settings for the Entra ID (Azure AD) source provider.
 /// Defines Microsoft Graph API connection parameters, the OData query to issue, and the
-/// relationship endpoint whose nested objects are streamed instead of the objects themselves.
+/// levels below it whose objects are streamed instead of the objects themselves.
 /// </summary>
 /// <remarks>
-/// The type is self-referential: <see cref="Relationship"/> is another
-/// <see cref="Configuration"/>, so a nested endpoint carries its own property projection,
+/// The type is self-referential: <see cref="Children"/> holds further
+/// <see cref="Configuration"/> instances, so a nested level carries its own property projection,
 /// query parameters and headers. Only the fields that make sense on a nested read are
 /// consulted there; credentials and <see cref="BaseUrl"/> always come from the outer instance.
 /// </remarks>
@@ -86,22 +86,41 @@ public class Configuration
     public bool Delta { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether <see cref="EndPoint"/> names a multi-valued
-    /// property of the parent object rather than a nested endpoint to read.
-    /// Meaningful on <see cref="Relationship"/>: a delta response carries its link changes in a
-    /// property such as <c>members@delta</c>, which needs no second request.
+    /// Gets or sets what the objects of this level declare: values added to each object and
+    /// handed to the level below, which sees nothing of an object except what is declared here.
     /// </summary>
-    public bool PropertyEndpoint { get; set; }
+    /// <remarks>
+    /// A value written as <c>&lt;%property%&gt;</c> is that property of the object, a value the
+    /// level above declared, or a setting of the connector written as
+    /// <c>&lt;%Source:Name%&gt;</c>, such as <c>&lt;%Source:TenantId%&gt;</c>. A text with
+    /// placeholders in it is composed from them. Any other value is a constant.
+    /// </remarks>
+    public SortedList<string, object>? Properties { get; set; }
 
     /// <summary>
-    /// Gets or sets the nested relationship whose objects are streamed in place of the objects
-    /// returned by <see cref="EndPoint"/>.
+    /// Gets or sets the levels read for each object of <see cref="EndPoint"/>. When it is set,
+    /// the objects of those levels are streamed and the objects of the endpoint are not.
     /// </summary>
-    public Configuration? Relationship { get; set; }
+    /// <remarks>
+    /// A child is either requested - <see cref="EndPoint"/> names its address relative to
+    /// <see cref="BaseUrl"/>, such as <c>groups/&lt;%objectId%&gt;/members</c> - or read from the
+    /// object above it, when <see cref="Property"/> names the property carrying it. Only the
+    /// second form reports single additions and removals on a delta pass.
+    /// </remarks>
+    public Configuration[]? Children { get; set; }
+
+    /// <summary>
+    /// Gets or sets the property of the object above this level whose values are the objects of
+    /// this level, such as <c>members@delta</c> on a delta response. No request is made.
+    /// Consulted on a child, and takes the place of <see cref="EndPoint"/> there.
+    /// </summary>
+    public string? Property { get; set; }
 
     /// <summary>
     /// Gets or sets the properties to project through <c>$select</c>.
-    /// When unset, the properties requested by the consumer are used instead, less
+    /// When unset, what the level loads follows from what refers to it - the properties the
+    /// consumer asks for on the level that is streamed, and what <see cref="Properties"/> and
+    /// the children are made from on the level above - less
     /// <see cref="PropertiesToIgnore"/>.
     /// </summary>
     public string[]? PropertiesToLoad { get; set; }

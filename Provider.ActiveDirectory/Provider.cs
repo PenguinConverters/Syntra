@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 using PenguinConverters.Syntra.ActiveDirectory;
 using PenguinConverters.Syntra.ActiveDirectory.Ldap;
 using PenguinConverters.Syntra.Core.Entities;
+using PenguinConverters.Syntra.Core.Mapping;
 using PenguinConverters.Syntra.Core.Types;
 using PenguinConverters.Syntra.Provider.ActiveDirectory.Settings;
 using PenguinConverters.Syntra.Provider.ActiveDirectory.Source;
@@ -20,8 +21,8 @@ namespace PenguinConverters.Syntra.Provider.ActiveDirectory;
 /// Supports full synchronization with configurable search filters and
 /// delta synchronization using USN change tracking: a stored watermark, and nothing else,
 /// decides whether a run is a delta or a full pass.
-/// When relationships are configured, the provider streams parent/child link entities
-/// instead of objects, sourcing link changes from value-level replication metadata.
+/// When a level below the objects is configured, the provider streams the values of that
+/// attribute instead of the objects, sourcing their changes from value-level replication metadata.
 /// </summary>
 /// <remarks>
 /// Attribute values are cast to the type and shape the directory schema declares: an attribute
@@ -44,11 +45,6 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// LDAP filter pattern restricting a filter to deleted objects.
     /// </summary>
     public const string LdapFilterPatternDeleted = "(&({0})(isDeleted=*))";
-
-    /// <summary>
-    /// LDAP filter pattern for memberOf relationship resolution.
-    /// </summary>
-    public const string LdapFilterPatternMemberOf = "(&({0})(memberOf={1}))";
 
     /// <summary>
     /// The distinguishedName attribute used as the bind attribute.
@@ -113,14 +109,9 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     public const int ProbeTimeoutSeconds = 30;
 
     /// <summary>
-    /// The property holding the distinguished name of the object a relationship originates from.
+    /// The name, within the source scope, of the domain controller the run selected.
     /// </summary>
-    public const string RelationshipParentProperty = "parent";
-
-    /// <summary>
-    /// The property holding the distinguished name of the object a relationship points at.
-    /// </summary>
-    public const string RelationshipChildProperty = "child";
+    public const string SourceFactDomainController = "DomainController";
 
     #endregion
 
@@ -129,11 +120,11 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     private readonly Dictionary<string, Func<byte[][], object?>> _attributeDecoders = new(StringComparer.OrdinalIgnoreCase);
     private Configuration? _configuration;
     private State _state = new();
-    private bool _hadErrors;
     private Connection? _connection;
     private ServerInfo? _server;
     private long _highestObservedUsn;
     private bool _initialized;
+    private Dictionary<string, object?> _requestedSettings = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
 
     #endregion
 
@@ -161,6 +152,9 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// <summary>
     /// Gets or sets the synchronization state.
     /// </summary>
+    /// <inheritdoc />
+    protected override object? SourceSettings => _configuration;
+
     internal State State
     {
         get => _state;
@@ -178,11 +172,6 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// system selects the domain controller of a domain where it is available.
     /// </summary>
     internal bool UseOperatingSystemLocator { get; set; } = true;
-
-    /// <summary>
-    /// Gets a value indicating whether errors occurred during retrieval.
-    /// </summary>
-    public bool HadErrors => _hadErrors;
 
     #endregion
 
@@ -225,7 +214,11 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     {
         await InitializeAsync(cancellationToken).ConfigureAwait(false);
 
-        bool relationships = HasRelationships();
+        string[] requested = properties as string[] ?? properties?.ToArray() ?? [];
+        List<Child> children = GetChildren();
+        bool links = children.Count > 0;
+
+        _requestedSettings = ResolveSourceProperties(requested);
 
         HashSet<string> requestedProperties = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -234,12 +227,27 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
             LdapUsnCreatedAttribute
         };
 
-        if (!relationships)
+        if (_configuration!.PropertiesToLoad is not null)
         {
-            requestedProperties.UnionWith(properties);
+            requestedProperties.UnionWith(_configuration.PropertiesToLoad);
+        }
+        else
+        {
+            HashSet<string> declaredNames = new HashSet<string>(
+                (_configuration.Properties?.Keys ?? Enumerable.Empty<string>())
+                    .Concat(children.SelectMany(child => child.Properties?.Keys ?? Enumerable.Empty<string>())),
+                StringComparer.OrdinalIgnoreCase);
+
+            if (!links)
+            {
+                requestedProperties.UnionWith(requested.Where(name => !Template.IsScoped(name) && !declaredNames.Contains(name)));
+            }
+
+            requestedProperties.UnionWith(Template.GetReferencedProperties(_configuration.Properties));
         }
 
         string[] propertyList = requestedProperties.ToArray();
+        string configuredFilter = _configuration.LdapFilter!;
 
         long watermark = _state.HighestCommittedUSN;
         _highestObservedUsn = watermark;
@@ -247,18 +255,17 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
         Logger.LogInformation(
             "Starting {SyncType} retrieval of {Shape} from {BaseDN} with filter '{Filter}'.",
             watermark > 0 ? "delta" : "full",
-            relationships ? "relationships" : "objects",
-            _configuration!.BaseDN,
-            _configuration.LdapFilter);
+            links ? "attribute values" : "objects",
+            _configuration.BaseDN,
+            configuredFilter);
 
         string ldapFilter = watermark > 0
             ? string.Format(
                 CultureInfo.InvariantCulture,
                 LdapFilterPatternChanged,
-                TrimFilterParentheses(_configuration.LdapFilter),
+                TrimFilterParentheses(configuredFilter),
                 watermark)
-            : _configuration.LdapFilter;
-
+            : configuredFilter;
         Logger.LogTrace(
             "Executing LDAP search with filter: {Filter} requesting {AttributeCount} attributes: {Attributes}",
             ldapFilter, propertyList.Length, string.Join(", ", propertyList));
@@ -270,7 +277,7 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
             yield return entity;
         }
 
-        if (_configuration.DeltaDeletions && watermark > 0 && !relationships)
+        if (_configuration.DeltaDeletions && watermark > 0 && !links)
         {
             await foreach (IEntity entity in GuardAsync(
                 SearchDeletedAsync(propertyList, watermark, cancellationToken), _configuration.LdapFilterDeleted, cancellationToken)
@@ -338,6 +345,8 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
                     "Both ServerName and BaseDN must be configured.");
             }
 
+            ValidateConfiguration();
+
             await SelectServerAsync(cancellationToken).ConfigureAwait(false);
             await InstallDecodersAsync(cancellationToken).ConfigureAwait(false);
 
@@ -400,14 +409,14 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// <param name="message">The description logged with it.</param>
     private void RecordFailure(Exception exception, string message)
     {
-        _hadErrors = true;
+        HadErrors = true;
 
         Logger.LogError(exception, "{Message} The synchronization state is not updated.", message);
     }
 
     /// <summary>
     /// Streams the results of a single paged LDAP search as entities, or as the link entities of
-    /// each object when relationships are configured.
+    /// each object when a level below the objects is configured.
     /// </summary>
     /// <param name="ldapFilter">The LDAP search filter to execute.</param>
     /// <param name="propertyList">The attributes to request for each entry.</param>
@@ -420,17 +429,18 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
         long watermark,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        bool relationships = HasRelationships();
+        List<Child> children = GetChildren();
 
         await foreach (IDictionary<string, object?> attributes in _connection!
             .RetrieveAsync(ldapFilter, propertyList, _configuration!.BaseDN, false, cancellationToken)
             .ConfigureAwait(false))
         {
             Entity entity = CreateEntity(attributes);
+            Dictionary<string, object?> declared = Declare(_configuration.Properties, attributes, null);
 
-            if (!relationships)
+            if (children.Count == 0)
             {
-                yield return entity;
+                yield return Compose(entity, declared);
                 continue;
             }
 
@@ -439,16 +449,18 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
                 continue;
             }
 
-            List<IEntity> links = await RetrieveAssignedValuesAsync(entity.Identifier, watermark, cancellationToken)
-                .ConfigureAwait(false);
-
-            foreach (IEntity link in links)
+            foreach (Child child in children)
             {
-                yield return link;
+                List<IEntity> values = await RetrieveValuesAsync(entity.Identifier, child, declared, watermark, cancellationToken)
+                    .ConfigureAwait(false);
+
+                foreach (IEntity value in values)
+                {
+                    yield return value;
+                }
             }
         }
     }
-
     /// <summary>
     /// Streams the objects deleted since the previous run, read from the deleted objects
     /// container of the domain the base DN lies in.
@@ -514,7 +526,7 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
             entity.State = EntityState.Deleted;
             deleted++;
 
-            yield return entity;
+            yield return Compose(entity, Declare(_configuration.Properties, attributes, null));
         }
 
         Logger.LogInformation("Reported {Count} object(s) deleted since USN {Watermark}.", deleted, watermark);
@@ -553,133 +565,216 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     }
 
     /// <summary>
-    /// Resolves the configured relationships of a single object into parent/child link entities.
+    /// Reads the values one attribute of an object holds as the entities of a level below it.
     /// </summary>
     /// <remarks>
-    /// A delta pass reads <c>msDS-ReplValueMetaData</c> rather than the link attribute itself.
-    /// The attribute only lists the values that are currently present, so a membership removed
-    /// since the last run leaves no trace in it; the value metadata keeps one entry per value
-    /// ever written, each carrying the local USN of its last change and a version that is odd
-    /// while the value is present and even once it has been removed. That is what makes a
-    /// removed membership observable without diffing against previously stored state.
+    /// A delta pass reads <c>msDS-ReplValueMetaData</c> rather than the attribute itself. The
+    /// attribute only lists the values that are currently present, so a value removed since the
+    /// last run leaves no trace in it; the value metadata keeps one entry per value ever written,
+    /// each carrying the local USN of its last change and a version that is odd while the value
+    /// is present and even once it has been removed. That is what makes a removed membership
+    /// observable without diffing against previously stored state.
     /// Both reads go through range retrieval, because a group can hold far more members than a
     /// single LDAP response returns.
     /// </remarks>
-    /// <param name="distinguishedName">The distinguished name of the object holding the links.</param>
+    /// <param name="distinguishedName">The distinguished name of the object holding the attribute.</param>
+    /// <param name="child">The level naming the attribute.</param>
+    /// <param name="declared">What the object declared.</param>
     /// <param name="watermark">The USN watermark of the previous run.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the retrieval.</param>
-    /// <returns>The link entities produced for the object.</returns>
-    private async Task<List<IEntity>> RetrieveAssignedValuesAsync(
+    /// <returns>One entity per value.</returns>
+    private async Task<List<IEntity>> RetrieveValuesAsync(
         string distinguishedName,
+        Child child,
+        Dictionary<string, object?> declared,
         long watermark,
         CancellationToken cancellationToken)
     {
-        List<IEntity> links = [];
+        List<IEntity> entities = [];
+        string attribute = child.Property!;
 
-        foreach (Relationship relationship in GetRelationships())
+        if (_configuration!.Delta)
         {
-            int resolved = links.Count;
+            List<byte[]> values = await _connection!
+                .RetrieveCollectionBytesAsync(distinguishedName, ReplValueMetaData.Attribute, cancellationToken)
+                .ConfigureAwait(false);
 
-            if (_configuration!.Delta)
+            foreach (byte[] value in values)
             {
-                List<byte[]> values = await _connection!
-                    .RetrieveCollectionBytesAsync(distinguishedName, ReplValueMetaData.Attribute, cancellationToken)
-                    .ConfigureAwait(false);
-
-                foreach (byte[] value in values)
+                if (!ReplValueMetaData.TryParse(Encoding.UTF8.GetString(value), out ReplValueMetaData? metaData))
                 {
-                    if (!ReplValueMetaData.TryParse(Encoding.UTF8.GetString(value), out ReplValueMetaData? metaData))
-                    {
-                        continue;
-                    }
-
-                    if (!string.Equals(
-                        metaData!.AttributeName, relationship.Attribute, StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    if (metaData.LocalChangeUsn <= watermark)
-                    {
-                        continue;
-                    }
-
-                    links.Add(CreateLinkEntity(
-                        distinguishedName,
-                        metaData.ObjectDn,
-                        metaData.Version % 2 != 0 ? EntityState.Created : EntityState.Deleted));
+                    continue;
                 }
+
+                if (!string.Equals(metaData!.AttributeName, attribute, StringComparison.OrdinalIgnoreCase)
+                    || metaData.LocalChangeUsn <= watermark)
+                {
+                    continue;
+                }
+
+                entities.Add(CreateValueEntity(
+                    distinguishedName,
+                    child,
+                    metaData.ObjectDn,
+                    declared,
+                    metaData.Version % 2 != 0 ? EntityState.Created : EntityState.Deleted));
             }
-            else
+        }
+        else
+        {
+            List<byte[]> values = await _connection!
+                .RetrieveCollectionBytesAsync(distinguishedName, attribute, cancellationToken)
+                .ConfigureAwait(false);
+
+            foreach (byte[] value in values)
             {
-                List<byte[]> values = await _connection!
-                    .RetrieveCollectionBytesAsync(distinguishedName, relationship.Attribute!, cancellationToken)
-                    .ConfigureAwait(false);
-
-                foreach (byte[] value in values)
-                {
-                    links.Add(CreateLinkEntity(distinguishedName, Encoding.UTF8.GetString(value), EntityState.Created));
-                }
+                entities.Add(CreateValueEntity(
+                    distinguishedName, child, Encoding.UTF8.GetString(value), declared, EntityState.Created));
             }
-
-            Logger.LogTrace(
-                "Resolved {Count} '{Attribute}' link(s) for '{Identifier}'.",
-                links.Count - resolved, relationship.Attribute, distinguishedName);
         }
 
-        return links;
+        Logger.LogTrace(
+            "Read {Count} '{Attribute}' value(s) of '{Identifier}'.", entities.Count, attribute, distinguishedName);
+
+        return entities;
     }
 
     /// <summary>
-    /// Creates the entity representing a single relationship between two directory objects.
-    /// The identifier joins both distinguished names with a slash, which cannot appear unescaped
-    /// in either.
+    /// Creates the entity representing one value of an attribute of an object: the value under
+    /// the name of the attribute, with what the object and the level itself declare. The
+    /// identifier joins the distinguished name of the object and the value with a slash, which
+    /// cannot appear unescaped in a distinguished name.
     /// </summary>
-    /// <param name="parent">The distinguished name of the object holding the link.</param>
-    /// <param name="child">The distinguished name of the object the link points at.</param>
-    /// <param name="state">The synchronization state of the link.</param>
-    /// <returns>The link entity.</returns>
-    private static Entity CreateLinkEntity(string parent, string? child, EntityState state)
+    /// <param name="distinguishedName">The distinguished name of the object holding the attribute.</param>
+    /// <param name="child">The level naming the attribute.</param>
+    /// <param name="value">The value.</param>
+    /// <param name="inherited">What the object declared.</param>
+    /// <param name="state">The synchronization state of the value.</param>
+    /// <returns>The entity.</returns>
+    private Entity CreateValueEntity(
+        string distinguishedName,
+        Child child,
+        string? value,
+        Dictionary<string, object?> inherited,
+        EntityState state)
     {
-        QuickDictionary properties = new QuickDictionary(2, StringComparer.OrdinalIgnoreCase)
+        QuickDictionary properties = new QuickDictionary(StringComparer.OrdinalIgnoreCase)
         {
-            { RelationshipParentProperty, parent },
-            { RelationshipChildProperty, child }
+            { child.Property!, value }
         };
 
-        return new Entity(string.Concat(parent, "/", child), properties)
+        Entity entity = new Entity(string.Concat(distinguishedName, "/", value), properties)
         {
             State = state
         };
+
+        return Compose(entity, Declare(child.Properties, properties, inherited));
     }
 
     /// <summary>
-    /// Returns the configured relationships that name a link attribute.
+    /// Evaluates what a level declares for one of its objects, on top of what the level above
+    /// declared. A placeholder is resolved against the object itself first, then against what was
+    /// declared above, then against the settings of the connector.
     /// </summary>
-    /// <returns>The usable relationships.</returns>
-    private IEnumerable<Relationship> GetRelationships()
+    /// <param name="declarations">The declarations of the level, or <c>null</c>.</param>
+    /// <param name="attributes">The object.</param>
+    /// <param name="inherited">What the level above declared, or <c>null</c>.</param>
+    /// <returns>Everything declared down to and including this level.</returns>
+    private Dictionary<string, object?> Declare(
+        SortedList<string, object>? declarations,
+        IDictionary<string, object?> attributes,
+        Dictionary<string, object?>? inherited)
     {
-        if (_configuration?.Relationships is null)
-        {
-            yield break;
-        }
+        Dictionary<string, object?> declared = inherited is null
+            ? new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, object?>(inherited, StringComparer.OrdinalIgnoreCase);
 
-        foreach (Relationship relationship in _configuration.Relationships)
+        Template.Declare(
+            declarations,
+            (string name, out object? value) =>
+                Template.TryResolve(attributes, name, out value)
+                || declared.TryGetValue(name, out value)
+                || (Template.TryReadScope(name, Template.SourceScope, out string scoped) && TryResolveSource(scoped, out value)),
+            declared);
+
+        return declared;
+    }
+
+    /// <summary>
+    /// Completes an entity that is about to be streamed with what was declared for it and above
+    /// it, and with the settings of the connector the consumer asked for. A property the entity
+    /// carries itself is left as it is.
+    /// </summary>
+    /// <param name="entity">The entity.</param>
+    /// <param name="declared">Everything declared down to and including its level.</param>
+    /// <returns>The entity.</returns>
+    private Entity Compose(Entity entity, Dictionary<string, object?> declared)
+    {
+        foreach (KeyValuePair<string, object?> property in declared)
         {
-            if (!string.IsNullOrWhiteSpace(relationship.Attribute))
+            if (!entity.Properties.ContainsKey(property.Key))
             {
-                yield return relationship;
+                entity[property.Key] = property.Value;
             }
         }
+
+        foreach (KeyValuePair<string, object?> setting in _requestedSettings)
+        {
+            entity[setting.Key] = setting.Value;
+        }
+
+        return entity;
     }
 
     /// <summary>
-    /// Determines whether the configuration declares at least one usable relationship.
+    /// Returns the configured levels below the objects of the search.
     /// </summary>
-    /// <returns><c>true</c> when relationships are configured; otherwise, <c>false</c>.</returns>
-    private bool HasRelationships()
+    /// <returns>The levels; empty when the objects themselves are streamed.</returns>
+    private List<Child> GetChildren()
     {
-        return GetRelationships().Any();
+        return _configuration?.Children ?? [];
+    }
+
+    /// <summary>
+    /// Checks what cannot be defaulted: the search filter, the attribute each level below the
+    /// objects reads, and every setting of the connector a placeholder names.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Thrown when the configuration is incomplete.</exception>
+    private void ValidateConfiguration()
+    {
+        if (string.IsNullOrWhiteSpace(_configuration!.LdapFilter))
+        {
+            throw new InvalidOperationException(
+                "The Active Directory provider needs an LdapFilter. Without one a search would read every object below the base DN.");
+        }
+
+        foreach (Child child in GetChildren())
+        {
+            if (string.IsNullOrWhiteSpace(child.Property))
+            {
+                throw new InvalidOperationException(
+                    "A child level of the Active Directory provider names the attribute to read under Property.");
+            }
+        }
+
+        IEnumerable<KeyValuePair<string, object>> declarations = (_configuration.Properties ?? [])
+            .Concat(GetChildren().SelectMany(child => child.Properties ?? []));
+
+        ResolveSourceProperties(declarations.SelectMany(declaration => Template.GetPlaceholders(declaration.Value as string)));
+    }
+
+    /// <inheritdoc />
+    protected override bool TryGetSourceFact(string name, out object? value)
+    {
+        if (_server is not null && string.Equals(name, SourceFactDomainController, StringComparison.OrdinalIgnoreCase))
+        {
+            value = _server.DnsHostName;
+            return true;
+        }
+
+        value = null;
+
+        return false;
     }
 
     /// <summary>

@@ -138,7 +138,7 @@ public class Worker
             }
         }
 
-        if (consumer.HadErrors)
+        if (consumer.HadErrors || provider.HadErrors)
         {
             _logger.LogWarning("Synchronization completed with errors");
         }

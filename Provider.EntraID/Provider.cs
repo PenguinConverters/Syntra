@@ -5,6 +5,8 @@ using System.Threading.Channels;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Keyra.Settings;
 using PenguinConverters.Syntra.Core.Entities;
+using PenguinConverters.Syntra.Core.Mapping;
+using PenguinConverters.Syntra.Core.Types;
 using PenguinConverters.Syntra.Provider.EntraID.Settings;
 using PenguinConverters.Syntra.Provider.EntraID.Source;
 
@@ -14,9 +16,9 @@ namespace PenguinConverters.Syntra.Provider.EntraID;
 /// Entra ID (Azure AD) source provider that retrieves entities via the Microsoft Graph API.
 /// Supports full synchronization by fetching all objects from the configured endpoint, and
 /// delta synchronization using Graph delta tokens.
-/// When a relationship is configured, the provider streams the objects behind that relationship
-/// - group members, application owners - instead of the objects the endpoint returns, stamping
-/// each with the identity of the object it hangs off.
+/// When a level below the endpoint is configured, the provider streams the objects of that level
+/// - group members, application owners - instead of the objects the endpoint returns, each with
+/// what the object it hangs off declared.
 /// </summary>
 public class Provider : Core.Source.Provider
 {
@@ -26,18 +28,6 @@ public class Provider : Core.Source.Provider
     /// The Graph property holding the unique identity of an object.
     /// </summary>
     public const string PropertyIdentity = "id";
-
-    /// <summary>
-    /// The property stamped onto a relationship object with the identity of the object it
-    /// hangs off, so that a consumer can key the link on both ends.
-    /// </summary>
-    public const string PropertyObjectId = "objectId";
-
-    /// <summary>
-    /// The property stamped onto every object with the configured tenant, so that a table fed
-    /// from several tenants stays keyed.
-    /// </summary>
-    public const string PropertyTenantId = "tenantId";
 
     /// <summary>
     /// The OData annotation Graph sets on a delta response entry that has been removed.
@@ -70,9 +60,9 @@ public class Provider : Core.Source.Provider
 
     private Configuration? _configuration;
     private State _state = new();
+    private Dictionary<string, object?> _requestedSettings = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
     private GraphClient? _graphClient;
     private string? _deltaLink;
-    private bool _hadErrors;
 
     #endregion
 
@@ -81,6 +71,9 @@ public class Provider : Core.Source.Provider
     /// <summary>
     /// Gets or sets the provider configuration.
     /// </summary>
+    /// <inheritdoc />
+    protected override object? SourceSettings => _configuration;
+
     internal Configuration? Configuration
     {
         get => _configuration;
@@ -106,11 +99,6 @@ public class Provider : Core.Source.Provider
         set => _state = value;
     }
 
-    /// <summary>
-    /// Gets a value indicating whether errors occurred during retrieval.
-    /// </summary>
-    public bool HadErrors => _hadErrors;
-
     #endregion
 
     #region Methods
@@ -128,7 +116,7 @@ public class Provider : Core.Source.Provider
 
         if (_graphClient is null)
         {
-            _hadErrors = true;
+            HadErrors = true;
             Logger.LogError("Entra ID provider Graph client is not established.");
             yield break;
         }
@@ -136,16 +124,22 @@ public class Provider : Core.Source.Provider
         string endPoint = ResolveEndPoint(_configuration);
         string? deltaToken = ResolveDeltaToken(endPoint);
 
-        PrepareParameters(properties, deltaToken);
+        string[] requestedProperties = properties as string[] ?? properties?.ToArray() ?? [];
+
+        ValidateLevels();
+
+        _requestedSettings = ResolveSourceProperties(requestedProperties);
+
+        PrepareParameters(requestedProperties, deltaToken);
 
         Logger.LogInformation(
             "Starting {SyncType} retrieval of {Shape} from endpoint '{EndPoint}' for tenant '{TenantId}'.",
             _configuration.Delta ? "delta" : "full",
-            _configuration.Relationship is null ? "objects" : "relationships",
+            _configuration.Children is { Length: > 0 } ? "nested objects" : "objects",
             endPoint,
             _configuration.TenantId);
 
-        // Retrieval runs on its own task so that relationship endpoints can be read concurrently
+        // Retrieval runs on its own task so that the levels below can be read concurrently
         // while the consumer drains what has already been resolved. The channel is bounded, so a
         // slow consumer throttles the retrieval instead of accumulating the whole result set.
         Channel<IEntity> channel = Channel.CreateBounded<IEntity>(
@@ -184,7 +178,7 @@ public class Provider : Core.Source.Provider
             }
         }
 
-        if (_hadErrors)
+        if (HadErrors)
         {
             RawMetadata = null;
             Logger.LogWarning("Errors occurred during retrieval; metadata not updated.");
@@ -245,7 +239,7 @@ public class Provider : Core.Source.Provider
     /// <summary>
     /// Runs the retrieval, writing every entity it resolves into the channel.
     /// A failure aborts the retrieval but leaves the entities already produced valid: the error
-    /// is recorded on <see cref="HadErrors"/> so the caller withholds the metadata update.
+    /// is recorded on <see cref="Core.Source.Provider.HadErrors"/> so the caller withholds the metadata update.
     /// </summary>
     /// <param name="writer">The channel the entities are written to.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the retrieval.</param>
@@ -261,7 +255,7 @@ public class Provider : Core.Source.Provider
         }
         catch (Exception ex)
         {
-            _hadErrors = true;
+            HadErrors = true;
             Logger.LogError(ex, "Entra ID retrieval failed.");
         }
         finally
@@ -272,7 +266,7 @@ public class Provider : Core.Source.Provider
 
     /// <summary>
     /// Enumerates the configured endpoint and resolves each object into the entities the
-    /// consumer receives.
+    /// consumer receives: the object itself, or the objects of the levels configured below it.
     /// </summary>
     /// <param name="writer">The channel the entities are written to.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the retrieval.</param>
@@ -280,7 +274,7 @@ public class Provider : Core.Source.Provider
     private async Task EnumerateAsync(ChannelWriter<IEntity> writer, CancellationToken cancellationToken)
     {
         Configuration configuration = _configuration!;
-        Configuration? relationship = configuration.Relationship;
+        Configuration[] children = configuration.Children ?? [];
 
         using SemaphoreSlim throttle = new SemaphoreSlim(Math.Max(1, configuration.MaxDegreeOfParallelism));
 
@@ -298,56 +292,57 @@ public class Provider : Core.Source.Provider
             foreach (IDictionary<string, object?> attributes in page.Entries)
             {
                 Entity entity = CreateEntity(attributes);
+                Dictionary<string, object?> declared = Declare(configuration.Properties, attributes, null);
 
-                if (relationship is null)
+                if (children.Length == 0)
                 {
-                    await writer.WriteAsync(StampEntry(entity, null), cancellationToken).ConfigureAwait(false);
+                    await writer.WriteAsync(Compose(entity, declared), cancellationToken).ConfigureAwait(false);
                     continue;
                 }
 
-                // The link changes ride along on the object itself, as "members@delta" does on a
-                // delta response, so there is nothing further to request.
-                if (relationship.PropertyEndpoint)
+                foreach (Configuration child in children)
                 {
-                    foreach (Entity nested in ReadNestedProperty(entity, relationship.EndPoint))
+                    // The objects of the level ride along on the object itself, as "members@delta"
+                    // does on a delta response, so there is nothing further to request.
+                    if (!string.IsNullOrEmpty(child.Property))
                     {
-                        await writer.WriteAsync(StampEntry(nested, entity), cancellationToken).ConfigureAwait(false);
+                        foreach (Entity nested in ReadNestedProperty(entity, child.Property))
+                        {
+                            await writer
+                                .WriteAsync(Compose(nested, Declare(child.Properties, nested.Properties, declared)), cancellationToken)
+                                .ConfigureAwait(false);
+                        }
+
+                        continue;
                     }
 
-                    continue;
-                }
-
-                if (configuration.Delta)
-                {
-                    // A delta pass over a relationship that is not carried as a property observes
-                    // only the disappearance of the object holding the links: Graph reports the
-                    // object as removed, and every link hanging off it goes with it. Additions and
-                    // removals of individual links need the property form above.
-                    if (entity.State == EntityState.Deleted)
+                    if (configuration.Delta)
                     {
-                        await writer.WriteAsync(StampEntry(entity, entity), cancellationToken).ConfigureAwait(false);
+                        // A delta pass over a level that is requested rather than carried as a
+                        // property observes only the disappearance of the object above it: Graph
+                        // reports the object as removed, and everything hanging off it goes with
+                        // it. Changes to single objects of the level need the property form.
+                        if (entity.State == EntityState.Deleted)
+                        {
+                            await writer.WriteAsync(Compose(entity, declared), cancellationToken).ConfigureAwait(false);
+                        }
+
+                        continue;
                     }
 
-                    continue;
+                    // A full pass has to request the level for every object. Those reads are
+                    // independent, so they overlap up to MaxDegreeOfParallelism rather than
+                    // stalling the enumeration one object at a time. The gate is taken here rather
+                    // than inside the read, so that the enumeration itself pauses once the reads
+                    // are saturated instead of queueing a task per object ahead of them.
+                    await throttle.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+                    pending.Add(ResolveChildAsync(entity, child, declared, throttle, writer, cancellationToken));
                 }
-
-                if (entity.Identifier is null)
-                {
-                    continue;
-                }
-
-                // A full pass has to read the relationship endpoint of every object. Those reads
-                // are independent, so they overlap up to MaxDegreeOfParallelism rather than
-                // stalling the enumeration one object at a time. The gate is taken here rather
-                // than inside the read, so that the enumeration itself pauses once the reads are
-                // saturated instead of queueing a task per object ahead of them.
-                await throttle.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-                pending.Add(ResolveRelationshipAsync(entity, relationship, throttle, writer, cancellationToken));
             }
 
-            // ResolveRelationshipAsync reports its own failures, so a completed task holds nothing
-            // left to observe and dropping it keeps the list from growing with the result set.
+            // ResolveChildAsync reports its own failures, so a completed task holds nothing left
+            // to observe and dropping it keeps the list from growing with the result set.
             pending.RemoveAll(task => task.IsCompleted);
         }
 
@@ -355,39 +350,43 @@ public class Provider : Core.Source.Provider
     }
 
     /// <summary>
-    /// Reads the relationship endpoint of a single object and writes every object behind it to
-    /// the channel, stamped with the identity of the object it hangs off.
+    /// Requests one level below a single object and writes every object it returns to the
+    /// channel, with what the object above and the level itself declare.
     /// </summary>
-    /// <param name="entity">The object holding the relationship.</param>
-    /// <param name="relationship">The relationship configuration.</param>
+    /// <param name="parent">The object the level hangs off.</param>
+    /// <param name="child">The level.</param>
+    /// <param name="declared">What the object above declared, which is all the level may refer to.</param>
     /// <param name="throttle">
     /// The gate bounding how many of these reads run at once. It is entered by the caller and
     /// released here, so that the enumeration blocks rather than queueing reads ahead of it.
     /// </param>
     /// <param name="writer">The channel the entities are written to.</param>
     /// <param name="cancellationToken">A token to signal cancellation of the read.</param>
-    /// <returns>A task that completes when the relationship has been resolved.</returns>
-    private async Task ResolveRelationshipAsync(
-        Entity entity,
-        Configuration relationship,
+    /// <returns>A task that completes when the level has been read.</returns>
+    private async Task ResolveChildAsync(
+        Entity parent,
+        Configuration child,
+        Dictionary<string, object?> declared,
         SemaphoreSlim throttle,
         ChannelWriter<IEntity> writer,
         CancellationToken cancellationToken)
     {
         try
         {
-            string requestUri = BuildRelationshipUri(_configuration!, relationship, entity.Identifier!);
+            string requestUri = BuildChildUri(_configuration!, child, declared);
 
             int resolved = 0;
 
             await foreach (GraphPage page in _graphClient!
-                .ReadAsync(requestUri, relationship.HttpHeaders ?? _configuration!.HttpHeaders, cancellationToken)
+                .ReadAsync(requestUri, child.HttpHeaders ?? _configuration!.HttpHeaders, cancellationToken)
                 .ConfigureAwait(false))
             {
                 foreach (IDictionary<string, object?> attributes in page.Entries)
                 {
                     await writer
-                        .WriteAsync(StampEntry(CreateEntity(attributes), entity), cancellationToken)
+                        .WriteAsync(
+                            Compose(CreateEntity(attributes), Declare(child.Properties, attributes, declared)),
+                            cancellationToken)
                         .ConfigureAwait(false);
 
                     resolved++;
@@ -395,8 +394,8 @@ public class Provider : Core.Source.Provider
             }
 
             Logger.LogTrace(
-                "Resolved {Count} '{EndPoint}' link(s) for '{Identifier}'.",
-                resolved, relationship.EndPoint, entity.Identifier);
+                "Read {Count} object(s) of '{EndPoint}' for '{Identifier}'.",
+                resolved, child.EndPoint, parent.Identifier);
         }
         catch (OperationCanceledException)
         {
@@ -405,11 +404,11 @@ public class Provider : Core.Source.Provider
         {
             // The retry handler has already exhausted its attempts by the time a failure reaches
             // here, so this object is given up on and the rest of the pass continues.
-            _hadErrors = true;
+            HadErrors = true;
             Logger.LogError(
                 ex,
-                "Failed to resolve relationship '{EndPoint}' for '{Identifier}'.",
-                relationship.EndPoint, entity.Identifier);
+                "Failed to read '{EndPoint}' for '{Identifier}'.",
+                child.EndPoint, parent.Identifier);
         }
         finally
         {
@@ -436,22 +435,55 @@ public class Provider : Core.Source.Provider
     }
 
     /// <summary>
-    /// Stamps the properties a consumer keys on but Graph does not return: the identity of the
-    /// parent object for a relationship, and the tenant the object was read from.
+    /// Evaluates what a level declares for one of its objects, on top of what the level above
+    /// declared. A placeholder is resolved against the object itself first, then against what was
+    /// declared above, then against the settings of the connector.
     /// </summary>
-    /// <param name="entity">The entity to stamp.</param>
-    /// <param name="parent">The object the entity hangs off, or <c>null</c> for a plain object.</param>
-    /// <returns>The stamped entity.</returns>
-    private Entity StampEntry(Entity entity, Entity? parent)
+    /// <param name="declarations">The declarations of the level, or <c>null</c>.</param>
+    /// <param name="attributes">The object.</param>
+    /// <param name="inherited">What the level above declared, or <c>null</c>.</param>
+    /// <returns>Everything declared down to and including this level.</returns>
+    private Dictionary<string, object?> Declare(
+        SortedList<string, object>? declarations,
+        IDictionary<string, object?> attributes,
+        Dictionary<string, object?>? inherited)
     {
-        if (parent is not null)
+        Dictionary<string, object?> declared = inherited is null
+            ? new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, object?>(inherited, StringComparer.OrdinalIgnoreCase);
+
+        Template.Declare(
+            declarations,
+            (string name, out object? value) =>
+                Template.TryResolve(attributes, name, out value)
+                || declared.TryGetValue(name, out value)
+                || (Template.TryReadScope(name, Template.SourceScope, out string scoped) && TryResolveSource(scoped, out value)),
+            declared);
+
+        return declared;
+    }
+
+    /// <summary>
+    /// Completes an entity that is about to be streamed with what was declared for it and above
+    /// it, and with the settings of the connector the consumer asked for. A property the entity
+    /// carries itself is left as it is.
+    /// </summary>
+    /// <param name="entity">The entity.</param>
+    /// <param name="declared">Everything declared down to and including its level.</param>
+    /// <returns>The entity.</returns>
+    private Entity Compose(Entity entity, Dictionary<string, object?> declared)
+    {
+        foreach (KeyValuePair<string, object?> property in declared)
         {
-            entity[PropertyObjectId] = parent.Identifier;
+            if (!entity.Properties.ContainsKey(property.Key))
+            {
+                entity[property.Key] = property.Value;
+            }
         }
 
-        if (_configuration!.TenantId is not null)
+        foreach (KeyValuePair<string, object?> setting in _requestedSettings)
         {
-            entity[PropertyTenantId] = _configuration.TenantId;
+            entity[setting.Key] = setting.Value;
         }
 
         return entity;
@@ -459,18 +491,14 @@ public class Provider : Core.Source.Provider
 
     /// <summary>
     /// Reads the objects carried by a multi-valued property of an object, which is how a delta
-    /// response reports link changes.
+    /// response reports the changes of a relationship. A value that is not an object is held
+    /// under the name of the property.
     /// </summary>
     /// <param name="entity">The object holding the property.</param>
     /// <param name="propertyName">The name of the property.</param>
     /// <returns>The objects the property carries.</returns>
-    private IEnumerable<Entity> ReadNestedProperty(Entity entity, string? propertyName)
+    private static IEnumerable<Entity> ReadNestedProperty(Entity entity, string propertyName)
     {
-        if (string.IsNullOrEmpty(propertyName))
-        {
-            yield break;
-        }
-
         object? value = entity[propertyName];
 
         if (value is null)
@@ -478,22 +506,123 @@ public class Provider : Core.Source.Provider
             yield break;
         }
 
-        foreach (IDictionary<string, object?> attributes in GraphClient.ParseEntries(value.ToString()))
+        string text = value.ToString() ?? string.Empty;
+
+        if (text.Length == 0 || (text[0] != '[' && text[0] != '{'))
         {
-            yield return CreateEntity(attributes);
+            yield return new Entity(null, new QuickDictionary(StringComparer.OrdinalIgnoreCase) { [propertyName] = value });
+            yield break;
         }
+
+        using JsonDocument document = JsonDocument.Parse(text);
+
+        IEnumerable<JsonElement> elements = document.RootElement.ValueKind == JsonValueKind.Array
+            ? document.RootElement.EnumerateArray().ToArray()
+            : [document.RootElement];
+
+        foreach (JsonElement element in elements)
+        {
+            if (element.ValueKind == JsonValueKind.Object)
+            {
+                foreach (IDictionary<string, object?> attributes in GraphClient.ParseEntries(element.GetRawText()))
+                {
+                    yield return CreateEntity(attributes);
+                }
+            }
+            else
+            {
+                yield return new Entity(null, new QuickDictionary(StringComparer.OrdinalIgnoreCase)
+                {
+                    [propertyName] = element.ValueKind == JsonValueKind.String ? element.GetString() : element.GetRawText()
+                });
+            }
+        }
+    }
+
+    /// <summary>
+    /// Checks the levels before anything is read: a level below the endpoint names where its
+    /// objects come from, its address uses only what the endpoint declares, and every setting of
+    /// the connector a placeholder names exists.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">Thrown when a level is not configured consistently.</exception>
+    private void ValidateLevels()
+    {
+        Configuration configuration = _configuration!;
+
+        HashSet<string> declared = new HashSet<string>(
+            configuration.Properties?.Keys ?? Enumerable.Empty<string>(), StringComparer.OrdinalIgnoreCase);
+
+        IEnumerable<KeyValuePair<string, object>> declarations = configuration.Properties ?? [];
+
+        foreach (Configuration child in configuration.Children ?? [])
+        {
+            if (string.IsNullOrEmpty(child.Property) && string.IsNullOrEmpty(child.EndPoint))
+            {
+                throw new InvalidOperationException("A child level names neither an EndPoint nor a Property to read its objects from.");
+            }
+
+            if (child.Children is { Length: > 0 })
+            {
+                throw new InvalidOperationException("The Entra ID provider reads one level below its endpoint; a child level cannot carry children of its own.");
+            }
+
+            IEnumerable<string?> address = [child.EndPoint];
+
+            if (child.Parameters is not null)
+            {
+                address = address.Concat(child.Parameters.Values.Select(value => value as string));
+            }
+
+            foreach (string name in address.SelectMany(Template.GetPlaceholders))
+            {
+                if (!declared.Contains(name) && !Template.TryReadScope(name, Template.SourceScope, out _))
+                {
+                    throw new InvalidOperationException(
+                        $"Placeholder '{Template.Prefix}{name}{Template.Suffix}' of level '{child.EndPoint}' names nothing the endpoint declared under Properties.");
+                }
+            }
+
+            ResolveSourceProperties(address.SelectMany(Template.GetPlaceholders));
+
+            declarations = declarations.Concat(child.Properties ?? []);
+        }
+
+        ResolveSourceProperties(declarations.SelectMany(declaration => Template.GetPlaceholders(declaration.Value as string)));
     }
 
     /// <summary>
     /// Applies the property projection and the delta token to the configured query parameters.
     /// </summary>
+    /// <remarks>
+    /// What a level loads follows from what refers to it. The level that is streamed loads what
+    /// the consumer asked for; the endpoint above a child level is only passed through, so it
+    /// loads what its declarations are made from and the properties its children read.
+    /// <see cref="Configuration.PropertiesToLoad"/> replaces that list for the level it is set on.
+    /// </remarks>
     /// <param name="properties">The property names the consumer asked for.</param>
     /// <param name="deltaToken">The delta token of the previous run, or <c>null</c>.</param>
     private void PrepareParameters(IEnumerable<string> properties, string? deltaToken)
     {
         Configuration configuration = _configuration!;
+        Configuration[] children = configuration.Children ?? [];
 
-        string[] requested = properties as string[] ?? properties.ToArray();
+        HashSet<string> declaredNames = new HashSet<string>(
+            (configuration.Properties?.Keys ?? Enumerable.Empty<string>())
+                .Concat(children.SelectMany(child => child.Properties?.Keys ?? Enumerable.Empty<string>())),
+            StringComparer.OrdinalIgnoreCase);
+
+        string[] requested = (properties as string[] ?? properties.ToArray())
+            .Where(name => !Template.IsScoped(name) && !declaredNames.Contains(name) && !name.StartsWith('@'))
+            .ToArray();
+
+        string[] derived = (children.Length == 0 ? requested : [])
+            .Concat(Template.GetReferencedProperties(configuration.Properties))
+            .Concat(children
+                .Where(child => !string.IsNullOrEmpty(child.Property))
+                .Select(child => child.Property!.Split('@')[0]))
+            .Where(name => name.Length > 0 && !name.StartsWith('@'))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
 
         // The projection a delta query was opened with is encoded inside the delta token, so a
         // recurring delta query must carry the token alone: repeating $select is rejected.
@@ -502,27 +631,26 @@ public class Provider : Core.Source.Provider
             configuration.AddParameter(DeltaTokenParameter, deltaToken);
             configuration.Parameters?.Remove(SelectParameter);
         }
-        else if (configuration.Delta || configuration.PropertiesToLoad is not null)
+        else if (configuration.Delta || configuration.PropertiesToLoad is not null || children.Length > 0)
         {
-            string[] selected = SelectProperties(
-                requested, configuration.PropertiesToLoad, configuration.PropertiesToIgnore);
+            string[] selected = SelectProperties(derived, configuration.PropertiesToLoad, configuration.PropertiesToIgnore);
 
             if (selected.Length > 0)
             {
-                configuration.AddParameter(SelectParameter, string.Join(",", selected));
+                configuration.AddParameter(SelectParameter, string.Join(",", selected), false);
             }
         }
 
-        if (configuration.Delta && configuration.Relationship is not null)
+        foreach (Configuration child in children.Where(child => !string.IsNullOrEmpty(child.EndPoint)))
         {
             string[] selected = SelectProperties(
-                requested,
-                configuration.Relationship.PropertiesToLoad,
-                configuration.Relationship.PropertiesToIgnore);
+                requested.Concat(Template.GetReferencedProperties(child.Properties)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray(),
+                child.PropertiesToLoad,
+                child.PropertiesToIgnore);
 
             if (selected.Length > 0)
             {
-                configuration.Relationship.AddParameter(SelectParameter, string.Join(",", selected));
+                child.AddParameter(SelectParameter, string.Join(",", selected), false);
             }
         }
 
@@ -580,30 +708,48 @@ public class Provider : Core.Source.Provider
     }
 
     /// <summary>
-    /// Builds the URL of a relationship endpoint hanging off a single object.
+    /// Builds the URL of a level requested for a single object: the endpoint of the level,
+    /// relative to the service root, with its placeholders filled from what the object declared.
     /// </summary>
     /// <param name="configuration">The provider configuration.</param>
-    /// <param name="relationship">The relationship configuration.</param>
-    /// <param name="identity">The identity of the object holding the relationship.</param>
+    /// <param name="child">The level.</param>
+    /// <param name="declared">What the object above declared.</param>
     /// <returns>The absolute request URL.</returns>
-    private static string BuildRelationshipUri(
-        Configuration configuration,
-        Configuration relationship,
-        string identity)
+    /// <exception cref="InvalidOperationException">
+    /// Thrown when a placeholder names nothing the object declared.
+    /// </exception>
+    private string BuildChildUri(Configuration configuration, Configuration child, Dictionary<string, object?> declared)
     {
+        bool Resolve(string name, out object? value)
+        {
+            if (declared.TryGetValue(name, out value)
+                || (Template.TryReadScope(name, Template.SourceScope, out string scoped) && TryResolveSource(scoped, out value)))
+            {
+                return true;
+            }
+
+            throw new InvalidOperationException(
+                $"Placeholder '{Template.Prefix}{name}{Template.Suffix}' of level '{child.EndPoint}' names nothing the endpoint declared under Properties.");
+        }
+
         StringBuilder builder = new StringBuilder()
             .Append(TrimSlashes(configuration.BaseUrl))
             .Append('/')
-            .Append(TrimSlashes(ResolveEndPoint(configuration)))
-            .Append('/')
-            .Append(Uri.EscapeDataString(identity));
+            .Append(TrimSlashes(Template.Render(child.EndPoint!, Resolve, Template.EncodePath)));
 
-        if (!string.IsNullOrEmpty(relationship.EndPoint))
+        if (child.Parameters is null)
         {
-            builder.Append('/').Append(TrimSlashes(relationship.EndPoint));
+            return builder.ToString();
         }
 
-        return AppendQuery(builder, relationship.Parameters).ToString();
+        SortedList<string, object> parameters = new SortedList<string, object>(child.Parameters.Comparer);
+
+        foreach (KeyValuePair<string, object> parameter in child.Parameters)
+        {
+            parameters.Add(parameter.Key, parameter.Value is string text ? Template.Render(text, Resolve) : parameter.Value);
+        }
+
+        return AppendQuery(builder, parameters).ToString();
     }
 
     /// <summary>

@@ -154,6 +154,21 @@ public class Configuration
     public bool DeleteObjects { get; set; }
 
     /// <summary>
+    /// Gets or sets the name identifying the synchronization this consumer runs for, as given by
+    /// <c>ObjectNamespace</c> at the root of the job configuration. A value may refer to it as
+    /// <c>&lt;%Job:ObjectNamespace%&gt;</c>.
+    /// </summary>
+    public string? ObjectNamespace { get; set; }
+
+    /// <summary>
+    /// Gets or sets the primary key attributes, each with the value it takes. This is the short
+    /// form of an entry under <see cref="Properties"/> marked as a primary key: nothing written
+    /// takes the source property named like the attribute, and any other text is a value as
+    /// <see cref="PropertyDefinition.Value"/> describes it.
+    /// </summary>
+    public Dictionary<string, string?>? PrimaryKeys { get; set; }
+
+    /// <summary>
     /// Gets or sets the attributes written to the directory, keyed by attribute name.
     /// </summary>
     public Dictionary<string, PropertyDefinition>? Properties { get; set; }
@@ -175,6 +190,41 @@ public class Configuration
     /// Gets or sets additional LDAP attributes to load when searching for existing objects.
     /// </summary>
     public List<string>? PropertiesToLoad { get; set; }
+
+    #endregion
+
+    #region Methods
+
+    /// <summary>
+    /// Carries the entries of <see cref="PrimaryKeys"/> over into <see cref="Properties"/>, so that
+    /// both forms of stating a key are read the same way. An attribute stated in both keeps what
+    /// <see cref="Properties"/> says about it and becomes a primary key.
+    /// </summary>
+    public void ApplyPrimaryKeys()
+    {
+        if (PrimaryKeys is null)
+        {
+            return;
+        }
+
+        Properties ??= new Dictionary<string, PropertyDefinition>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (KeyValuePair<string, string?> key in PrimaryKeys)
+        {
+            if (!Properties.TryGetValue(key.Key, out PropertyDefinition? definition) || definition is null)
+            {
+                definition = new PropertyDefinition();
+                Properties[key.Key] = definition;
+            }
+
+            definition.PrimaryKey = true;
+
+            if (string.IsNullOrEmpty(definition.Value))
+            {
+                definition.Value = key.Value;
+            }
+        }
+    }
 
     #endregion
 }

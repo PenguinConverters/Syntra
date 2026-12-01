@@ -279,7 +279,7 @@ public class Worker : IHostedService, IDisposable
             }
         }
 
-        if (consumer.HadErrors)
+        if (consumer.HadErrors || provider.HadErrors)
         {
             _logger.LogWarning("Job '{Name}' completed with errors", job.Name);
         }

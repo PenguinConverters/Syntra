@@ -409,27 +409,32 @@ public class ProviderTests
     }
 
     [Test]
-    public async Task RetrieveAsync_WithChildEndpoints_StreamsTheChildRecordsStampedWithTheParent()
+    public async Task RetrieveAsync_WithChildEndpoints_StreamsTheChildRecordsWithWhatTheParentDeclared()
     {
         //Arrange
         StubHttpMessageHandler transport = new StubHttpMessageHandler((request, _) =>
             request.RequestUri!.AbsolutePath == "/devices"
-                ? StubHttpMessageHandler.Json("""[{"id":"d1","name":"edge"}]""")
-                : StubHttpMessageHandler.Json("""[{"rule":"r1"},{"rule":"r2"}]"""));
+                ? StubHttpMessageHandler.Json("""[{"id":"d1","name":"edge","site":"north"}]""")
+                : StubHttpMessageHandler.Json("""[{"rule":"r1","name":"allow"},{"rule":"r2"}]"""));
 
         Provider provider = Build(transport, new Configuration
         {
             Host = "host",
             EndPoint = "devices",
             IdentityProperty = "id",
+            Properties = new SortedList<string, object>
+            {
+                { "deviceId", "<%id%>" },
+                { "name", "<%name%>" },
+                { "label", "<%name%>@<%site%>" },
+                { "host", "<%Source:Host%>" }
+            },
             Children =
             [
                 new Configuration
                 {
-                    EndPoint = "devices/<%id%>/policies",
-                    IdentityProperty = "rule",
-                    ParentIdentityProperty = "deviceId",
-                    InheritParentProperties = true
+                    EndPoint = "devices/<%deviceId%>/policies",
+                    IdentityProperty = "rule"
                 }
             ]
         });
@@ -440,9 +445,155 @@ public class ProviderTests
         //Assert
         Assert.That(entities, Has.Count.EqualTo(2));
         Assert.That(entities[0]["deviceId"], Is.EqualTo("d1"));
-        Assert.That(entities[0]["name"], Is.EqualTo("edge"), "the parent's properties are inherited");
+        Assert.That(entities[0]["label"], Is.EqualTo("edge@north"));
+        Assert.That(entities[0]["host"], Is.EqualTo("host"));
+        Assert.That(entities[0]["name"], Is.EqualTo("allow"), "a property the object carries itself is kept");
+        Assert.That(entities[1]["name"], Is.EqualTo("edge"), "a declared value fills what the object lacks");
+        Assert.That(entities[0].Properties.ContainsKey("site"), Is.False, "nothing but what was declared is handed down");
         Assert.That(entities[1].Identifier, Is.EqualTo("r2"));
         Assert.That(transport.RequestUris[1], Is.EqualTo("https://host/devices/d1/policies"));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_ChildNamingAProperty_ReadsItsObjectsFromTheParentWithoutARequest()
+    {
+        //Arrange
+        StubHttpMessageHandler transport = new StubHttpMessageHandler("""
+            [{"id":"g1","members@delta":[{"id":"u1","@removed":{"reason":"deleted"}},{"id":"u2"}],"tags":["a","b"]},
+             {"id":"g2","members@delta":[]}]
+            """);
+
+        Configuration Create(string property)
+        {
+            return new Configuration
+            {
+                Host = "host",
+                EndPoint = "groups",
+                Properties = new SortedList<string, object> { { "objectId", "<%id%>" } },
+                Children = [new Configuration { Property = property, IdentityProperty = "id", DeletedProperty = "@removed" }]
+            };
+        }
+
+        Provider objects = Build(transport, Create("members@delta"));
+        Provider scalars = Build(new StubHttpMessageHandler("""[{"id":"g1","tags":["a","b"]}]"""), Create("tags"));
+
+        //Act
+        List<IEntity> members = await CollectAsync(objects);
+        List<IEntity> tags = await CollectAsync(scalars);
+
+        //Assert
+        Assert.That(transport.RequestUris, Has.Count.EqualTo(1));
+        Assert.That(members.Select(entity => entity.Identifier), Is.EqualTo(new[] { "u1", "u2" }));
+        Assert.That(members.Select(entity => entity["objectId"]), Is.All.EqualTo("g1"));
+        Assert.That(tags.Select(entity => entity["tags"]), Is.EqualTo(new[] { "a", "b" }));
+        Assert.That(tags.Select(entity => entity["objectId"]), Is.All.EqualTo("g1"));
+    }
+
+    [Test]
+    public void RetrieveAsync_ChildReferringToWhatNoLevelAboveDeclared_FailsBeforeAnythingIsRead()
+    {
+        //Arrange
+        StubHttpMessageHandler transport = new StubHttpMessageHandler("""[{"id":"d1"}]""");
+
+        Provider undeclared = Build(transport, new Configuration
+        {
+            Host = "host",
+            EndPoint = "devices",
+            Properties = new SortedList<string, object> { { "deviceId", "<%id%>" } },
+            Children = [new Configuration { EndPoint = "devices/<%id%>/policies" }]
+        });
+
+        Provider secret = Build(transport, new Configuration
+        {
+            Host = "host",
+            EndPoint = "devices",
+            Authentication = new AuthenticationSettings(),
+            Properties = new SortedList<string, object> { { "leak", "<%Source:Authentication%>" } }
+        });
+
+        //Assert
+        Assert.That(async () => await CollectAsync(undeclared), Throws.InvalidOperationException.With.Message.Contains("<%id%>"));
+        Assert.That(async () => await CollectAsync(secret), Throws.InvalidOperationException.With.Message.Contains("Source:Authentication"));
+        Assert.That(transport.RequestUris, Is.Empty);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_ConsumerAskingForASetting_ReceivesItOnEveryEntity()
+    {
+        //Arrange
+        StubHttpMessageHandler transport = new StubHttpMessageHandler("""[{"id":"1"},{"id":"2"}]""");
+
+        Provider provider = Build(transport, new Configuration { Host = "api.example.com", EndPoint = "records" });
+
+        //Act
+        List<IEntity> entities = await CollectAsync(provider, "id", "Source:Host");
+
+        //Assert
+        Assert.That(entities.Select(entity => entity["Source:Host"]), Is.All.EqualTo("api.example.com"));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_Projection_LoadsWhatTheConsumerAsksOnTheStreamedLevelAndWhatIsReferredToAbove()
+    {
+        //Arrange
+        StubHttpMessageHandler transport = new StubHttpMessageHandler((request, _) =>
+            request.RequestUri!.AbsolutePath == "/groups"
+                ? StubHttpMessageHandler.Json("""[{"id":"g1","displayName":"Staff"}]""")
+                : StubHttpMessageHandler.Json("""[{"id":"u1","mail":"a@example.com"}]"""));
+
+        Provider provider = Build(transport, new Configuration
+        {
+            Host = "host",
+            EndPoint = "groups",
+            PropertiesParameter = "$select",
+            Properties = new SortedList<string, object> { { "objectId", "<%id%>" }, { "groupName", "<%displayName%>" } },
+            Children = [new Configuration { EndPoint = "groups/<%objectId%>/members", PropertiesParameter = "$select" }]
+        });
+
+        //Act
+        await CollectAsync(provider, "id", "mail", "objectId", "groupName", "Source:Host");
+
+        //Assert
+        Assert.That(Uri.UnescapeDataString(transport.RequestUris[0]), Is.EqualTo("https://host/groups?$select=displayName,id"));
+        Assert.That(Uri.UnescapeDataString(transport.RequestUris[1]), Is.EqualTo("https://host/groups/g1/members?$select=id,mail"));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_AddressOfAChild_EscapesByPathSegmentAndForItsQueryAndBody()
+    {
+        //Arrange
+        StubHttpMessageHandler transport = new StubHttpMessageHandler((request, index) =>
+            index == 0
+                ? StubHttpMessageHandler.Json("""[{"id":"/subscriptions/1111/resourceGroups/rg one","name":"rg \"one\""}]""")
+                : StubHttpMessageHandler.Json("[]"));
+
+        Provider provider = Build(transport, new Configuration
+        {
+            Host = "host",
+            EndPoint = "groups",
+            Properties = new SortedList<string, object> { { "group", "<%id%>" }, { "groupName", "<%name%>" } },
+            Children =
+            [
+                new Configuration
+                {
+                    EndPoint = "<%group%>/resources",
+                    HttpMethod = "POST",
+                    Body = """{"query":"where name == '<%groupName%>'"}""",
+                    Parameters = new SortedList<string, object> { { "$filter", "name eq '<%groupName%>'" }, { "$top", 5 } }
+                }
+            ]
+        });
+
+        //Act
+        await CollectAsync(provider);
+
+        //Assert
+        Assert.That(
+            transport.RequestUris[1],
+            Is.EqualTo("https://host/subscriptions/1111/resourceGroups/rg%20one/resources?%24filter=name%20eq%20%27rg%20%22one%22%27&%24top=5"));
+        Assert.That(
+            System.Text.Json.JsonDocument.Parse(transport.RequestBodies[1]!).RootElement.GetProperty("query").GetString(),
+            Is.EqualTo("where name == 'rg \"one\"'"));
     }
 
     [Test]
@@ -487,7 +638,8 @@ public class ProviderTests
             IdentityProperty = "id",
             Delta = true,
             OffsetProperty = "Modified",
-            Children = [new Configuration { EndPoint = "devices/<%id%>/policies" }]
+            Properties = new SortedList<string, object> { { "deviceId", "<%id%>" } },
+            Children = [new Configuration { EndPoint = "devices/<%deviceId%>/policies" }]
         });
 
         //Act

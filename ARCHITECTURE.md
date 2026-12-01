@@ -56,6 +56,7 @@ Syntra uses a **connector-agnostic** design based on the Factory/Builder pattern
 public interface IProvider
 {
     byte[]? Metadata { get; }
+    bool HadErrors { get; }
     IAsyncEnumerable<IEntity> RetrieveAsync(
         IEnumerable<string> properties,
         CancellationToken cancellationToken = default);
@@ -139,9 +140,11 @@ Unix it is the managed `Novell.Directory.Ldap.NETStandard`, which is asynchronou
 needs no native LDAP library and speaks LDAPS through the .NET TLS stack. `LdapClientVendor`
 overrides the choice. See [docs/active-directory.md](docs/active-directory.md).
 
-A provider that cannot complete its retrieval throws rather than ending its stream early. A
-consumer reconciles deletions only after a stream that ended normally, so a stream cut short
-without an error would make everything it did not deliver look deleted.
+A retrieval that leaves something out must say so, because a consumer reconciling deletions would
+otherwise take everything it was not shown for deleted. A provider either throws, or completes its
+stream with what it could read and reports `HadErrors`. A consumer reconciles only after a stream
+that ended normally from a provider that reports no errors, and a host reports a run as failed
+when either side does.
 
 ### Delta Mechanisms by Connector
 | Connector | Delta Key | Mechanism |

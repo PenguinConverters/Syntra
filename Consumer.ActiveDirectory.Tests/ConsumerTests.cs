@@ -110,6 +110,45 @@ public class ConsumerTests
     }
 
     [Test]
+    public async Task SynchronizeAsync_PrimaryKeysShortFormAndScopedValues_AreReadLikeProperties()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Configuration configuration = new Configuration
+        {
+            BaseDN = BaseDn,
+            ServerName = "dc01.example.com",
+            LdapFilter = "(objectClass=group)",
+            ObjectNamespace = "Tests.Groups",
+            DistinguishedName = "CN=<%name%>-managed," + BaseDn,
+            PrimaryKeys = new Dictionary<string, string?> { ["sAMAccountName"] = "<%name%>-managed" },
+            Properties = new Dictionary<string, PropertyDefinition>
+            {
+                ["objectClass"] = new PropertyDefinition { Value = "group", Immutable = true },
+                ["description"] = new PropertyDefinition { Value = "<%details.title%> of <%Source:TenantId%>" },
+                ["info"] = new PropertyDefinition { Value = "<%Job:ObjectNamespace%>" }
+            }
+        };
+        await using Consumer consumer = CreateConsumer(directory, configuration);
+        Entity entity = Group("sales");
+        entity["details"] = "{\"title\":\"Sales\"}";
+        entity["Source:TenantId"] = "contoso";
+        StubProvider provider = new StubProvider(entity);
+
+        //Act
+        await RunAsync(consumer, provider);
+
+        //Assert
+        string created = $"CN=sales-managed,{BaseDn}";
+        Assert.That(directory.Added, Is.EqualTo(new[] { created }));
+        Assert.That(directory.GetValues(created, "sAMAccountName"), Is.EqualTo(new[] { "sales-managed" }));
+        Assert.That(directory.GetValues(created, "description"), Is.EqualTo(new[] { "Sales of contoso" }));
+        Assert.That(directory.GetValues(created, "info"), Is.EqualTo(new[] { "Tests.Groups" }));
+        Assert.That(provider.Requested, Is.EquivalentTo(new[] { "name", "details", "Source:TenantId" }));
+        Assert.That(consumer.HadErrors, Is.False);
+    }
+
+    [Test]
     public async Task SynchronizeAsync_ObjectMissing_IsCreatedWithEveryRenderedAttribute()
     {
         //Arrange
@@ -371,6 +410,25 @@ public class ConsumerTests
     }
 
     [Test]
+    public async Task FinalizeAsync_ProviderCompletedWithErrors_ReconcilesNothing()
+    {
+        //Arrange
+        FakeDirectory directory = CreateDirectory();
+        Configuration configuration = CreateMemberConfiguration();
+        configuration.Threshold = 100;
+        await using Consumer consumer = CreateConsumer(directory, configuration);
+        StubProvider provider = new StubProvider(Member("staff", "alice")) { HadErrors = true };
+
+        //Act
+        await RunAsync(consumer, provider);
+
+        //Assert
+        Assert.That(directory.Modified, Is.Empty);
+        Assert.That(directory.GetValues($"CN=staff,{BaseDn}", "member"), Has.Length.EqualTo(2));
+        Assert.That(directory.GetValues($"CN=admins,{BaseDn}", "member"), Has.Length.EqualTo(2));
+    }
+
+    [Test]
     public async Task SynchronizeAsync_DeltaMemberSync_AddsAndRemovesAsEntitiesArrive()
     {
         //Arrange
@@ -498,7 +556,11 @@ public class ConsumerTests
 
         public byte[]? Metadata => null;
 
+        public bool HadErrors { get; set; }
+
         public Exception? Failure { get; set; }
+
+        public List<string> Requested { get; private set; } = [];
 
         #endregion
 
@@ -508,6 +570,8 @@ public class ConsumerTests
             IEnumerable<string> properties,
             [EnumeratorCancellation] CancellationToken cancellationToken = default)
         {
+            Requested = properties.ToList();
+
             foreach (IEntity entity in entities)
             {
                 await Task.Yield();

@@ -73,24 +73,20 @@ public class ProviderTests
             Host = "tufin.example.com",
             EndPoint = "securetrack/api/devices",
             ResultPath = "devices.device",
-            Properties = new SortedList<string, object> { { "DeviceName", "<%name%>" } },
+            Properties = new SortedList<string, object> { { "deviceId", "<%id%>" }, { "DeviceName", "<%name%>" } },
             Children =
             [
                 new Source.Configuration
                 {
-                    EndPoint = "securetrack/api/devices/<%id%>/policies",
+                    EndPoint = "securetrack/api/devices/<%deviceId%>/policies",
                     ResultPath = "policies.policy",
-                    // Inheritance is per level: the policy has to take the device's properties
-                    // for the rule below it to receive them in turn.
-                    InheritParentProperties = true,
+                    Properties = new SortedList<string, object> { { "policyId", "<%id%>" } },
                     Children =
                     [
                         new Source.Configuration
                         {
-                            EndPoint = "securetrack/api/policies/<%id%>/rules",
-                            ResultPath = "rules.rule",
-                            ParentIdentityProperty = "policyId",
-                            InheritParentProperties = true
+                            EndPoint = "securetrack/api/policies/<%policyId%>/rules",
+                            ResultPath = "rules.rule"
                         }
                     ]
                 }
@@ -106,7 +102,7 @@ public class ProviderTests
         Assert.That(entities[0].Identifier, Is.EqualTo("700"));
         Assert.That(entities[0]["action"], Is.EqualTo("accept"));
         Assert.That(entities[0]["policyId"], Is.EqualTo("70"));
-        Assert.That(entities[0]["DeviceName"], Is.EqualTo("edge-fw"), "inherited from the device through the policy");
+        Assert.That(entities[0]["DeviceName"], Is.EqualTo("edge-fw"), "declared by the device and handed down through the policy");
 
         Assert.That(transport.RequestUris, Is.EqualTo(new[]
         {

@@ -17,12 +17,7 @@ public class Configuration
     /// </summary>
     public const int DefaultPort = 636;
 
-    /// <summary>
-    /// Default LDAP search filter.
-    /// </summary>
-    public const string DefaultLdapFilter = "objectClass=*";
-
-    /// <summary>
+/// <summary>
     /// Default LDAP filter for deleted objects.
     /// </summary>
     public const string DefaultLdapFilterDeleted = "isDeleted=*";
@@ -65,9 +60,10 @@ public class Configuration
     public int Port { get; set; } = DefaultPort;
 
     /// <summary>
-    /// Gets or sets the LDAP search filter selecting the objects to synchronize.
+    /// Gets or sets the LDAP search filter selecting the objects to synchronize. It is required:
+    /// a search without one would read every object below <see cref="BaseDN"/>.
     /// </summary>
-    public string LdapFilter { get; set; } = DefaultLdapFilter;
+    public string? LdapFilter { get; set; }
 
     /// <summary>
     /// Gets or sets the LDAP search filter selecting deleted objects when
@@ -159,30 +155,56 @@ public class Configuration
     public Dictionary<string, AttributeOverride>? Attributes { get; set; }
 
     /// <summary>
-    /// Gets or sets the relationship definitions for resolving nested group memberships
-    /// or other multi-valued attributes.
+    /// Gets or sets the attributes loaded for each object, in place of what would be loaded
+    /// otherwise: the attributes the consumer asks for, and those <see cref="Properties"/> is
+    /// made from. Leave it unset unless the search must load something neither refers to.
     /// </summary>
-    public List<Relationship>? Relationships { get; set; }
+    public List<string>? PropertiesToLoad { get; set; }
+
+    /// <summary>
+    /// Gets or sets what the objects of the search declare: values added to each object and
+    /// handed to the levels below it, which see nothing of an object except what is declared here.
+    /// </summary>
+    /// <remarks>
+    /// A value written as <c>&lt;%attribute%&gt;</c> is that attribute of the object, or a setting
+    /// of the connector written as <c>&lt;%Source:Name%&gt;</c>. A text with placeholders in it is
+    /// composed from them. Any other value is a constant.
+    /// </remarks>
+    public SortedList<string, object>? Properties { get; set; }
+
+    /// <summary>
+    /// Gets or sets the levels read for each object of the search. When it is set, the values of
+    /// those levels are streamed and the objects themselves are not.
+    /// </summary>
+    public List<Child>? Children { get; set; }
 
     #endregion
 }
 
 /// <summary>
-/// Defines a relationship between LDAP objects for nested retrieval.
+/// A level below the objects of the search: the values of one multi-valued attribute of each
+/// object, such as the members of a group.
 /// </summary>
-public class Relationship
+/// <remarks>
+/// A full pass reads the values the attribute holds. A delta pass reads the replication metadata
+/// of the attribute instead, which also reports the values removed since the previous run.
+/// </remarks>
+public class Child
 {
     #region Properties
 
     /// <summary>
-    /// Gets or sets the LDAP filter template for resolving the relationship.
+    /// Gets or sets the attribute whose values are the objects of this level. Each value is held
+    /// under the name of the attribute.
     /// </summary>
-    public string? LdapFilter { get; set; }
+    public string? Property { get; set; }
 
     /// <summary>
-    /// Gets or sets the name of the link attribute whose values are resolved into relationships.
+    /// Gets or sets what each value declares in addition to what the object above it declared.
+    /// A placeholder names the attribute of this level, a value declared above, or a setting of
+    /// the connector.
     /// </summary>
-    public string? Attribute { get; set; }
+    public SortedList<string, object>? Properties { get; set; }
 
     #endregion
 }
