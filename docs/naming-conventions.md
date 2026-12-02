@@ -32,7 +32,7 @@ PenguinConverters.Syntra
 |--------|--------|-------------|
 | `S1` | Syntra Core | Platform tables: transactions, approvals, identities, roles, relationships |
 | `S1` | Security Graph | Security graph: nodes, edges, factor scoring |
-| `S1FE` | Frontend | Stored procedures that return UI definitions and data |
+| `S1FE` | Frontend | Functions that return the rows and forms of a frontend, and the procedures behind its actions |
 
 Future extensions should use new prefixes (e.g., `C0` for compliance, `A0` for auditing) to maintain namespace separation.
 
@@ -141,72 +141,40 @@ CREATE TRIGGER [dbo].[Trigger_S1Transaction_S1TransactionUpdated-UPDATE]
 | `SP_{Table}_MERGE` | `SP_S1Node_From_ADUser_MERGE` | Sync MERGE operation |
 | `SP_{Table}_{Action}_UPDATE` | `SP_S1Node_AFactorInherited_UPDATE` | Specific action |
 
-### Frontend Stored Procedures (SP_S1FE_*)
+### Objects Served by the API
 
-These procedures power the dynamic frontend. They follow a strict naming convention:
+The API reads with `GET` from views and inline table-valued functions and executes stored
+procedures with the other methods; a read never executes a procedure. The objects written for a
+frontend carry the `S1FE` prefix:
 
-**Format:** `SP_S1FE_{Entity}_{View}_READ` or `SP_S1FE_{Entity}_CREATE/UPDATE/DELETE`
+| Object | Format | Example |
+|--------|--------|---------|
+| Function that returns rows or a form | `FN_S1FE_{Entity}[_{Qualifier}]` | `FN_S1FE_S1ApprovalRequest_Pending` |
+| Procedure that changes something | `SP_S1FE_{Entity}[_{Qualifier}]_{VERB}` | `SP_S1FE_S1ApprovalRequest_Decision_UPDATE` |
 
-| HTTP Method | Procedure | Example |
-|-------------|-----------|---------|
-| GET | `SP_S1FE_{Entity}_READ` | `SP_S1FE_S1Identity_READ` |
-| POST | `SP_S1FE_{Entity}_CREATE` | `SP_S1FE_S1Identity_CREATE` |
-| PATCH | `SP_S1FE_{Entity}_UPDATE` | `SP_S1FE_S1Identity_UPDATE` |
-| DELETE | `SP_S1FE_{Entity}_DELETE` | `SP_S1FE_S1Identity_DELETE` |
+The verb of a procedure name decides the HTTP method it answers to:
 
-**The `@metadata` Parameter:**
+| Verb | HTTP Method |
+|------|-------------|
+| `_CREATE` | POST |
+| `_UPDATE` | PATCH |
+| `_MERGE` | PUT |
+| `_DELETE` | DELETE |
+| any other name | POST |
 
-Every `SP_S1FE_*_READ` procedure accepts `@metadata INT = 0`:
+The extended property `Syntra.Method` on a procedure states a method its name does not.
 
-| Value | Returns | Use Case |
-|-------|---------|----------|
-| 0 | Data rows | Default - actual entity data |
-| 1 | Minimal metadata | Basic response metadata |
-| 2 | Property definitions | Field types, display names, FK relationships |
-| 3 | Count | Total record count |
-| 4 | Parameter definitions | SP parameter metadata via `FN_DBObjectParameters` |
-| 8 | Full field definitions | DataType, DisplayName, RegularExpression, FilterBy, Hidden, IsActive |
+An object describes itself through the catalog and through extended properties
+(`MS_Description`, `Syntra.DisplayName`, `Syntra.Pattern`, `Syntra.Key`, `Syntra.Method`,
+`Syntra.Required`). No object takes a parameter that switches it between returning data and
+returning a description of itself.
 
-**Frontend Field Definition Format (metadata=8):**
+A column whose name holds `=>` is a path into a nested object of the response:
+`[Buttons=>Approve=>.Method]` is the member `.Method` of `Approve` inside `Buttons`. A member that
+describes its parent carries a leading dot.
 
-```json
-{
-  "fieldName": {
-    "DataType": "nvarchar",
-    "DisplayName": "Display Name",
-    "MaxLength": 256,
-    "IsNullable": true,
-    "RegularExpression": "^[a-zA-Z0-9@.]+$",
-    "FilterBy": true,
-    "Hidden": false,
-    "IsActive": true
-  }
-}
-```
-
-**Frontend Container Format (forms with buttons):**
-
-```json
-{
-  "Parameters": {
-    "@FieldName": {
-      "DisplayName": "Field Label",
-      "Type": "nvarchar",
-      "MaxLength": 500,
-      "Value": null,
-      "IsNullable": false
-    }
-  },
-  "Buttons": [
-    {
-      "DisplayName": "Submit",
-      "Action": "CREATE",
-      "Method": "POST",
-      "Parameters": ["@FieldName"]
-    }
-  ]
-}
-```
+How to write these objects - access control, keys, errors, transactions - is described in
+[api-database-objects.md](api-database-objects.md).
 
 ## 3. Code Naming Conventions
 
@@ -323,24 +291,38 @@ Only an executable may do this. `Directory.Build.targets` enforces the rest:
 
 ### Route Pattern
 ```
-api/{entity}                  → Data operations (GET/POST/PATCH/DELETE)
+api                           → Service document
+api/{view, table or function} → GET: a page of rows
+api/{view or table}/{key}     → GET: one row
+api/{procedure}               → POST / PATCH / PUT / DELETE: executes the procedure
 api/$metadata                 → OData EDM/CSDL schema
-api/openapi.json              → Dynamic OpenAPI specification
+api/$metadata/{object}        → Description of one object
+api/openapi.json              → OpenAPI description
 ```
 
+The address of an object is its name in the database, with the schema in front where it is not
+the default schema.
+
 ### OData Parameter Prefix
-Standard OData: `$filter`, `$orderby`, `$top`, `$skip`, `$skiptoken`, `$select`, `$apply`
-Custom Syntra: `@syntra.metadata`, `@syntra.previousLink`
+Standard OData: `$filter`, `$orderby`, `$top`, `$skip`, `$skiptoken`, `$select`, `$count`
+
+An argument of a function or a parameter of a procedure given in the query string carries its
+`@`: `@Category='A'`.
 
 ### Response Properties
 ```json
 {
-  "@odata.context": "api/$metadata#{Entity}",
+  "@odata.context": "api/$metadata#{Object}",
   "@odata.count": 1234,
-  "@odata.nextLink": "api/{Entity}?$skiptoken=...",
-  "value": [...]
+  "value": [...],
+  "@odata.nextLink": "api/{Object}?$skiptoken=...",
+  "@syntra.previousLink": "api/{Object}?$skiptoken=..."
 }
 ```
+
+Annotations the API adds itself carry the `@syntra.` prefix: `@syntra.previousLink`,
+`@syntra.output` and `@syntra.returnValue`. The full contract is in
+[api-reference.md](api-reference.md).
 
 ## 5. Security Graph Naming (S1 Schema)
 
@@ -399,8 +381,11 @@ Visual Studio, so `dotnet build` fails with `MSB4278`. Consequences:
   they never touch this project. An SSDT project sets its own `TargetFrameworkVersion`; imposing
   one from `Directory.Build.*` breaks it with `MSB3644`.
 
-### New Frontend Procedures
-1. Create `SP_S1FE_{Entity}_READ` with `@metadata` parameter
-2. Support metadata levels 0, 3, 4 (minimum), ideally all levels
-3. Use `FN_DBObjectParameters` for metadata=4
-4. Add to `Consumer.AzureSQL.Database` under `Stored Procedures/`
+### New Objects for the API
+1. A read is an inline table-valued function `FN_S1FE_{Entity}[_{Qualifier}]` or a view; a change
+   is a procedure `SP_S1FE_{Entity}[_{Qualifier}]_{VERB}`
+2. Declare the key with `Syntra.Key` where the object is not named after its entity
+3. Describe the object, its columns and its parameters with extended properties
+4. Grant it to the database role of the consumer it is written for, not to the tables below it
+5. Add it to `Consumer.AzureSQL.Database` under `Functions/` or `Stored Procedures/`
+6. Follow [api-database-objects.md](api-database-objects.md)

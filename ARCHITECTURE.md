@@ -172,12 +172,24 @@ Syntra's synchronization engine is **host agnostic**:
 - Cross-platform: `.UseWindowsService()` + `.UseSystemd()`
 
 ### 3. REST API (`PenguinConverters.Syntra.Api`)
-- ASP.NET Core Web API
-- OBO (On-Behalf-Of) flow: user identity passed to SQL Database
-- OData query support ($filter, $orderby, $top, $skip, $select)
-- Dynamic $metadata endpoint (EDM/CSDL)
-- Dynamic OpenAPI endpoint (generated from database schema)
-- HTTP methods map to stored procedures: `SP_S1FE_{Entity}_READ/CREATE/UPDATE/DELETE`
+The API serves three kinds of consumer from one engine: a frontend that is rendered from what
+the database returns, automation that creates changes, and tools that read near-live data.
+
+- It holds no definition of any object. Tables, views, table-valued functions and stored
+  procedures are read from the database catalog at run time, and `$metadata` and the OpenAPI
+  document are generated from that same catalog for each caller.
+- The database session belongs to the caller: Microsoft Entra ID on-behalf-of in the cloud,
+  Kerberos constrained delegation on-premises. The identity of the API needs no right to data,
+  and there is no fallback identity.
+- `GET` reads views, tables and inline table-valued functions; it never executes a procedure.
+  `POST`, `PATCH`, `PUT` and `DELETE` execute procedures and nothing else.
+- A read is one parameterised statement composed over the object, with every value sent in the
+  type of its column. Rows are streamed from the reader to the response.
+- Paging is stateless: a link carries the request and the position, and an object with a key is
+  continued by seeking from the last row.
+
+See [docs/api-reference.md](docs/api-reference.md), [docs/api-hosting.md](docs/api-hosting.md)
+and [docs/api-database-objects.md](docs/api-database-objects.md).
 
 ## Database Schema
 
@@ -215,12 +227,13 @@ Syntra's synchronization engine is **host agnostic**:
 - **S1Edge** - Graph relationships
 - **S1EdgeType** - Edge type definitions with factor weights
 
-### Frontend Metadata
-Stored procedures return dynamic UI definitions:
-- `SP_S1FE_{Entity}_READ` with `@metadata` parameter controls response type
-- `FN_DBObjectParameters` returns procedure parameter metadata
-- `FN_DBObjectDefinitionJson` returns JSON field definitions
-- Metadata levels: 0=data, 1=minimal, 2=properties, 3=count, 4=parameters, 8=field definitions
+### Frontend Content and Object Descriptions
+- A frontend is defined in the database: inline functions `FN_S1FE_*` return rows and forms,
+  procedures `SP_S1FE_*` perform the actions.
+- A column whose name holds `=>` is written as a nested object, which is how a function hands a
+  client links, fields and buttons beside its data.
+- What an object is - its columns, parameters and key - is read from the catalog. Descriptions,
+  display names and validation patterns are extended properties on the object itself.
 
 ## Credential Management
 
@@ -268,10 +281,13 @@ Analyzes entity structures to infer SQL schemas:
 - Identifies lateral movement paths across systems
 
 ### API Security
-- Windows Negotiate authentication (Kerberos/NTLM)
-- JWT Bearer with OBO flow for Azure AD
-- SQL impersonation: queries run under caller's identity
-- Database functions provide per-record authorization via views
+- Bearer tokens of Microsoft Entra ID, exchanged on behalf of the caller for a database token
+- Windows Negotiate with Kerberos constrained delegation; a caller authenticated with NTLM is
+  refused
+- Every statement runs on a session of the caller; grants and inline functions in the database
+  decide what is reachable and which rows are returned
+- A missing object and a denied permission are answered alike, so an answer does not reveal
+  which objects exist
 
 ## Solution Organization
 

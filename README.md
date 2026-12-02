@@ -14,9 +14,9 @@ It reads from multiple sources (databases, APIs, directories) and writes to mult
 - **Connector-Agnostic Synchronization** - Plugin-based providers (sources) and consumers (destinations) loaded dynamically via reflection
 - **Full & Delta Sync** - USN tracking for Active Directory, delta tokens for Microsoft Graph, DateTime offset for APIs
 - **Host Agnostic** - Runs as CLI tool, Windows Service, Linux Daemon (systemd), or Azure Function
-- **Dynamic REST API** - OData query parameters, OBO (On-Behalf-Of) authentication, per-record SQL authorization
-- **Dynamic $metadata** - EDM/CSDL schema generated at runtime from database
-- **Dynamic OpenAPI** - OpenAPI 3.0 specification generated at runtime without compilation
+- **Dynamic REST API** - Views, functions and procedures of the database served on a session of the caller: Entra on-behalf-of or Kerberos delegation, per-record authorization in SQL
+- **Stateless paging** - Links that carry the request and the position; keyed objects are continued by seeking
+- **Dynamic $metadata and OpenAPI** - Both generated at run time from the database catalog, per caller
 - **Transaction Workflows** - Approval chains with dynamic approver selection, audit trails
 - **Security Graph** - Graph-based security modeling with confidentiality/availability factor scoring
 - **Schema Designer** - Automatic SQL schema inference from source data
@@ -88,7 +88,9 @@ dotnet run --project Host.Console/ -- --configuration=config.yaml --schema
 
 - [Architecture](ARCHITECTURE.md) - System design and patterns
 - [User Guide](docs/user-guide.md) - Installation and usage
-- [API Reference](docs/api-reference.md) - REST API documentation
+- [API Reference](docs/api-reference.md) - REST API contract
+- [Hosting the API](docs/api-hosting.md) - Entra on-behalf-of, Kerberos delegation, checking a deployment
+- [Database Objects for the API](docs/api-database-objects.md) - Writing views, functions and procedures the API serves
 - [Connector Development](docs/connector-development.md) - Building new connectors
 
 - [Contributing](.github/CONTRIBUTING.md) - Build instructions, coding standards, pull request process
@@ -130,8 +132,8 @@ builds with the .NET SDK alone.
 ### Other dependencies
 
 All remaining dependencies come from nuget.org under their own licenses - Azure SDK,
-Microsoft.Graph, Microsoft.Identity.Web, Microsoft.Data.SqlClient, Swashbuckle.AspNetCore,
-YamlDotNet, NCrontab.Signed and NUnit among them.
+Microsoft.Graph, Microsoft.Identity.Web, Microsoft.Data.SqlClient, Microsoft.OData.Core,
+Microsoft.OpenApi.OData, YamlDotNet, NCrontab.Signed and NUnit among them.
 
 ## Contributing
 

@@ -1,14 +1,14 @@
 namespace PenguinConverters.Syntra.Api.Settings;
 
 /// <summary>
-/// Configuration settings for database connectivity and SQL impersonation.
+/// Settings of the database the API serves and of how a caller is carried into it.
 /// </summary>
 public sealed class DatabaseSettings
 {
     #region Constants
 
     /// <summary>
-    /// Configuration section name in appsettings.json.
+    /// Name of the configuration section these settings are read from.
     /// </summary>
     public const string SectionName = "Database";
 
@@ -17,45 +17,61 @@ public sealed class DatabaseSettings
     #region Properties
 
     /// <summary>
-    /// Gets or sets the SQL Server connection string.
+    /// Gets or sets the connection string. It names the server and the database only; a user
+    /// name, a password or an authentication keyword in it is refused at start.
     /// </summary>
     public string ConnectionString { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets the Azure SQL resource identifier used when acquiring access tokens
-    /// for the On-Behalf-Of (OBO) flow.
+    /// Gets or sets how the identity of the caller reaches the database.
     /// </summary>
-    /// <remarks>
-    /// Typically set to <c>https://database.windows.net/.default</c> for Azure SQL Database.
-    /// </remarks>
-    public string SqlResource { get; set; } = "https://database.windows.net/.default";
+    public DatabaseAuthenticationMode Mode { get; set; } = DatabaseAuthenticationMode.EntraOnBehalfOf;
 
     /// <summary>
-    /// Gets or sets a value indicating whether to use Windows Integrated Authentication
-    /// (Negotiate/Kerberos) for SQL Server connections.
+    /// Gets or sets the scope requested when a token for the database is acquired.
     /// </summary>
-    public bool UseIntegratedSecurity { get; set; }
+    public string SqlScope { get; set; } = "https://database.windows.net/.default";
 
     /// <summary>
-    /// Gets or sets the certificate thumbprint used for client certificate authentication
-    /// when impersonating SQL connections.
+    /// Gets or sets a value indicating whether a caller that is an application, and therefore
+    /// carries no user, is served on a session opened with the identity of the API. When it is
+    /// off such a caller is refused.
     /// </summary>
-    public string? CertificateThumbprint { get; set; }
+    public bool AllowApplicationCallers { get; set; }
 
     /// <summary>
-    /// Gets or sets the certificate store location for SQL impersonation certificates.
+    /// Gets or sets a value indicating whether a caller authenticated with NTLM is refused in
+    /// <see cref="DatabaseAuthenticationMode.KerberosDelegation"/>. NTLM credentials cannot be
+    /// delegated to a database on another host.
     /// </summary>
-    public string CertificateStoreLocation { get; set; } = "CurrentUser";
+    public bool RequireKerberos { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets the default command timeout in seconds for SQL queries.
+    /// Gets or sets a value indicating whether a read is opened with read-only application
+    /// intent, which lets an availability group route it to a readable secondary.
+    /// </summary>
+    public bool ReadOnlyIntentForReads { get; set; }
+
+    /// <summary>
+    /// Gets or sets the number of seconds a command may run.
     /// </summary>
     public int CommandTimeoutSeconds { get; set; } = 120;
 
     /// <summary>
-    /// Gets or sets the maximum number of rows returned when no $top is specified.
+    /// Gets or sets the number of seconds a connection may wait to be opened.
     /// </summary>
-    public int DefaultMaxRows { get; set; } = 10000;
+    public int ConnectTimeoutSeconds { get; set; } = 30;
+
+    /// <summary>
+    /// Gets or sets the largest number of pooled connections per caller.
+    /// </summary>
+    public int MaxPoolSize { get; set; } = 100;
+
+    /// <summary>
+    /// Gets or sets the number of seconds after which a pooled connection is closed instead of
+    /// reused. It bounds how long a session outlives the token it was opened with.
+    /// </summary>
+    public int ConnectionLifetimeSeconds { get; set; } = 300;
 
     #endregion
 }

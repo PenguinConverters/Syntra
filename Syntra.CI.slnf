@@ -4,6 +4,7 @@
     "projects": [
       "ActiveDirectory.Tests/ActiveDirectory.Tests.csproj",
       "ActiveDirectory/ActiveDirectory.csproj",
+      "Api.Tests/Api.Tests.csproj",
       "Api/Api.csproj",
       "Consumer.ActiveDirectory.Tests/Consumer.ActiveDirectory.Tests.csproj",
       "Consumer.ActiveDirectory/Consumer.ActiveDirectory.csproj",

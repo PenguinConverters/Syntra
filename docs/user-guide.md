@@ -185,40 +185,53 @@ rather than attempting to authenticate with the undecrypted ciphertext.
 
 ## REST API
 
+The API exposes the views, tables, table-valued functions and stored procedures of the database
+a caller has been granted. Every request runs on a database session of the caller.
+
 ### Authentication
-- **Windows Integrated (Negotiate)**: Kerberos/NTLM for on-premises
-- **JWT Bearer (OBO Flow)**: Azure AD tokens for cloud deployments
+- **Microsoft Entra ID**: a bearer token, exchanged on behalf of the caller for a database token
+- **Windows Integrated (Negotiate)**: Kerberos constrained delegation for on-premises
+
+Both are described in [api-hosting.md](api-hosting.md).
 
 ### Endpoints
 
 | Method | Route | Description |
 |--------|-------|-------------|
-| GET | `api/{entity}` | Query entity data with OData parameters |
-| POST | `api/{entity}` | Create new record (maps to SP_S1FE_{entity}_CREATE) |
-| PATCH | `api/{entity}` | Update record (maps to SP_S1FE_{entity}_UPDATE) |
-| DELETE | `api/{entity}` | Delete record (maps to SP_S1FE_{entity}_DELETE) |
+| GET | `api` | Everything the caller can address |
+| GET | `api/{view, table or function}` | A page of rows |
+| GET | `api/{view or table}/{key}` | One row |
+| POST, PATCH, PUT, DELETE | `api/{procedure}` | Executes a stored procedure; the name of the procedure decides the method |
 | GET | `api/$metadata` | EDM/CSDL schema (OData $metadata) |
-| GET | `api/openapi.json` | Dynamic OpenAPI 3.0 specification |
+| GET | `api/$metadata/{object}` | Kind, method, key, columns and parameters of one object |
+| GET | `api/openapi.json` | OpenAPI 3.0 description |
 
-### OData Query Parameters
+### Reading
 
 ```
-GET api/ADUser?$filter=department eq 'Engineering'&$orderby=displayName&$top=50&$skip=0
-GET api/ADUser?$select=displayName,mail,department&$filter=contains(mail,'@example.com')
-GET api/ADUser?@syntra.metadata=properties
-GET api/ADUser?@syntra.metadata=count
+GET api/VA_ADUser?$filter=department eq 'Engineering'&$orderby=displayName&$top=50
+GET api/VA_ADUser?$select=displayName,mail&$filter=contains(mail,'@example.com')&$count=true
+GET api/VA_ADUser/7f0a1c1e-0000-4000-8000-000000000001
+GET api/FN_ADGroup_Members(sAMAccountName='Domain Admins')?$top=100
 ```
 
 | Parameter | Description |
 |-----------|-------------|
-| `$filter` | Filter expression (eq, ne, gt, ge, lt, le, contains, startswith, endswith) |
+| `$filter` | Filter expression (eq, ne, gt, ge, lt, le, and, or, not, in, contains, startswith, endswith) |
 | `$orderby` | Sort columns (asc/desc) |
-| `$top` | Maximum results (default 100, max 1500) |
-| `$skip` | Skip N results |
-| `$skiptoken` | Pagination token |
+| `$top` | Rows per page (default 100, max 1500) |
 | `$select` | Column projection |
-| `$apply` | Aggregation (distinct) |
-| `@syntra.metadata` | Metadata level: parameters, properties, minimal, count |
+| `$count` | `true` adds the number of matching rows |
+| `$skiptoken` | Position of a page; follow `@odata.nextLink` and `@syntra.previousLink` instead of building it |
+
+### Executing
+
+```
+PATCH api/SP_S1Sample_UPDATE
+{ "S1SampleId": "7f0a…", "Name": "Ada" }
+```
+
+The full contract is in [api-reference.md](api-reference.md).
 
 ## Schema Designer
 
