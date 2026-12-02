@@ -1,189 +1,321 @@
 # Syntra - API Reference
 
-## Overview
+The Syntra REST API exposes the tables, views, table-valued functions and stored procedures of
+one database. It holds no definition of any of them: what exists, what it is called and what it
+takes is read from the database catalog while the API runs.
 
-The Syntra REST API dynamically exposes database objects (views, stored procedures) as OData-compatible endpoints. All definitions, schemas, and OpenAPI specifications are generated at runtime from the database without compilation.
+Two rules shape everything else.
 
-## Authentication
+- **The database session belongs to the caller.** A request runs on a connection opened as the
+  person or service that made it. What that caller may read or execute is decided by the grants
+  in the database, and so is which rows a function returns. The API adds no access rule of its
+  own and cannot widen one. How the caller is carried into the database is described in
+  [api-hosting.md](api-hosting.md).
+- **A read never executes a stored procedure.** `GET` reaches tables, views and table-valued
+  functions, none of which can change data. `POST`, `PATCH`, `PUT` and `DELETE` reach stored
+  procedures, and nothing else. Neither rule has a setting.
 
-### Windows Negotiate (On-Premises)
-The API uses Windows Integrated Authentication. The authenticated user's identity is passed through to SQL Server for per-record authorization via database functions and views.
+How to write database objects for the API is described in
+[api-database-objects.md](api-database-objects.md).
 
-### JWT Bearer with OBO Flow (Cloud)
-For Azure-hosted deployments:
-1. Client acquires token for Syntra API from Azure AD
-2. API exchanges token for SQL access token via On-Behalf-Of flow
-3. SQL queries execute under the user's identity
+## Addresses
 
-Requires `user_impersonation` scope or `Syntra.AccessAsApp` app role.
+| Method | Address | Does |
+|---|---|---|
+| `GET` | `api` | Service document: everything the caller can address |
+| `GET` | `api/$metadata` | Entity data model of the service (CSDL, XML) |
+| `GET` | `api/openapi.json` | OpenAPI 3.0 description, converted from the same model |
+| `GET` | `api/$metadata/{object}` | Description of one object: kind, method, key, columns, parameters |
+| `GET` | `api/{table or view}` | A page of rows |
+| `GET` | `api/{table or view}({key})` or `api/{table or view}/{key}` | One row |
+| `GET` | `api/{function}({arguments})` | A page of the rows a table-valued function returns |
+| `POST` `PATCH` `PUT` `DELETE` | `api/{procedure}` | Executes a stored procedure |
 
-## Endpoints
+`{object}` is the name of the database object. An object outside the default schema is addressed
+as `schema.Name`; the schemas the API serves are listed in `Api:Schemas`, the first being the
+default.
 
-### Data Operations
+Every description lists only what the calling identity holds a permission on, because the
+catalog shows a caller nothing else. Two callers therefore see two different services.
 
-#### GET /api/{entity}
-Query entity data with OData parameters.
+## Reading
 
-**Parameters:**
-| Name | Type | Description |
-|------|------|-------------|
-| entity | path | Entity name (maps to `SP_S1FE_{entity}_READ`) |
-| $filter | query | OData filter expression |
-| $orderby | query | Sorting (e.g., `displayName asc`) |
-| $top | query | Max results (default: 100, max: 1500) |
-| $skip | query | Offset for pagination |
-| $skiptoken | query | Base64-encoded pagination state |
-| $select | query | Column projection |
-| $apply | query | Aggregation (e.g., `distinct`) |
-| @syntra.metadata | query | Metadata level (see below) |
+### Query options
 
-**Metadata Levels:**
-| Value | Description |
-|-------|-------------|
-| (omitted or 0) | Return data rows |
-| minimal (1) | Basic metadata only |
-| properties (2) | Entity property definitions |
-| count (3) | Total record count |
-| parameters (4) | Stored procedure parameter definitions |
-| 8 | Full field definitions (DataType, DisplayName, RegularExpression, FilterBy) |
+| Option | Meaning |
+|---|---|
+| `$filter` | Condition on the columns |
+| `$orderby` | Columns to order by, each `asc` or `desc` |
+| `$select` | Columns to return |
+| `$top` | Rows per page; default 100, at most 1500. A larger value is refused, not reduced |
+| `$count=true` | Adds the number of matching rows as `@odata.count` |
+| `$skiptoken` | Position of a page, taken from a link of the previous answer |
+| `$skip` | Rows to pass over; switches the request to paging by position |
 
-**Response:**
+Any other option that starts with `$` is refused with status 400, so a client never believes an
+option was applied that was ignored.
+
+### Filter
+
+```
+$filter=department eq 'Engineering' and enabled eq true
+$filter=amount gt 100 or amount eq null
+$filter=contains(displayName,'ada') and not startswith(mail,'svc-')
+$filter=category in ('A','B')
+$filter=created ge 2026-01-01T00:00:00Z
+```
+
+Supported: `eq ne gt ge lt le`, `and or not`, parentheses, `in`, comparison with `null`, and the
+text functions `contains`, `startswith` and `endswith`. A comparison has a column on one side and
+a value or a column on the other.
+
+Every value becomes a parameter of the declared type of the column it is compared with. Nothing
+from the request is written into the statement, and no comparison makes the database convert a
+column - which is what keeps an index usable.
+
+### Paging
+
+A page carries links to its neighbours:
+
 ```json
 {
-  "@odata.context": "api/$metadata#ADUser",
+  "@odata.context": "https://host/api/$metadata#VA_ADUser",
   "@odata.count": 1234,
-  "value": [
-    {
-      "objectGUID": "abc-123",
-      "displayName": "John Doe",
-      "mail": "john@example.com"
-    }
-  ],
-  "@odata.nextLink": "api/ADUser?$skiptoken=eyJ..."
+  "value": [ { "ADUserId": "…", "displayName": "Ada" } ],
+  "@odata.nextLink": "https://host/api/VA_ADUser?$top=100&$skiptoken=eyJ…",
+  "@syntra.previousLink": "https://host/api/VA_ADUser?$top=100&$skiptoken=eyJ…"
 }
 ```
 
-#### POST /api/{entity}
-Create a new record. Maps to `SP_S1FE_{entity}_CREATE`.
+A link holds the whole request - filter, ordering, selection - and a token with the position.
+Nothing is kept between two pages, neither by the API nor by the database, and a client needs to
+keep nothing but the link.
 
-**Body:** JSON object with field values.
+- **An object with a key is continued from a row.** The token holds the ordering values of the
+  last row, and the next page is read with a condition that seeks behind them. The cost of a page
+  does not grow with its distance from the start, and a row inserted or deleted elsewhere neither
+  repeats nor hides a row.
+- **The ordering is always total.** The key is appended to whatever `$orderby` states, so two
+  rows are never tied.
+- **An object without a key is continued by position**, ordered by every returned column so that
+  the pages are stable. Declare a key where the object has one; see
+  [api-database-objects.md](api-database-objects.md#keys).
+- **The count is computed for the page that asks for it.** It is left out of the links, so
+  following them does not count again.
+- **One row more than the page is read**, which is how the API knows whether a next page exists
+  without counting.
+- `@odata.nextLink` is absent on the last page and `@syntra.previousLink` on the first.
 
-#### PATCH /api/{entity}
-Update an existing record. Maps to `SP_S1FE_{entity}_UPDATE`.
+A token belongs to the ordering it was issued for. Used with another `$orderby` it is refused.
 
-**Body:** JSON object with fields to update.
+### One row
 
-#### DELETE /api/{entity}
-Delete a record. Maps to `SP_S1FE_{entity}_DELETE`.
+`GET api/S1Identity('7f0a…')` or `GET api/S1Identity/7f0a…` returns the row as an object, or
+status 404. A composite key is given by name: `api/Table(A='x',B=2)`. An object without a key
+cannot be addressed this way.
 
-**Query Parameters:** Primary key values.
+### Functions
 
-### Schema Endpoints
+Arguments are given by name in parentheses. An argument the request leaves out takes the default
+the function declares.
 
-#### GET /api/$metadata
-Returns OData CSDL/EDM XML schema.
-
-Dynamically built from `INFORMATION_SCHEMA.COLUMNS` and `INFORMATION_SCHEMA.TABLES`.
-
-**Response:** `application/xml`
-```xml
-<?xml version="1.0" encoding="utf-8"?>
-<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
-  <edmx:DataServices>
-    <Schema Namespace="PenguinConverters.Syntra">
-      <EntityType Name="ADUser">
-        <Key>
-          <PropertyRef Name="ADUserId"/>
-        </Key>
-        <Property Name="ADUserId" Type="Edm.Guid" Nullable="false"/>
-        <Property Name="displayName" Type="Edm.String" MaxLength="256"/>
-        ...
-      </EntityType>
-      <EntityContainer Name="SyntraContainer">
-        <EntitySet Name="ADUser" EntityType="PenguinConverters.Syntra.ADUser"/>
-      </EntityContainer>
-    </Schema>
-  </edmx:DataServices>
-</edmx:Edmx>
+```
+GET api/FN_ADGroup_Members(sAMAccountName='Domain Admins')?$top=50&$orderby=memberCn
+GET api/FN_ADGroup_Members?@sAMAccountName='Domain Admins'
+GET api/FN_ADGroup_Members(sAMAccountName=@name)?@name='Domain Admins'
 ```
 
-#### GET /api/openapi.json
-Returns dynamically generated OpenAPI 3.0.3 specification.
+Text is written in single quotes with an embedded quote doubled; numbers, `true`, `false` and
+`null` are written bare. A name that is no parameter of the function is refused, so a mistyped
+argument cannot silently fall back to a default.
 
-Discovers available entities from `SP_S1FE_*` stored procedures. Generates:
-- Paths with GET/POST/PATCH/DELETE operations
-- Component schemas from column metadata
-- OData query parameters
-- Security scheme definitions
+Only inline table-valued functions are served. A multi-statement function materialises its whole
+result before the first row; it is served only when `Api:AllowMultiStatementFunctions` is on.
 
-**Response:** `application/json` (OpenAPI 3.0.3 document)
+### Names
 
-## OData Filter Syntax
+A column is returned under its own name where that is a valid identifier. Any other character is
+replaced by an underscore - `msDS-PrincipalName` is `msDS_PrincipalName` - in the response, in
+`$metadata` and in every query option alike.
 
-### Comparison Operators
-```
-$filter=displayName eq 'John Doe'
-$filter=age gt 25
-$filter=salary ge 50000
-$filter=status ne 'Inactive'
-```
+### Values
 
-### Logical Operators
-```
-$filter=department eq 'Engineering' and status eq 'Active'
-$filter=department eq 'HR' or department eq 'Finance'
-$filter=not (status eq 'Deleted')
-```
+| Database type | In JSON |
+|---|---|
+| character types, `uniqueidentifier` | string |
+| integer types, `decimal`, `money`, `float`, `real` | number |
+| `bit` | `true` / `false` |
+| `datetime`, `datetime2`, `smalldatetime` | string, ISO 8601, written as UTC |
+| `datetimeoffset` | string, ISO 8601 with its offset |
+| `date`, `time` | string |
+| `binary`, `varbinary`, `rowversion` | string, Base64 |
+| `NULL` | `null` |
 
-### String Functions
-```
-$filter=contains(displayName, 'John')
-$filter=startswith(mail, 'admin')
-$filter=endswith(mail, '@example.com')
-```
+`Accept: application/json;odata.metadata=none` leaves `@odata.context` out.
 
-### Null Checks
-```
-$filter=manager eq null
-$filter=deletedDate ne null
+### Nested content
+
+A column whose name holds `=>` is a path into a nested object. A function that returns
+
+```sql
+[Link=>Open=>.Method] = 'GET',
+[Link=>Open=>.Parameter=>@S1IdentityId] = IDN.[S1IdentityId]
 ```
 
-## SQL Type to EDM Type Mapping
+is answered with
 
-| SQL Type | EDM Type |
-|----------|----------|
-| uniqueidentifier | Edm.Guid |
-| varchar, nvarchar, char, nchar, text, ntext | Edm.String |
-| int | Edm.Int32 |
-| bigint | Edm.Int64 |
-| smallint | Edm.Int16 |
-| tinyint | Edm.Byte |
-| bit | Edm.Boolean |
-| decimal, numeric | Edm.Decimal |
-| float | Edm.Double |
-| real | Edm.Single |
-| datetime, datetime2, smalldatetime | Edm.DateTimeOffset |
-| date | Edm.Date |
-| time | Edm.TimeOfDay |
-| varbinary, binary, image | Edm.Binary |
-| rowversion, timestamp | Edm.Binary |
+```json
+"Link": { "Open": { ".Method": "GET", ".Parameter": { "@S1IdentityId": "7f0a…" } } }
+```
 
-## Error Responses
+This is how a function hands a client structured content - a link, a form, a set of buttons -
+beside its data. Such a column is written to the response and takes no part in `$filter`,
+`$orderby` or `$select`. A column that has both a value and nested columns writes its value as
+the member `.Value`.
+
+## Executing a procedure
+
+```
+PATCH api/SP_S1ApprovalRequest_Decision_UPDATE
+Content-Type: application/json
+
+{ "S1ApprovalRequestId": "7f0a…", "Decision": "Approved", "Justification": "Reviewed." }
+```
+
+The body is a JSON object of parameter names and values; the leading `@` is optional. A
+parameter may also be given in the query string as `@Name=value`, which suits `DELETE`. A
+parameter the request leaves out is not passed, so the procedure applies its default. A name
+that is no parameter of the procedure is refused.
+
+Each value is sent as a parameter of the declared type. A JSON object or array given for a text
+parameter is passed as JSON text.
+
+### Which method
+
+A procedure answers to exactly one method:
+
+| The procedure | Answers to |
+|---|---|
+| carries the extended property `Syntra.Method` | the method it states |
+| is named `…_CREATE` | `POST` |
+| is named `…_UPDATE` | `PATCH` |
+| is named `…_MERGE` | `PUT` |
+| is named `…_DELETE` | `DELETE` |
+| anything else | `POST` |
+
+Any other method is answered with status 405 and an `Allow` header naming the right one.
+`Syntra.Method` cannot state `GET`.
+
+### Answer
 
 ```json
 {
-  "error": {
-    "code": "InvalidFilter",
-    "message": "The filter expression contains an unsupported operator."
+  "@odata.context": "https://host/api/$metadata#SP_S1Sample_CREATE",
+  "value": [ { "S1SampleId": "7f0a…", "Name": "Ada" } ],
+  "@syntra.output": { "Total": 251 },
+  "@syntra.returnValue": 0
+}
+```
+
+`value` holds the rows of the first result the procedure returns, `@syntra.output` its output
+parameters and `@syntra.returnValue` its return value. Further results are read to their end and
+left out.
+
+The whole outcome is read before the answer is begun. An error the procedure raises at any
+point - also after it returned rows - is therefore answered with a status, never with a page
+that looks complete. The price is a size limit, `Api:MaxProcedureResponseBytes`: a large result
+belongs in a view or a function, where it is streamed and paged.
+
+When a procedure fails or the caller walks away, the API rolls back any transaction the
+procedure left open before the connection returns to its pool.
+
+## Descriptions
+
+### `GET api/$metadata`
+
+| Database object | In the model |
+|---|---|
+| Table or view with a key | Entity type and entity set |
+| Table or view without a key | Function returning a collection |
+| Table-valued function | Function returning a collection, its parameters optional |
+| Stored procedure | Action, annotated with `Syntra.HttpMethod` |
+
+Descriptions from `MS_Description` are written as `Org.OData.Core.V1.Description`.
+
+A generic OData client invokes every action with `POST`. That holds for a procedure that answers
+to `POST`; for the others the `Syntra.HttpMethod` annotation and the OpenAPI document state the
+method.
+
+### `GET api/openapi.json`
+
+The same model converted to OpenAPI 3.0. A procedure is listed under the method it answers to; a
+table, view or function under `GET` only.
+
+### `GET api/$metadata/{object}`
+
+```json
+{
+  "name": "FN_S1Sample_ByCategory", "kind": "InlineFunction", "method": "GET",
+  "key": [ "S1SampleId" ],
+  "columns": [ { "name": "Amount", "column": "Amount", "type": "decimal", "edmType": "Edm.Decimal",
+                 "precision": 9, "scale": 2, "nullable": false, "queryable": true, "content": false } ],
+  "parameters": [ { "name": "Category", "parameter": "@Category", "type": "varchar", "maxLength": 20,
+                    "output": false, "required": false, "supported": true } ]
+}
+```
+
+`description`, `displayName` and `pattern` appear where the object, column or parameter carries
+the matching extended property.
+
+All descriptions carry an `ETag` and answer `304` to a matching `If-None-Match`.
+
+## Errors
+
+```json
+{ "error": { "code": "BadRequest", "message": "…", "innererror": { "traceId": "…" } } }
+```
+
+| Status | When |
+|---|---|
+| 400 | Malformed address, unsupported option, unknown column or parameter, value of the wrong type; an error a procedure raises itself |
+| 401 | Not authenticated; the identity provider requires the caller to sign in again |
+| 403 | The caller cannot be carried into the database in this deployment |
+| 404 | The object or row does not exist, **or the caller may not reach it** |
+| 405 | The object does not answer to the method; `Allow` names the one it does |
+| 409 | A constraint or a unique index refused the change |
+| 503 | The request was chosen as a deadlock victim; `Retry-After` says when to try again |
+| 504 | The database did not answer in time |
+| 500 | Anything else; the cause is in the log under the `traceId` |
+
+A missing object and a denied permission are deliberately not told apart, so the answer does not
+reveal which objects exist.
+
+Only the message of an error a procedure raised itself reaches the caller. Any other message of
+the database stays in the log. A procedure chooses the status with the error number; see
+[api-database-objects.md](api-database-objects.md#errors).
+
+A read is streamed, so its status is sent before all rows are read. When a read fails after
+that, the connection is aborted: the client sees an incomplete answer and never a truncated page
+that parses.
+
+## Settings
+
+```json
+{
+  "Api": {
+    "Schemas": [ "dbo" ],
+    "DefaultPageSize": 100,
+    "MaxPageSize": 1500,
+    "CatalogRefreshSeconds": 60,
+    "AllowMultiStatementFunctions": false,
+    "MaxProcedureResponseBytes": 33554432
   }
 }
 ```
 
-| HTTP Status | Description |
-|-------------|-------------|
-| 200 | Success |
-| 400 | Invalid request or filter syntax |
-| 401 | Authentication required |
-| 403 | Insufficient permissions |
-| 404 | Entity not found |
-| 500 | Server error |
+The shape of an object is held for `CatalogRefreshSeconds` and is the same for every caller.
+Holding it grants nothing: the database checks the permission of the caller on every execution.
+An object altered in the database is picked up when that time has passed, or at once after a
+statement against it failed.
+
+The `Database` and `Authentication` sections are described in [api-hosting.md](api-hosting.md).
