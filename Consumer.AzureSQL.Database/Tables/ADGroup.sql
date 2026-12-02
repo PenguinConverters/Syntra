@@ -6,12 +6,12 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADGroup]
 (
-	[ADGroupId] VARCHAR(36) NOT NULL PRIMARY KEY DEFAULT LOWER(NEWSEQUENTIALID()),
+	[ADGroupId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADGroup_ADGroupId] DEFAULT LOWER(NEWID()),
 	[ADGroupIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADGroupUpdated] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADGroupUpdatedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
-	[ADGroupInserted] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADGroupInsertedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
+	[ADGroupUpdated] DATETIME2 NULL CONSTRAINT [DF_ADGroup_ADGroupUpdated] DEFAULT GETUTCDATE(),
+	[ADGroupUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroup_ADGroupUpdatedBy] DEFAULT SUSER_SNAME(),
+	[ADGroupInserted] DATETIME2 NULL CONSTRAINT [DF_ADGroup_ADGroupInserted] DEFAULT GETUTCDATE(),
+	[ADGroupInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroup_ADGroupInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADGroupDeleted] DATETIME2 NULL,
 	[ADGroupRowVersion] ROWVERSION NOT NULL,
 	[ADGroupDomainFQDN] VARCHAR(256) NULL,
@@ -24,8 +24,10 @@ CREATE TABLE [dbo].[ADGroup]
 	[displayName] VARCHAR(256) NULL,
 	[description] VARCHAR(1024) NULL,
 	[msDS-PrincipalName] VARCHAR(128) NULL,
-	[objectClass] VARCHAR(500), 
-    [groupType] BIGINT DEFAULT(0) NOT NULL
+	[objectClass] VARCHAR(500),
+	[groupType] BIGINT NOT NULL CONSTRAINT [DF_ADGroup_groupType] DEFAULT 0,
+	CONSTRAINT [PK_ADGroup] PRIMARY KEY CLUSTERED ([ADGroupId] ASC),
+	CONSTRAINT [UQ_ADGroup_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)
 )
 
 GO
@@ -34,7 +36,7 @@ CREATE TRIGGER [dbo].[Trigger_ADGroup_ADGroupUpdated-UPDATE]	ON [dbo].[ADGroup]	
 As
 	BEGIN
 		UPDATE
-			[ADGroup]
+			[dbo].[ADGroup]
 		SET
 			[ADGroupUpdated] = GETUTCDATE(),
 			[ADGroupUpdatedBy] = SUSER_SNAME()
@@ -49,19 +51,8 @@ As
 	END
 GO
 
-CREATE NONCLUSTERED INDEX IX_ADGroup_objectGUID ON [dbo].[ADGroup]
-(
-	[objectGUID] ASC
-)
-GO
-
 CREATE NONCLUSTERED INDEX IX_ADGroup_distinguishedName ON [dbo].[ADGroup]
 (
 	[distinguishedName] ASC
 )
 GO
-
-CREATE NONCLUSTERED INDEX [IX_index_ADGroup_5_1717581157__K13] ON [dbo].[ADGroup]
-(
-	[distinguishedName] ASC
-)WITH (SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF) ON [PRIMARY]

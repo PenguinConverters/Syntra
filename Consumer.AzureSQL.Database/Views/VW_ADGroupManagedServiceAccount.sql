@@ -11,4 +11,4 @@ As
 		*,
 		[ADGroupManagedServiceAccountRowVersion] As [RowVersion]
 	FROM
-		[ADGroupManagedServiceAccount]
+		[dbo].[ADGroupManagedServiceAccount]

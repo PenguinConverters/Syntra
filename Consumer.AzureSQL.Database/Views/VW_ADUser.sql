@@ -12,4 +12,4 @@ As
 		CAST(userAccountControl & 0x0002 As BIT) As [userAccountControl_disabled],
 		[ADUserRowVersion] As [RowVersion]
 	FROM
-		[ADUser]
+		[dbo].[ADUser]

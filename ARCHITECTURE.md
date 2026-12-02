@@ -220,7 +220,8 @@ and [docs/api-database-objects.md](docs/api-database-objects.md).
 #### Infrastructure
 - **S1Target** / **S1TargetType** / **S1TargetNamespace** - Target system registry
 - **S1Streamer** - Stored SQL queries for report generation
-- **S1Shadow** - JSON shadow copies for change detection
+- **S1Shadow** - History for all tables: the serialized rows that were changed, kept only for the tables
+  configured for it. Filled by a database trigger, or by an external workflow listening on `{Table}Timestamp`
 - **S1Messaging** - Internal messaging system
 
 ### Security Graph Schema (S1 prefix)

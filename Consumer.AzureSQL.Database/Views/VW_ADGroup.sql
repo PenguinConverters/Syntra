@@ -14,4 +14,4 @@ As
 		CAST(groupType & 0x80000000 As BIT) As [Security],
 		[ADGroupRowVersion] As [RowVersion]
 	FROM
-		[ADGroup]
+		[dbo].[ADGroup]

@@ -11,4 +11,4 @@ As
 		*,
 		[ADForeignSecurityPrincipalsRowVersion] As [RowVersion]
 	FROM
-		[ADForeignSecurityPrincipals]
+		[dbo].[ADForeignSecurityPrincipals]

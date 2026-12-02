@@ -6,12 +6,12 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADGroupManagedServiceAccount]
 (
-	[ADGroupManagedServiceAccountId] VARCHAR(36) NOT NULL PRIMARY KEY DEFAULT LOWER(NEWSEQUENTIALID()),
+	[ADGroupManagedServiceAccountId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountId] DEFAULT LOWER(NEWID()),
 	[ADGroupManagedServiceAccountIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADGroupManagedServiceAccountUpdated] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADGroupManagedServiceAccountUpdatedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
-	[ADGroupManagedServiceAccountInserted] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADGroupManagedServiceAccountInsertedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
+	[ADGroupManagedServiceAccountUpdated] DATETIME2 NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountUpdated] DEFAULT GETUTCDATE(),
+	[ADGroupManagedServiceAccountUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountUpdatedBy] DEFAULT SUSER_SNAME(),
+	[ADGroupManagedServiceAccountInserted] DATETIME2 NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountInserted] DEFAULT GETUTCDATE(),
+	[ADGroupManagedServiceAccountInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADGroupManagedServiceAccountDeleted] DATETIME2 NULL,
 	[ADGroupManagedServiceAccountRowVersion] ROWVERSION NOT NULL,
 	[ADGroupManagedServiceAccountDomainFQDN] VARCHAR(256) NULL,
@@ -22,7 +22,9 @@ CREATE TABLE [dbo].[ADGroupManagedServiceAccount]
 	[distinguishedName] VARCHAR(1700) NOT NULL, --2048 required but 1700 could be indexed
 	[displayName] VARCHAR(256) NULL,
 	[msDS-PrincipalName] VARCHAR(128) NULL,
-	[objectClass] VARCHAR(500)
+	[objectClass] VARCHAR(500),
+	CONSTRAINT [PK_ADGroupManagedServiceAccount] PRIMARY KEY CLUSTERED ([ADGroupManagedServiceAccountId] ASC),
+	CONSTRAINT [UQ_ADGroupManagedServiceAccount_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)
 )
 
 GO
@@ -31,7 +33,7 @@ CREATE TRIGGER [dbo].[Trigger_ADGroupManagedServiceAccount_ADGroupManagedService
 As
 	BEGIN
 		UPDATE
-			[ADGroupManagedServiceAccount]
+			[dbo].[ADGroupManagedServiceAccount]
 		SET
 			[ADGroupManagedServiceAccountUpdated] = GETUTCDATE(),
 			[ADGroupManagedServiceAccountUpdatedBy] = SUSER_SNAME()

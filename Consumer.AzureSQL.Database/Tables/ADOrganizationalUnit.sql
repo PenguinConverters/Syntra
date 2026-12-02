@@ -6,12 +6,12 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADOrganizationalUnit]
 (
-	[ADOrganizationalUnitId] VARCHAR(36) NOT NULL PRIMARY KEY DEFAULT LOWER(NEWSEQUENTIALID()),
+	[ADOrganizationalUnitId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitId] DEFAULT LOWER(NEWID()),
 	[ADOrganizationalUnitIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADOrganizationalUnitUpdated] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADOrganizationalUnitUpdatedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
-	[ADOrganizationalUnitInserted] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADOrganizationalUnitInsertedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
+	[ADOrganizationalUnitUpdated] DATETIME2 NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitUpdated] DEFAULT GETUTCDATE(),
+	[ADOrganizationalUnitUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitUpdatedBy] DEFAULT SUSER_SNAME(),
+	[ADOrganizationalUnitInserted] DATETIME2 NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitInserted] DEFAULT GETUTCDATE(),
+	[ADOrganizationalUnitInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADOrganizationalUnitDeleted] DATETIME2 NULL,
 	[ADOrganizationalUnitRowVersion] ROWVERSION NOT NULL,
 	[ADOrganizationalUnitDomainFQDN] VARCHAR(256) NULL,
@@ -22,20 +22,34 @@ CREATE TABLE [dbo].[ADOrganizationalUnit]
 	[msDS-parentdistname] VARCHAR(2048) NOT NULL,
 	[displayName] VARCHAR(256) NULL,
 	[description] VARCHAR(1024) NULL,
-	[objectClass] VARCHAR(500)
+	[objectClass] VARCHAR(500),
+	CONSTRAINT [PK_ADOrganizationalUnit] PRIMARY KEY CLUSTERED ([ADOrganizationalUnitId] ASC),
+	CONSTRAINT [UQ_ADOrganizationalUnit_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)
 )
 
 GO
 
+CREATE TRIGGER [dbo].[Trigger_ADOrganizationalUnit_ADOrganizationalUnitUpdated-UPDATE]	ON [dbo].[ADOrganizationalUnit]	FOR UPDATE
+As
+	BEGIN
+		UPDATE
+			[dbo].[ADOrganizationalUnit]
+		SET
+			[ADOrganizationalUnitUpdated] = GETUTCDATE(),
+			[ADOrganizationalUnitUpdatedBy] = SUSER_SNAME()
+		WHERE
+			[ADOrganizationalUnitId] In
+			(
+				SELECT DISTINCT
+						[ADOrganizationalUnitId]
+				FROM
+						Inserted
+			)
+	END
+GO
 
 CREATE NONCLUSTERED INDEX IX_ADOrganizationalUnit_distinguishedName ON [dbo].[ADOrganizationalUnit]
 (
 	[distinguishedName] ASC
-)
-GO
-
-CREATE UNIQUE INDEX IX_ADOrganizationalUnit_objectGUID ON [dbo].[ADOrganizationalUnit]
-(
-	[objectGUID] ASC
 )
 GO
