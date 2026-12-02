@@ -41,7 +41,7 @@ It reads from multiple sources (databases, APIs, directories) and writes to mult
 |-----------|--------|
 | AzureSQL | SQL Server / Azure SQL (includes platform schema) |
 | ActiveDirectory | On-premises AD (LDAP write-back) |
-| SchemaDesigner | Schema inference and T-SQL generation |
+| SchemaDesigner | Profiles what a source delivers and recommends a schema for it |
 
 ## Solution Structure
 
@@ -91,6 +91,7 @@ dotnet run --project Host.Console/ -- --configuration=config.yaml --schema
 - [API Reference](docs/api-reference.md) - REST API contract
 - [Hosting the API](docs/api-hosting.md) - Entra on-behalf-of, Kerberos delegation, checking a deployment
 - [Database Objects for the API](docs/api-database-objects.md) - Writing views, functions and procedures the API serves
+- [Schema Designer](docs/schema-designer.md) - Finding out what a source delivers and which table fits it
 - [Connector Development](docs/connector-development.md) - Building new connectors
 
 - [Contributing](.github/CONTRIBUTING.md) - Build instructions, coding standards, pull request process

@@ -205,6 +205,37 @@ public class ConnectorSectionTests
         });
     }
 
+    /// <summary>
+    /// A section handed to another connector keeps every setting, names that connector, and takes
+    /// the settings added to it, replacing one that differs only in case.
+    /// </summary>
+    [Test]
+    public void Retarget_KeepsTheSettingsAndNamesTheOtherConnector()
+    {
+        //Arrange
+        ConnectorSection target = ConnectorSection.Read(Job, "target")!;
+
+        //Act
+        ConnectorSection retargeted = target.Retarget(
+            "Example.Designer",
+            new Dictionary<string, string?> { ["tablename"] = "ADGroup", ["dialect"] = "mssql", ["key"] = null });
+
+        string content = Encoding.UTF8.GetString(retargeted.Content);
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(retargeted.Type, Is.EqualTo("Example.Designer"));
+            Assert.That(content, Does.Contain("Type: Example.Designer"));
+            Assert.That(content, Does.Contain("TableName: ADGroup"));
+            Assert.That(content, Does.Not.Contain("dbo.ADUser"));
+            Assert.That(content, Does.Contain("dialect: mssql"));
+            Assert.That(content, Does.Contain("BatchSize: 500"));
+            Assert.That(content, Does.Not.Contain("key"), "a setting without a value is not added");
+            Assert.That(Encoding.UTF8.GetString(target.Content), Does.Contain("dbo.ADUser"), "the original section is not changed");
+        });
+    }
+
     #endregion
 
     #region Nested Types

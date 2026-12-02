@@ -35,8 +35,11 @@ Syntra is an IAM (Identity & Access Management) and Automation framework by Peng
 # Full sync
 CMDSYNTRA --configuration=config.yaml
 
-# Schema discovery mode (output SQL schema without writing)
+# Schema designer: read the source, write nothing, report the schema recommended for it
 CMDSYNTRA --configuration=config.yaml --schema
+
+# The same, with a Microsoft SQL Server table definition
+CMDSYNTRA --configuration=config.yaml --schema --mssql --key=objectGUID
 ```
 
 ### Windows Service
@@ -71,7 +74,6 @@ WantedBy=multi-user.target
 ObjectNamespace: "ActiveDirectory.Users"
 Delta: true
 MaxDegreeOfParallelism: 3
-SchemaDesigner: false
 
 Source:
   Type: "PenguinConverters.Syntra.Provider.ActiveDirectory"
@@ -293,4 +295,4 @@ Logic Apps or other automation tools poll S1Transaction for new records and exec
 |-----------|--------|----------|
 | AzureSQL | SQL Server / Azure SQL | MERGE, soft delete, shadow copies, thresholds |
 | ActiveDirectory | On-premises AD (LDAP) | Attribute modification, object creation, reconciliation |
-| SchemaDesigner | Console output | Type inference, T-SQL generation |
+| SchemaDesigner | Console output | Profiles a source and recommends a schema; see [Schema Designer](schema-designer.md) |

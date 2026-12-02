@@ -64,11 +64,5 @@ public class Configuration
     /// </summary>
     public Dictionary<string, int> Thresholds { get; set; } = [];
 
-    /// <summary>
-    /// Gets or sets a value indicating whether SchemaDesigner mode is active.
-    /// In this mode, the consumer generates schema information instead of writing data.
-    /// </summary>
-    public bool SchemaDesigner { get; set; }
-
     #endregion
 }
