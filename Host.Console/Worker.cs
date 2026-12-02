@@ -15,11 +15,21 @@ namespace PenguinConverters.Syntra.Host.Console;
 /// </summary>
 public class Worker
 {
+    #region Constants
+
+    /// <summary>
+    /// The assembly name of the consumer that stands in for the target in schema designer mode.
+    /// </summary>
+    private const string SchemaDesignerType = "PenguinConverters.Syntra.Consumer.SchemaDesigner";
+
+    #endregion
+
     #region Fields
 
     private readonly string _configurationPath;
     private readonly bool _schemaMode;
     private readonly ILogger _logger;
+    private readonly IReadOnlyDictionary<string, string?> _schemaSettings;
 
     #endregion
 
@@ -31,8 +41,13 @@ public class Worker
     /// <param name="configurationPath">The path to the YAML configuration file.</param>
     /// <param name="schemaMode">Whether to run in SchemaDesigner mode.</param>
     /// <param name="logger">The logger instance.</param>
-    public Worker(string configurationPath, bool schemaMode, ILogger logger)
+    /// <param name="schemaSettings">
+    /// The settings the command line gives the schema designer, by the name the designer reads
+    /// them under; <c>null</c> for none.
+    /// </param>
+    public Worker(string configurationPath, bool schemaMode, ILogger logger, IReadOnlyDictionary<string, string?>? schemaSettings = null)
     {
+        _schemaSettings = schemaSettings ?? new Dictionary<string, string?>();
         _configurationPath = configurationPath ?? throw new ArgumentNullException(nameof(configurationPath));
         _schemaMode = schemaMode;
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -75,9 +90,17 @@ public class Worker
             : configuration.ObjectNamespace;
 
         ConnectorSection? source = ConnectorSection.Read(yamlContent, "source");
-        ConnectorSection? target = _schemaMode
-            ? ConnectorSection.ForType("PenguinConverters.Syntra.Consumer.SchemaDesigner")
-            : ConnectorSection.Read(yamlContent, "target", objectNamespace);
+        ConnectorSection? target = ConnectorSection.Read(yamlContent, "target", objectNamespace);
+
+        if (_schemaMode)
+        {
+            Dictionary<string, string?> settings = new Dictionary<string, string?>(_schemaSettings, StringComparer.OrdinalIgnoreCase);
+
+            if (target is null)
+                settings.TryAdd("objectNamespace", objectNamespace);
+
+            target = (target ?? ConnectorSection.ForType(SchemaDesignerType)).Retarget(SchemaDesignerType, settings);
+        }
 
         if (source is null)
         {

@@ -161,8 +161,9 @@ Syntra's synchronization engine is **host agnostic**:
 
 ### 1. Console Application (`PenguinConverters.Syntra.Host.Console`)
 - Single-run execution from command line
-- Args: `--configuration={file.yaml} [--schema]`
-- `--schema` enables SchemaDesigner mode (output-only, no database writes)
+- Args: `--configuration={file.yaml} [--schema [--mssql] [--key=...] [--table=...] [--sample=...] [--margin=...]]`
+- `--schema` runs the schema designer in place of the target: the source is read, nothing is written,
+  and the schema recommended for it is reported (see [docs/schema-designer.md](docs/schema-designer.md))
 
 ### 2. Windows Service / Linux Daemon (`svcsyntra`)
 - Long-running background service

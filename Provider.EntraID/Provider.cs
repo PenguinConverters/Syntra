@@ -612,7 +612,7 @@ public class Provider : Core.Source.Provider
             StringComparer.OrdinalIgnoreCase);
 
         string[] requested = (properties as string[] ?? properties.ToArray())
-            .Where(name => !Template.IsScoped(name) && !declaredNames.Contains(name) && !name.StartsWith('@'))
+            .Where(name => !Template.IsScoped(name) && !declaredNames.Contains(name) && !name.StartsWith('@') && name != PenguinConverters.Syntra.Core.Source.PropertySelection.All)
             .ToArray();
 
         string[] derived = (children.Length == 0 ? requested : [])

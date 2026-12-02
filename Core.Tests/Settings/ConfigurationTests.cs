@@ -31,7 +31,6 @@ public class ConfigurationTests
         Assert.That(configuration.Certificate, Is.Null);
         Assert.That(configuration.Thresholds, Is.Not.Null);
         Assert.That(configuration.Thresholds, Is.Empty);
-        Assert.That(configuration.SchemaDesigner, Is.False);
     }
 
     [Test]

@@ -130,6 +130,61 @@ public sealed class ConnectorSection
     }
 
     /// <summary>
+    /// Hands the settings of this section to another connector: the copy names that connector and
+    /// carries every setting of this section, with the given settings added or replaced.
+    /// </summary>
+    /// <param name="type">The assembly name of the connector that takes the section over.</param>
+    /// <param name="settings">
+    /// Scalar settings to set on the copy, matched without regard to case; a <c>null</c> value
+    /// leaves the setting as it is. May be <c>null</c> when nothing is to be set.
+    /// </param>
+    /// <returns>The section for the other connector. This section is not changed.</returns>
+    public ConnectorSection Retarget(string type, IReadOnlyDictionary<string, string?>? settings = null)
+    {
+        YamlStream stream = new YamlStream();
+
+        using (StringReader reader = new StringReader(Encoding.UTF8.GetString(Content)))
+        {
+            stream.Load(reader);
+        }
+
+        YamlMappingNode section = stream.Documents.Count > 0 && stream.Documents[0].RootNode is YamlMappingNode mapping
+            ? mapping
+            : new YamlMappingNode();
+
+        Set(section, TypeKey, type);
+
+        foreach (KeyValuePair<string, string?> setting in settings ?? new Dictionary<string, string?>())
+        {
+            if (setting.Value is not null)
+                Set(section, setting.Key, setting.Value);
+        }
+
+        return new ConnectorSection(type, Serialize(section));
+    }
+
+    /// <summary>
+    /// Sets a scalar value of a mapping, replacing the value of a key that differs only in case.
+    /// </summary>
+    /// <param name="mapping">The mapping to change.</param>
+    /// <param name="key">The key to set.</param>
+    /// <param name="value">The value to store.</param>
+    private static void Set(YamlMappingNode mapping, string key, string value)
+    {
+        foreach (KeyValuePair<YamlNode, YamlNode> entry in mapping.Children)
+        {
+            if (entry.Key is YamlScalarNode scalar &&
+                string.Equals(scalar.Value, key, StringComparison.OrdinalIgnoreCase))
+            {
+                mapping.Children[entry.Key] = new YamlScalarNode(value);
+                return;
+            }
+        }
+
+        mapping.Add(key, value);
+    }
+
+    /// <summary>
     /// Finds the value stored under a key of a mapping, matching the key without regard to case.
     /// </summary>
     /// <param name="mapping">The mapping to search.</param>
