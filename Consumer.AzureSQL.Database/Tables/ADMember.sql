@@ -6,17 +6,21 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADMember]
 (
-	[ADMemberId] VARCHAR(36) NOT NULL PRIMARY KEY DEFAULT LOWER(NEWSEQUENTIALID()),
+	[ADMemberId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADMember_ADMemberId] DEFAULT LOWER(NEWID()),
 	[ADMemberIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADMemberUpdated] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADMemberUpdatedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
-	[ADMemberInserted] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADMemberInsertedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
+	[ADMemberUpdated] DATETIME2 NULL CONSTRAINT [DF_ADMember_ADMemberUpdated] DEFAULT GETUTCDATE(),
+	[ADMemberUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADMember_ADMemberUpdatedBy] DEFAULT SUSER_SNAME(),
+	[ADMemberInserted] DATETIME2 NULL CONSTRAINT [DF_ADMember_ADMemberInserted] DEFAULT GETUTCDATE(),
+	[ADMemberInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADMember_ADMemberInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADMemberDeleted] DATETIME2 NULL,
 	[ADMemberRowVersion] ROWVERSION NOT NULL,
 	[ADMemberDomainFQDN] VARCHAR(256) NULL,
 	[groupDistinguishedName] VARCHAR(1700) NOT NULL, --2048 required but 1700 could be indexed
-	[memberDistinguishedName] VARCHAR(1700) NOT NULL --2048 required but 1700 could be indexed
+	[memberDistinguishedName] VARCHAR(1700) NOT NULL, --2048 required but 1700 could be indexed
+	CONSTRAINT [PK_ADMember] PRIMARY KEY CLUSTERED ([ADMemberId] ASC),
+	--The anchor of a membership is the group, the member and the domain. Its index holds at most 1700 bytes,
+	--so a row whose two distinguished names and domain together exceed that is refused.
+	CONSTRAINT [UQ_ADMember_groupDistinguishedName_memberDistinguishedName_ADMemberDomainFQDN] UNIQUE NONCLUSTERED ([groupDistinguishedName] ASC, [memberDistinguishedName] ASC, [ADMemberDomainFQDN] ASC)
 )
 
 GO
@@ -25,7 +29,7 @@ CREATE TRIGGER [dbo].[Trigger_ADMember_ADMemberUpdated-UPDATE]	ON [dbo].[ADMembe
 As
 	BEGIN
 		UPDATE
-			[ADMember]
+			[dbo].[ADMember]
 		SET
 			[ADMemberUpdated] = GETUTCDATE(),
 			[ADMemberUpdatedBy] = SUSER_SNAME()
@@ -38,12 +42,6 @@ As
 						Inserted
 			)
 	END
-GO
-
-CREATE NONCLUSTERED INDEX IX_ADMember_groupDistinguishedName ON [dbo].[ADMember]
-(
-	[groupDistinguishedName] ASC
-)
 GO
 
 CREATE NONCLUSTERED INDEX IX_ADMember_memberDistinguishedName ON [dbo].[ADMember]
@@ -62,7 +60,7 @@ GO
 CREATE STATISTICS [ST_stat_18099105_1_7] ON [dbo].[ADMember]([ADMemberId], [ADMemberDeleted])
 GO
 
-CREATE NONCLUSTERED INDEX [IX_index_ADMember_5_18099105__K10_1_7_11] ON [dbo].[ADMember]
+CREATE NONCLUSTERED INDEX [IX_ADMember_groupDistinguishedName] ON [dbo].[ADMember]
 (
 	[groupDistinguishedName] ASC
 )

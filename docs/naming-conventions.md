@@ -82,18 +82,38 @@ Future extensions should use new prefixes (e.g., `C0` for compliance, `A0` for a
 
 ### Synced Entity Table Columns
 
-Tables created by `Consumer.AzureSQL` for synced data follow this pattern:
+`Consumer.AzureSQL` writes to a table that exists; it creates none. A table for synced data
+carries the standard columns above, then one column per source property, named as the source
+spells it:
 
 | Column | Type | Purpose |
 |--------|------|---------|
-| `ObjectId` | `VARCHAR(36)` | Auto-generated PK (GUID) |
-| `id` | `VARCHAR(36) UNIQUE` | Source system's object ID |
-| `{property1..N}` | Various | Mapped source properties |
-| `{Table}Shadow` | `NVARCHAR(MAX)` | JSON snapshot of complete source object |
-| `{Table}Updated` | `DATETIME2` | Last sync update |
-| `{Table}Inserted` | `DATETIME2` | First sync insert |
-| `{Table}Deleted` | `DATETIME2 NULL` | Soft-delete (NULL = active) |
-| `{Table}RowVersion` | `ROWVERSION` | Concurrency control |
+| `{Table}Id` | `VARCHAR(36)` | Internal primary key the database generates (`DEFAULT LOWER(NEWID())`) |
+| `{Table}Identity` … `{Table}RowVersion` | See above | Standard columns, maintained by the database |
+| `{property1..N}` | Various | Source properties, the anchor among them |
+
+`{Table}Id` is internal. The anchor between source and target is the immutable primary key of the
+source (`objectGUID`, `id`), stated under `primaryKeys` in the target section; it requires a
+unique constraint on the table, which creates its index.
+
+Constraints are named, so that every deployment produces the same names:
+
+| Constraint | Name | Example |
+|------------|------|---------|
+| Internal primary key | `PK_{Table}` | `CONSTRAINT [PK_ADUser] PRIMARY KEY CLUSTERED ([ADUserId] ASC)` |
+| Anchor | `UQ_{Table}_{Column[_Column]}` | `CONSTRAINT [UQ_ADUser_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)` |
+| Default | `DF_{Table}_{Column}` | `CONSTRAINT [DF_ADUser_ADUserUpdated] DEFAULT GETUTCDATE()` |
+| Other index | `IX_{Table}_{Column}` | `IX_ADUser_distinguishedName` |
+
+Each table comes with two default views: `VW_{Table}`, the base view that adds `RowVersion`, and
+`VA_{Table}`, its active rows (`{Table}Deleted Is NULL`). `FN_D0GenerateTableScript(@TableName,
+@Anchor)` returns this default structure as scripts: the table with its standard columns and
+internal primary key, the update trigger, both views, and - once the anchor columns exist - the
+unique constraint on the anchor.
+
+The consumer leaves every column whose name starts with the table name to the database, unless
+the target section states it. The [schema designer](schema-designer.md) proposes such a table
+from what a source delivers.
 
 ### Trigger Naming
 

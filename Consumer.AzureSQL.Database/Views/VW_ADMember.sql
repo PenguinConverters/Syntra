@@ -11,4 +11,4 @@ As
 		*,
 		[ADMemberRowVersion] As [RowVersion]
 	FROM
-		[ADMember]
+		[dbo].[ADMember]

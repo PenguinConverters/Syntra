@@ -11,4 +11,4 @@ As
 		*,
 		[ADComputerRowVersion] As [RowVersion]
 	FROM
-		[ADComputer]
+		[dbo].[ADComputer]

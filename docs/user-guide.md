@@ -13,7 +13,7 @@ Syntra is an IAM (Identity & Access Management) and Automation framework by Peng
 - Sync Azure Resource Manager subscriptions, policies, role assignments
 
 ### Data Auditing
-- Track data transformations with shadow copies
+- Track changes to synced rows with shadow copies: the changed rows, serialized into the S1Shadow history table
 - Use PowerBI or other reporting tools on synced data
 - Identify security gaps on near-live data
 
@@ -293,6 +293,6 @@ Logic Apps or other automation tools poll S1Transaction for new records and exec
 ### Consumers (Destinations)
 | Connector | System | Features |
 |-----------|--------|----------|
-| AzureSQL | SQL Server / Azure SQL | MERGE, soft delete, shadow copies, thresholds |
+| AzureSQL | SQL Server / Azure SQL | MERGE, soft delete, thresholds |
 | ActiveDirectory | On-premises AD (LDAP) | Attribute modification, object creation, reconciliation |
 | SchemaDesigner | Console output | Profiles a source and recommends a schema; see [Schema Designer](schema-designer.md) |

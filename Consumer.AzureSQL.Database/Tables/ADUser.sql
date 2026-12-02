@@ -6,12 +6,12 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADUser]
 (
-	[ADUserId] VARCHAR(36) NOT NULL PRIMARY KEY DEFAULT LOWER(NEWSEQUENTIALID()),
+	[ADUserId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADUser_ADUserId] DEFAULT LOWER(NEWID()),
 	[ADUserIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADUserUpdated] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADUserUpdatedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
-	[ADUserInserted] DATETIME2 NULL DEFAULT GETUTCDATE(),
-	[ADUserInsertedBy] VARCHAR(200) NULL DEFAULT SUSER_SNAME(),
+	[ADUserUpdated] DATETIME2 NULL CONSTRAINT [DF_ADUser_ADUserUpdated] DEFAULT GETUTCDATE(),
+	[ADUserUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADUser_ADUserUpdatedBy] DEFAULT SUSER_SNAME(),
+	[ADUserInserted] DATETIME2 NULL CONSTRAINT [DF_ADUser_ADUserInserted] DEFAULT GETUTCDATE(),
+	[ADUserInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADUser_ADUserInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADUserDeleted] DATETIME2 NULL,
 	[ADUserRowVersion] ROWVERSION NOT NULL,
 	[ADUserDomainFQDN] VARCHAR(256) NULL,
@@ -27,11 +27,13 @@ CREATE TABLE [dbo].[ADUser]
 	[userPrincipalName] VARCHAR(512) NULL,
 	[mail] VARCHAR(513) NULL,
 	[msDS-PrincipalName] VARCHAR(128) NULL,
-    [userAccountControl] INT NOT NULL DEFAULT 0,
-	[objectClass] VARCHAR(500), 
-    [accountExpires] BIGINT NULL, 
-    [lastLogonTimestamp] BIGINT NULL, 
-    [pwdLastSet] BIGINT NULL
+	[userAccountControl] INT NOT NULL CONSTRAINT [DF_ADUser_userAccountControl] DEFAULT 0,
+	[objectClass] VARCHAR(500),
+	[accountExpires] BIGINT NULL,
+	[lastLogonTimestamp] BIGINT NULL,
+	[pwdLastSet] BIGINT NULL,
+	CONSTRAINT [PK_ADUser] PRIMARY KEY CLUSTERED ([ADUserId] ASC),
+	CONSTRAINT [UQ_ADUser_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)
 )
 
 GO
@@ -40,7 +42,7 @@ CREATE TRIGGER [dbo].[Trigger_ADUser_ADUserUpdated-UPDATE]	ON [dbo].[ADUser]	FOR
 As
 	BEGIN
 		UPDATE
-			[ADUser]
+			[dbo].[ADUser]
 		SET
 			[ADUserUpdated] = GETUTCDATE(),
 			[ADUserUpdatedBy] = SUSER_SNAME()
@@ -60,14 +62,3 @@ CREATE NONCLUSTERED INDEX IX_ADUser_distinguishedName ON [dbo].[ADUser]
 	[distinguishedName] ASC
 )
 GO
-
-CREATE NONCLUSTERED INDEX IX_ADUser_objectGUID ON [dbo].[ADUser]
-(
-	[objectGUID] ASC
-)
-GO
-
-CREATE NONCLUSTERED INDEX [IX_index_ADUser_5_1589580701__K14] ON [dbo].[ADUser]
-(
-	[distinguishedName] ASC
-)WITH (SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF) ON [PRIMARY]

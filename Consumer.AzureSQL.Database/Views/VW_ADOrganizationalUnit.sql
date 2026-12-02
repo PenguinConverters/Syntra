@@ -11,4 +11,4 @@ As
 		*,
 		[ADOrganizationalUnitRowVersion] As [RowVersion]
 	FROM
-		[ADOrganizationalUnit]
+		[dbo].[ADOrganizationalUnit]
