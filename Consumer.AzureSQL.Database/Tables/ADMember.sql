@@ -6,11 +6,11 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADMember]
 (
-	[ADMemberId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADMember_ADMemberId] DEFAULT LOWER(NEWID()),
+	[ADMemberId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_ADMember_ADMemberId] DEFAULT NEWSEQUENTIALID(),
 	[ADMemberIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADMemberUpdated] DATETIME2 NULL CONSTRAINT [DF_ADMember_ADMemberUpdated] DEFAULT GETUTCDATE(),
+	[ADMemberUpdated] DATETIME2 NULL CONSTRAINT [DF_ADMember_ADMemberUpdated] DEFAULT SYSUTCDATETIME(),
 	[ADMemberUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADMember_ADMemberUpdatedBy] DEFAULT SUSER_SNAME(),
-	[ADMemberInserted] DATETIME2 NULL CONSTRAINT [DF_ADMember_ADMemberInserted] DEFAULT GETUTCDATE(),
+	[ADMemberInserted] DATETIME2 NULL CONSTRAINT [DF_ADMember_ADMemberInserted] DEFAULT SYSUTCDATETIME(),
 	[ADMemberInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADMember_ADMemberInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADMemberDeleted] DATETIME2 NULL,
 	[ADMemberRowVersion] ROWVERSION NOT NULL,
@@ -28,19 +28,22 @@ GO
 CREATE TRIGGER [dbo].[Trigger_ADMember_ADMemberUpdated-UPDATE]	ON [dbo].[ADMember]	FOR UPDATE
 As
 	BEGIN
+		SET NOCOUNT ON
+
+		IF NOT EXISTS (SELECT 1 FROM Inserted)
+			RETURN
+
 		UPDATE
-			[dbo].[ADMember]
+			DST
 		SET
-			[ADMemberUpdated] = GETUTCDATE(),
-			[ADMemberUpdatedBy] = SUSER_SNAME()
-		WHERE
-			[ADMemberId] In
-			(
-				SELECT DISTINCT
-						[ADMemberId]
-				FROM
-						Inserted
-			)
+			DST.[ADMemberUpdated] = SYSUTCDATETIME(),
+			DST.[ADMemberUpdatedBy] = SUSER_SNAME()
+		FROM
+			[dbo].[ADMember] DST
+		JOIN
+			Inserted SRC
+		ON
+			SRC.[ADMemberId] = DST.[ADMemberId]
 	END
 GO
 

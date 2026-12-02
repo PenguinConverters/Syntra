@@ -80,7 +80,7 @@ As
 		MBR.[msDS-PrincipalName] As [memberNTLogonName],
 		MBR.[objectClass] As [memberObjectClass],
 		MBR.[DomainFQDN] As [memberDomainFQDN],
-		CAST(PAR.[Path] + REL.[ADMemberId] As VARCHAR(1700)),
+		CAST(PAR.[Path] + CAST(REL.[ADMemberId] As VARCHAR(36)) As VARCHAR(1700)),
 		PAR.[Index] + 1
 	FROM
 		EMembers PAR
@@ -93,7 +93,7 @@ As
 	ON
 		REL.[memberDistinguishedName] = MBR.[distinguishedName]
 	WHERE
-		PAR.[Path] NOT LIKE '%' + REL.[ADMemberId] + '%'
+		PAR.[Path] NOT LIKE '%' + CAST(REL.[ADMemberId] As VARCHAR(36)) + '%'
 )
 
 SELECT

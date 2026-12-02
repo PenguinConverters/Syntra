@@ -6,11 +6,11 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADComputer]
 (
-	[ADComputerId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADComputer_ADComputerId] DEFAULT LOWER(NEWID()),
+	[ADComputerId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_ADComputer_ADComputerId] DEFAULT NEWSEQUENTIALID(),
 	[ADComputerIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADComputerUpdated] DATETIME2 NULL CONSTRAINT [DF_ADComputer_ADComputerUpdated] DEFAULT GETUTCDATE(),
+	[ADComputerUpdated] DATETIME2 NULL CONSTRAINT [DF_ADComputer_ADComputerUpdated] DEFAULT SYSUTCDATETIME(),
 	[ADComputerUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADComputer_ADComputerUpdatedBy] DEFAULT SUSER_SNAME(),
-	[ADComputerInserted] DATETIME2 NULL CONSTRAINT [DF_ADComputer_ADComputerInserted] DEFAULT GETUTCDATE(),
+	[ADComputerInserted] DATETIME2 NULL CONSTRAINT [DF_ADComputer_ADComputerInserted] DEFAULT SYSUTCDATETIME(),
 	[ADComputerInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADComputer_ADComputerInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADComputerDeleted] DATETIME2 NULL,
 	[ADComputerRowVersion] ROWVERSION NOT NULL,
@@ -36,19 +36,22 @@ GO
 CREATE TRIGGER [dbo].[Trigger_ADComputer_ADComputerUpdated-UPDATE]	ON [dbo].[ADComputer]	FOR UPDATE
 As
 	BEGIN
+		SET NOCOUNT ON
+
+		IF NOT EXISTS (SELECT 1 FROM Inserted)
+			RETURN
+
 		UPDATE
-			[dbo].[ADComputer]
+			DST
 		SET
-			[ADComputerUpdated] = GETUTCDATE(),
-			[ADComputerUpdatedBy] = SUSER_SNAME()
-		WHERE
-			[ADComputerId] In
-			(
-				SELECT DISTINCT
-						[ADComputerId]
-				FROM
-						Inserted
-			)
+			DST.[ADComputerUpdated] = SYSUTCDATETIME(),
+			DST.[ADComputerUpdatedBy] = SUSER_SNAME()
+		FROM
+			[dbo].[ADComputer] DST
+		JOIN
+			Inserted SRC
+		ON
+			SRC.[ADComputerId] = DST.[ADComputerId]
 	END
 GO
 

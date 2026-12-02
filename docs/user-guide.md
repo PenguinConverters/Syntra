@@ -125,7 +125,11 @@ column whose value is something else - another property, a composed text or a co
 values, placeholders and nested levels are written is described once, for every connector, in
 [configuration-mapping.md](configuration-mapping.md).
 `BatchSize` is the number of rows applied per `MERGE`; above roughly 3,000 rows SQL Server
-locks the whole table for the duration of a batch instead of the rows written.
+locks the whole table for the duration of a batch instead of the rows written. A batch holds
+each key once: an entity whose key is already in the batch replaces the earlier one, keys being
+compared as the collation of their column compares them. The `MERGE` is compiled for the first
+batch and that plan is kept for the rest of the run (`OPTION (KEEPFIXED PLAN)`), so a larger
+batch is not needed to save compilations.
 
 A full synchronization can also remove the rows the source no longer returns:
 

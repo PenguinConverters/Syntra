@@ -1,4 +1,4 @@
-﻿CREATE FUNCTION [dbo].[FN_D0ViewTables]
+﻿CREATE FUNCTION [dbo].[FN_S1ViewTables]
 (
 	@ViewName VARCHAR(128)
 )

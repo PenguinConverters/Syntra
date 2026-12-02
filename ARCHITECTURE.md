@@ -195,7 +195,7 @@ and [docs/api-database-objects.md](docs/api-database-objects.md).
 ## Database Schema
 
 ### Naming Conventions
-- Primary Key: `{TableName}Id` (UNIQUEIDENTIFIER, DEFAULT NEWID())
+- Primary Key: `{TableName}Id` (UNIQUEIDENTIFIER, DEFAULT NEWSEQUENTIALID())
 - Identity: `{TableName}Identity` (INT IDENTITY)
 - Audit: `{TableName}Inserted`, `{TableName}InsertedBy`, `{TableName}Updated`, `{TableName}UpdatedBy`
 - Soft Delete: `{TableName}Deleted` (DATETIME2 NULL)

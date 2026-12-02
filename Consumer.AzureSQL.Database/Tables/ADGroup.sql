@@ -6,11 +6,11 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADGroup]
 (
-	[ADGroupId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADGroup_ADGroupId] DEFAULT LOWER(NEWID()),
+	[ADGroupId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_ADGroup_ADGroupId] DEFAULT NEWSEQUENTIALID(),
 	[ADGroupIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADGroupUpdated] DATETIME2 NULL CONSTRAINT [DF_ADGroup_ADGroupUpdated] DEFAULT GETUTCDATE(),
+	[ADGroupUpdated] DATETIME2 NULL CONSTRAINT [DF_ADGroup_ADGroupUpdated] DEFAULT SYSUTCDATETIME(),
 	[ADGroupUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroup_ADGroupUpdatedBy] DEFAULT SUSER_SNAME(),
-	[ADGroupInserted] DATETIME2 NULL CONSTRAINT [DF_ADGroup_ADGroupInserted] DEFAULT GETUTCDATE(),
+	[ADGroupInserted] DATETIME2 NULL CONSTRAINT [DF_ADGroup_ADGroupInserted] DEFAULT SYSUTCDATETIME(),
 	[ADGroupInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroup_ADGroupInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADGroupDeleted] DATETIME2 NULL,
 	[ADGroupRowVersion] ROWVERSION NOT NULL,
@@ -35,19 +35,22 @@ GO
 CREATE TRIGGER [dbo].[Trigger_ADGroup_ADGroupUpdated-UPDATE]	ON [dbo].[ADGroup]	FOR UPDATE
 As
 	BEGIN
+		SET NOCOUNT ON
+
+		IF NOT EXISTS (SELECT 1 FROM Inserted)
+			RETURN
+
 		UPDATE
-			[dbo].[ADGroup]
+			DST
 		SET
-			[ADGroupUpdated] = GETUTCDATE(),
-			[ADGroupUpdatedBy] = SUSER_SNAME()
-		WHERE
-			[ADGroupId] In
-			(
-				SELECT DISTINCT
-						[ADGroupId]
-				FROM
-						Inserted
-			)
+			DST.[ADGroupUpdated] = SYSUTCDATETIME(),
+			DST.[ADGroupUpdatedBy] = SUSER_SNAME()
+		FROM
+			[dbo].[ADGroup] DST
+		JOIN
+			Inserted SRC
+		ON
+			SRC.[ADGroupId] = DST.[ADGroupId]
 	END
 GO
 

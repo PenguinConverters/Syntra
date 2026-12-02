@@ -54,22 +54,22 @@ Future extensions should use new prefixes (e.g., `C0` for compliance, `A0` for a
 
 | Column | Type | Default | Purpose |
 |--------|------|---------|---------|
-| `{Table}Id` | `UNIQUEIDENTIFIER` | `NEWID()` | Primary key |
+| `{Table}Id` | `UNIQUEIDENTIFIER` | `NEWSEQUENTIALID()` | Primary key, clustered; sequential so rows are appended |
 | `{Table}Identity` | `INT IDENTITY(0,1)` | Auto-increment | Sequential identifier |
-| `{Table}Inserted` | `DATETIME2` | `GETUTCDATE()` | Record creation timestamp |
+| `{Table}Inserted` | `DATETIME2` | `SYSUTCDATETIME()` | Record creation timestamp |
 | `{Table}InsertedBy` | `VARCHAR(128)` | `SUSER_SNAME()` | Creator identity |
-| `{Table}Updated` | `DATETIME2` | `GETUTCDATE()` | Last modification timestamp |
+| `{Table}Updated` | `DATETIME2` | `SYSUTCDATETIME()` | Last modification timestamp |
 | `{Table}UpdatedBy` | `VARCHAR(128)` | `SUSER_SNAME()` | Last modifier identity |
 | `{Table}Deleted` | `DATETIME2 NULL` | `NULL` | Soft-delete timestamp (NULL = active) |
 | `{Table}RowVersion` | `ROWVERSION` | Auto | Concurrency control |
 
 **Example for `S1Transaction`:**
 ```sql
-[S1TransactionId]         UNIQUEIDENTIFIER NOT NULL DEFAULT NEWID() PRIMARY KEY,
+[S1TransactionId]         UNIQUEIDENTIFIER NOT NULL DEFAULT NEWSEQUENTIALID() PRIMARY KEY,
 [S1TransactionIdentity]   INT IDENTITY(0,1) NOT NULL,
-[S1TransactionInserted]   DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+[S1TransactionInserted]   DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
 [S1TransactionInsertedBy] VARCHAR(128) NOT NULL DEFAULT SUSER_SNAME(),
-[S1TransactionUpdated]    DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+[S1TransactionUpdated]    DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
 [S1TransactionUpdatedBy]  VARCHAR(128) NOT NULL DEFAULT SUSER_SNAME(),
 [S1TransactionDeleted]    DATETIME2 NULL,
 [S1TransactionRowVersion] ROWVERSION NOT NULL
@@ -88,7 +88,7 @@ spells it:
 
 | Column | Type | Purpose |
 |--------|------|---------|
-| `{Table}Id` | `VARCHAR(36)` | Internal primary key the database generates (`DEFAULT LOWER(NEWID())`) |
+| `{Table}Id` | `UNIQUEIDENTIFIER` | Internal primary key the database generates (`DEFAULT NEWSEQUENTIALID()`) |
 | `{Table}Identity` … `{Table}RowVersion` | See above | Standard columns, maintained by the database |
 | `{property1..N}` | Various | Source properties, the anchor among them |
 
@@ -102,11 +102,11 @@ Constraints are named, so that every deployment produces the same names:
 |------------|------|---------|
 | Internal primary key | `PK_{Table}` | `CONSTRAINT [PK_ADUser] PRIMARY KEY CLUSTERED ([ADUserId] ASC)` |
 | Anchor | `UQ_{Table}_{Column[_Column]}` | `CONSTRAINT [UQ_ADUser_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)` |
-| Default | `DF_{Table}_{Column}` | `CONSTRAINT [DF_ADUser_ADUserUpdated] DEFAULT GETUTCDATE()` |
+| Default | `DF_{Table}_{Column}` | `CONSTRAINT [DF_ADUser_ADUserUpdated] DEFAULT SYSUTCDATETIME()` |
 | Other index | `IX_{Table}_{Column}` | `IX_ADUser_distinguishedName` |
 
 Each table comes with two default views: `VW_{Table}`, the base view that adds `RowVersion`, and
-`VA_{Table}`, its active rows (`{Table}Deleted Is NULL`). `FN_D0GenerateTableScript(@TableName,
+`VA_{Table}`, its active rows (`{Table}Deleted Is NULL`). `FN_S1GenerateTableScript(@TableName,
 @Anchor)` returns this default structure as scripts: the table with its standard columns and
 internal primary key, the update trigger, both views, and - once the anchor columns exist - the
 unique constraint on the anchor.
@@ -124,12 +124,20 @@ CREATE TRIGGER [dbo].[Trigger_S1Transaction_S1TransactionUpdated-UPDATE]
     ON [dbo].[S1Transaction]
     AFTER UPDATE
     AS BEGIN
-        UPDATE [dbo].[S1Transaction]
-        SET [S1TransactionUpdated] = GETUTCDATE(),
-            [S1TransactionUpdatedBy] = SUSER_SNAME()
-        WHERE [S1TransactionId] IN (SELECT DISTINCT [S1TransactionId] FROM Inserted)
+        SET NOCOUNT ON
+        IF NOT EXISTS (SELECT 1 FROM Inserted)
+            RETURN
+        UPDATE DST
+        SET DST.[S1TransactionUpdated] = SYSUTCDATETIME(),
+            DST.[S1TransactionUpdatedBy] = SUSER_SNAME()
+        FROM [dbo].[S1Transaction] DST
+        JOIN Inserted SRC ON SRC.[S1TransactionId] = DST.[S1TransactionId]
     END
 ```
+
+The trigger returns at once for an update that touched no row - a `MERGE` with an update branch
+fires it for every batch, changed rows or not - and stamps the touched rows through a join on the
+key. Timestamps use `SYSUTCDATETIME()`, which returns `DATETIME2` and needs no conversion.
 
 ### View Naming
 

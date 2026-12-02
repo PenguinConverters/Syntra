@@ -1,4 +1,6 @@
 using System.Data;
+using System.Globalization;
+using System.Text;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Syntra.Core.Entities;
@@ -136,9 +138,10 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     private DataTable? _batch;
 
     /// <summary>
-    /// The arrival number given to the most recently buffered row.
+    /// The buffered row of every primary key in the current batch, by the key as the target
+    /// compares it.
     /// </summary>
-    private long _sequence;
+    private readonly Dictionary<string, DataRow> _batchRows = new Dictionary<string, DataRow>(StringComparer.Ordinal);
 
     /// <summary>
     /// The number of rows staged during the run.
@@ -408,7 +411,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             await PrepareReconciliationAsync(synchronizationName, targetSchema, cancellationToken).ConfigureAwait(false);
 
         _batch = CreateBatchTable();
-        _sequence = 0;
+        _batchRows.Clear();
 
         Logger.LogDebug(
             "Staging table '{Staging}' prepared for {Target} with {Columns} column(s), {Deletes}.",
@@ -775,7 +778,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     /// </summary>
     /// <returns>
     /// An empty table with one column per staged data column, typed as the target stores it,
-    /// followed by the deletion flag and the arrival sequence.
+    /// followed by the deletion flag.
     /// </returns>
     private DataTable CreateBatchTable()
     {
@@ -785,7 +788,6 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             table.Columns.Add(_columns[i].Name, _columnTypes[i]);
 
         table.Columns.Add(SqlStatementBuilder.DeletedFlagColumn, typeof(bool));
-        table.Columns.Add(SqlStatementBuilder.SequenceColumn, typeof(long));
 
         return table;
     }
@@ -796,13 +798,15 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     /// <remarks>
     /// An entity the source reports as deleted is staged with its primary key only. An entity
     /// whose primary key is missing, or one of whose values cannot be converted to the type of
-    /// its column, is left out, logged and recorded as an error.
+    /// its column, is left out, logged and recorded as an error. An entity whose primary key is
+    /// already buffered replaces the buffered row, so a batch holds the last state of each key
+    /// once.
     /// </remarks>
     /// <param name="entity">The entity to stage.</param>
     private void AppendToBatch(IEntity entity)
     {
         bool isDeleted = entity.State == EntityState.Deleted;
-        object[] values = new object[_columns.Count + 2];
+        object[] values = new object[_columns.Count + 1];
 
         for (int i = 0; i < _columns.Count; i++)
         {
@@ -833,9 +837,59 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         }
 
         values[_columns.Count] = isDeleted;
-        values[_columns.Count + 1] = ++_sequence;
 
-        _batch!.Rows.Add(values);
+        string key = BuildBatchKey(values);
+
+        if (_batchRows.TryGetValue(key, out DataRow? buffered))
+        {
+            buffered.ItemArray = values;
+            return;
+        }
+
+        _batchRows.Add(key, _batch!.Rows.Add(values));
+    }
+
+    /// <summary>
+    /// Renders the primary key of a staging row as the target compares it.
+    /// </summary>
+    /// <remarks>
+    /// Character values lose their trailing spaces, which the server ignores when it compares
+    /// them, and are folded to upper case when the collation of their column ignores case.
+    /// Binary values are rendered as hexadecimal, every other value in the invariant culture.
+    /// Each part is prefixed with its length so that no two keys render alike.
+    /// </remarks>
+    /// <param name="values">The values of the staging row.</param>
+    /// <returns>The text identifying the key within a batch.</returns>
+    private string BuildBatchKey(object[] values)
+    {
+        StringBuilder key = new StringBuilder();
+
+        foreach (int ordinal in _keyOrdinals)
+        {
+            string part = values[ordinal] switch
+            {
+                string text when IsCaseInsensitive(_columns[ordinal].Collation) => text.TrimEnd(' ').ToUpperInvariant(),
+                string text => text.TrimEnd(' '),
+                byte[] bytes => Convert.ToHexString(bytes),
+                DateTime dateTime => dateTime.ToString("O", CultureInfo.InvariantCulture),
+                DateTimeOffset dateTimeOffset => dateTimeOffset.ToString("O", CultureInfo.InvariantCulture),
+                object value => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty
+            };
+
+            key.Append(part.Length.ToString(CultureInfo.InvariantCulture)).Append(':').Append(part);
+        }
+
+        return key.ToString();
+    }
+
+    /// <summary>
+    /// Determines whether a collation compares characters without regard to case.
+    /// </summary>
+    /// <param name="collation">The collation name, or <c>null</c> for a type without one.</param>
+    /// <returns><c>true</c> when the name marks the collation case-insensitive.</returns>
+    private static bool IsCaseInsensitive(string? collation)
+    {
+        return collation is not null && collation.Contains("_CI", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -886,6 +940,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             cancellationToken).ConfigureAwait(false);
 
         _batch.Clear();
+        _batchRows.Clear();
         _rowsStaged += rows;
         _rowsAffected += affected;
         _batchesMerged++;
