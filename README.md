@@ -92,6 +92,7 @@ dotnet run --project Host.Console/ -- --configuration=config.yaml --schema
 - [Hosting the API](docs/api-hosting.md) - Entra on-behalf-of, Kerberos delegation, checking a deployment
 - [Database Objects for the API](docs/api-database-objects.md) - Writing views, functions and procedures the API serves
 - [Schema Designer](docs/schema-designer.md) - Finding out what a source delivers and which table fits it
+- [Sample Jobs](samples/README.md) - Complete job configurations to test with and to start a production job from
 - [Connector Development](docs/connector-development.md) - Building new connectors
 
 - [Contributing](.github/CONTRIBUTING.md) - Build instructions, coding standards, pull request process
