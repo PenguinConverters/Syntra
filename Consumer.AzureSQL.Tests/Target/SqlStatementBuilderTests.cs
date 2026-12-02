@@ -220,24 +220,27 @@ public class SqlStatementBuilderTests
 
     /// <summary>
     /// The source is the staging table as it is, and the plan compiled for the first batch is
-    /// kept for the following ones.
+    /// kept for the following ones only when asked to.
     /// </summary>
-    [Test]
-    public void BuildMerge_ReadsStagingTableAndKeepsItsPlan()
+    /// <param name="keepPlan">Whether the plan is kept for the run.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void BuildMerge_ReadsStagingTableAndKeepsItsPlanOnRequest(bool keepPlan)
     {
         //Arrange
         List<TargetColumn> columns = new List<TargetColumn> { Column("Id", "INT"), Column("Name", "NVARCHAR") };
 
         //Act
         string sql = SqlStatementBuilder.BuildMerge(
-            "[dbo].[Users]", "#S1_Users", columns, new List<string> { "Id" }, null);
+            "[dbo].[Users]", "#S1_Users", columns, new List<string> { "Id" }, null, keepPlan);
 
         //Assert
         Assert.Multiple(() =>
         {
             Assert.That(Flat(sql), Does.Contain("USING [#S1_Users] SRC ON"));
             Assert.That(Flat(sql), Does.Not.Contain("ROW_NUMBER"));
-            Assert.That(Flat(sql), Does.EndWith("OPTION (KEEPFIXED PLAN);"));
+            Assert.That(Flat(sql).EndsWith("VALUES (SRC.[Id], SRC.[Name]) OPTION (KEEPFIXED PLAN);"), Is.EqualTo(keepPlan));
+            Assert.That(Flat(sql).EndsWith("VALUES (SRC.[Id], SRC.[Name]);"), Is.EqualTo(!keepPlan));
         });
     }
 
@@ -266,7 +269,7 @@ public class SqlStatementBuilderTests
             Assert.That(Flat(sql), Does.Contain(
                 "(EXISTS (SELECT CAST(SRC.[Name] AS VARBINARY(MAX)), SRC.[Age] " +
                 "EXCEPT SELECT CAST(DST.[Name] AS VARBINARY(MAX)), DST.[Age])) THEN UPDATE SET DST.[Name] = SRC.[Name], DST.[Age] = SRC.[Age] WHEN NOT"));
-            Assert.That(Flat(sql), Does.EndWith("VALUES (SRC.[Id], SRC.[Name], SRC.[Age]) OPTION (KEEPFIXED PLAN);"));
+            Assert.That(Flat(sql), Does.EndWith("VALUES (SRC.[Id], SRC.[Name], SRC.[Age]);"));
             Assert.That(Flat(sql), Does.Not.Contain("DST.[Id] = SRC.[Id],"));
             Assert.That(Flat(sql), Does.Contain("WHEN NOT MATCHED BY TARGET AND (SRC.[__S1Deleted] = 0) THEN INSERT ([Id], [Name], [Age]) VALUES"));
             Assert.That(Flat(sql), Does.Contain("INSERT ([Id], [Name], [Age])"));

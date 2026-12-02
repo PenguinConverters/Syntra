@@ -84,6 +84,20 @@ internal static class SqlStatementBuilder
         """;
 
     /// <summary>
+    /// Query reading the number of rows of the table named by <c>@TableName</c> from the catalog,
+    /// without reading the table.
+    /// </summary>
+    private const string TargetRowCountQuery = """
+        SELECT
+            CAST(ISNULL(SUM(PAR.[rows]), 0) As BIGINT) As [Rows]
+        FROM
+            [sys].[partitions] PAR
+        WHERE
+            PAR.[object_id] = OBJECT_ID(@TableName)
+            AND PAR.[index_id] IN (0, 1);
+        """;
+
+    /// <summary>
     /// Query reading the key columns of every usable unique index of the table named by
     /// <c>@TableName</c>.
     /// </summary>
@@ -481,10 +495,13 @@ internal static class SqlStatementBuilder
     /// blocked.
     /// </para>
     /// <para>
-    /// The query hint <c>KEEPFIXED PLAN</c> keeps the plan compiled for the first batch. Every
-    /// batch refills the same staging table, which would otherwise change its statistics past
-    /// the recompile threshold and compile the statement, and refresh those statistics
-    /// synchronously, for every batch again.
+    /// With <paramref name="keepPlan"/> the query hint <c>KEEPFIXED PLAN</c> keeps the plan
+    /// compiled for the first batch. Every batch refills the same staging table, which would
+    /// otherwise change its statistics past the recompile threshold and compile the statement,
+    /// and refresh those statistics synchronously, for every batch again. The hint suits a
+    /// target that is large against a batch, where the plan seeks the staged keys and stays
+    /// right however the target grows. Into an empty or small target the plan reads the whole
+    /// target instead; kept while that target fills, it would read more with every batch.
     /// </para>
     /// </remarks>
     /// <param name="targetObject">The quoted, schema-qualified target table name.</param>
@@ -494,6 +511,7 @@ internal static class SqlStatementBuilder
     /// <param name="softDeleteColumn">
     /// The target column recording a deletion time, or <c>null</c> to delete rows physically.
     /// </param>
+    /// <param name="keepPlan">Whether the plan compiled for the first batch is kept for the run.</param>
     /// <returns>The <c>MERGE</c> statement.</returns>
     /// <exception cref="ArgumentException">
     /// Thrown when no columns or no primary keys are supplied.
@@ -503,7 +521,8 @@ internal static class SqlStatementBuilder
         string tempTableName,
         IReadOnlyList<TargetColumn> columns,
         IReadOnlyList<string> primaryKeys,
-        string? softDeleteColumn)
+        string? softDeleteColumn,
+        bool keepPlan = false)
     {
         if (columns is null || columns.Count == 0)
             throw new ArgumentException("At least one column is required.", nameof(columns));
@@ -540,10 +559,21 @@ internal static class SqlStatementBuilder
                 THEN INSERT
                     ({columnList})
                 VALUES
-                    ({sourceList})
-            OPTION
-                (KEEPFIXED PLAN);
+                    ({sourceList}){(keepPlan ? "\nOPTION\n    (KEEPFIXED PLAN)" : string.Empty)};
             """;
+    }
+
+    /// <summary>
+    /// Returns the query that reads the number of rows of the target table from the catalog.
+    /// </summary>
+    /// <remarks>
+    /// The table is named by the <c>@TableName</c> parameter. The count is the one the catalog
+    /// keeps for the heap or clustered index; the table itself is not read.
+    /// </remarks>
+    /// <returns>The parameterised catalog query.</returns>
+    public static string BuildTargetRowCountQuery()
+    {
+        return TargetRowCountQuery;
     }
 
     /// <summary>

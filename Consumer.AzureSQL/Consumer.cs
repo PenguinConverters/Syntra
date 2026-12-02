@@ -63,6 +63,12 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     /// </summary>
     private const int ReleaseTimeoutSeconds = 30;
 
+    /// <summary>
+    /// How many batches the target must hold at the start of a run for the plan of the first
+    /// batch to be kept for the whole run.
+    /// </summary>
+    private const int KeepPlanBatches = 10;
+
     #endregion
 
     #region Fields
@@ -400,8 +406,17 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             _configuration.CommandTimeoutSeconds,
             cancellationToken).ConfigureAwait(false);
 
+        long targetRows = await ReadTargetRowCountAsync(cancellationToken).ConfigureAwait(false);
+        bool keepPlan = targetRows >= (long)_configuration.BatchSize * KeepPlanBatches;
+
         _mergeStatement = SqlStatementBuilder.BuildMerge(
-            targetObject, _stagingTable, _columns, primaryKeys, softDeleteColumn);
+            targetObject, _stagingTable, _columns, primaryKeys, softDeleteColumn, keepPlan);
+
+        Logger.LogDebug(
+            "Target {Target} holds {Rows} row(s); the merge plan is {Plan}.",
+            targetObject,
+            targetRows,
+            keepPlan ? "compiled once and kept for the run" : "compiled again as the target grows");
 
         _targetObject = targetObject;
         _softDeleteColumn = softDeleteColumn;
@@ -419,6 +434,19 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             targetObject,
             _columns.Count,
             softDeleteColumn is null ? "deletions remove rows" : $"deletions stamp '{softDeleteColumn}'");
+    }
+
+    /// <summary>
+    /// Reads the number of rows of the target table from the database catalog.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The row count the catalog keeps for the table; zero when it reports none.</returns>
+    private async Task<long> ReadTargetRowCountAsync(CancellationToken cancellationToken)
+    {
+        await using SqlCommand command = CreateTableCommand(SqlStatementBuilder.BuildTargetRowCountQuery());
+        object? rows = await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
+
+        return rows is long count ? count : 0;
     }
 
     /// <summary>

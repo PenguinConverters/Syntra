@@ -240,6 +240,39 @@ public class ConsumerIntegrationTests
     }
 
     /// <summary>
+    /// The merge plan is kept for the run only when the target holds ten batches or more at the
+    /// start; a run filling an empty target compiles it again as the target grows.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_MergePlan_IsKeptOnlyForATargetLargerThanTenBatches()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Kept (Id INT NOT NULL PRIMARY KEY, Name NVARCHAR(50) NULL);");
+        Configuration configuration = Configure("Kept", "Tests.Kept", new[] { "Id" }, "Id", "Name");
+        configuration.BatchSize = 2;
+        IEntity[] entities = Enumerable.Range(1, 20)
+            .Select(number => Entity(("Id", number), ("Name", "n" + number)))
+            .ToArray();
+
+        //Act
+        await RunAsync(configuration, entities);
+        List<string> firstRun = _logger.Messages(LogLevel.Debug).Where(message => message.Contains("merge plan")).ToList();
+        await RunAsync(configuration, entities);
+        List<string> bothRuns = _logger.Messages(LogLevel.Debug).Where(message => message.Contains("merge plan")).ToList();
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(firstRun, Has.Count.EqualTo(1));
+            Assert.That(firstRun[0], Does.Contain("holds 0 row(s)").And.Contain("compiled again as the target grows"));
+            Assert.That(bothRuns, Has.Count.EqualTo(2));
+            Assert.That(bothRuns[1], Does.Contain("holds 20 row(s)").And.Contain("compiled once and kept for the run"));
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Kept"), Is.EqualTo(20));
+        });
+    }
+
+    /// <summary>
     /// With a soft-delete column a deletion stamps the row once, keeps its data, and a
     /// reappearing entity clears the stamp.
     /// </summary>
