@@ -121,7 +121,7 @@ As
 		GRP.[msDS-PrincipalName] As [groupNTLogonName],
 		GRP.[objectClass] As [groupObjectClass],
 		GRP.[ADGroupDomainFQDN] As [groupDomainFQDN],
-		CAST(PAR.[Path] + MBR.[ADMemberId] As VARCHAR(1700)),
+		CAST(PAR.[Path] + CAST(MBR.[ADMemberId] As VARCHAR(36)) As VARCHAR(1700)),
 		PAR.[Index] + 1
 	FROM
 		[Membership] MBR WITH (NOLOCK)
@@ -134,7 +134,7 @@ As
 	ON
 		MBR.[groupObjectGUID] = GRP.[objectGUID]
 	WHERE
-		PAR.[Path] NOT LIKE '%' + MBR.[ADMemberId] + '%'
+		PAR.[Path] NOT LIKE '%' + CAST(MBR.[ADMemberId] As VARCHAR(36)) + '%'
 )
 
 SELECT

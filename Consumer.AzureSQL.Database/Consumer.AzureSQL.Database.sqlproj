@@ -81,8 +81,8 @@
     <Build Include="Functions\Scalar-valued\FN_UTCDateTimeToISO8601.sql" />
     <Build Include="Functions\Table-Valued\FN_ADGroup_Members.sql" />
     <Build Include="Functions\Table-Valued\FN_ADUser_Membership.sql" />
-    <Build Include="Functions\Table-Valued\FN_D0GenerateTableScript.sql" />
-    <Build Include="Functions\Table-Valued\FN_D0ViewTables.sql" />
+    <Build Include="Functions\Table-Valued\FN_S1GenerateTableScript.sql" />
+    <Build Include="Functions\Table-Valued\FN_S1ViewTables.sql" />
     <Build Include="Functions\Table-Valued\FN_IPv4NetworkToIPv4AndMask.sql" />
     <Build Include="Functions\Table-Valued\FN_NStringSplit.sql" />
     <Build Include="Functions\Table-Valued\FN_StringSplit.sql" />

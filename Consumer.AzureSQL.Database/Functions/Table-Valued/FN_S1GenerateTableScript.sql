@@ -1,4 +1,4 @@
-﻿CREATE FUNCTION [dbo].[FN_D0GenerateTableScript]
+﻿CREATE FUNCTION [dbo].[FN_S1GenerateTableScript]
 (
 	@TableName VARCHAR(128),
 	@Anchor VARCHAR(1000)
@@ -19,7 +19,8 @@ AS
 -- Description:			Generates the default structure of a
 --						synchronised entity table: the table with
 --						its standard columns, the trigger that keeps
---						the update stamp, the base view [VW_] and
+--						the update stamp of the rows an update
+--						touched, the base view [VW_] and
 --						the view of active rows [VA_].
 --						[TableName]Id is the internal primary key.
 --						@Anchor names the column or columns, comma
@@ -36,11 +37,11 @@ BEGIN
 CONCAT(
 'CREATE TABLE [dbo].', QUOTENAME(@TableName), '
 (
-	', QUOTENAME(@TableName + 'Id'), ' VARCHAR(36) NOT NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'Id'), ' DEFAULT LOWER(NEWID()),
+	', QUOTENAME(@TableName + 'Id'), ' UNIQUEIDENTIFIER NOT NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'Id'), ' DEFAULT NEWSEQUENTIALID(),
 	', QUOTENAME(@TableName + 'Identity'), ' INT IDENTITY(0, 1) NOT NULL,
-	', QUOTENAME(@TableName + 'Updated'), ' DATETIME2 NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'Updated'), ' DEFAULT GETUTCDATE(),
+	', QUOTENAME(@TableName + 'Updated'), ' DATETIME2 NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'Updated'), ' DEFAULT SYSUTCDATETIME(),
 	', QUOTENAME(@TableName + 'UpdatedBy'), ' VARCHAR(200) NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'UpdatedBy'), ' DEFAULT SUSER_SNAME(),
-	', QUOTENAME(@TableName + 'Inserted'), ' DATETIME2 NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'Inserted'), ' DEFAULT GETUTCDATE(),
+	', QUOTENAME(@TableName + 'Inserted'), ' DATETIME2 NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'Inserted'), ' DEFAULT SYSUTCDATETIME(),
 	', QUOTENAME(@TableName + 'InsertedBy'), ' VARCHAR(200) NULL CONSTRAINT ', QUOTENAME('DF_' + @TableName + '_' + @TableName + 'InsertedBy'), ' DEFAULT SUSER_SNAME(),
 	', QUOTENAME(@TableName + 'Deleted'), ' DATETIME2 NULL,
 	', QUOTENAME(@TableName + 'RowVersion'), ' ROWVERSION NOT NULL,
@@ -53,19 +54,22 @@ CONCAT(
 '	ON [dbo].', QUOTENAME(@TableName),'	FOR UPDATE
 As
 	BEGIN
+		SET NOCOUNT ON
+
+		IF NOT EXISTS (SELECT 1 FROM Inserted)
+			RETURN
+
 		UPDATE
-			[dbo].',	QUOTENAME(@TableName), '
+			DST
 		SET
-			', QUOTENAME(@TableName + 'Updated'), ' = GETUTCDATE(),
-			', QUOTENAME(@TableName + 'UpdatedBy'), ' = SUSER_SNAME()
-		WHERE
-			', QUOTENAME(@TableName + 'Id'), ' In
-			(
-				SELECT DISTINCT
-						', QUOTENAME(@TableName + 'Id'),'
-				FROM
-						Inserted
-			)
+			DST.', QUOTENAME(@TableName + 'Updated'), ' = SYSUTCDATETIME(),
+			DST.', QUOTENAME(@TableName + 'UpdatedBy'), ' = SUSER_SNAME()
+		FROM
+			[dbo].', QUOTENAME(@TableName), ' DST
+		JOIN
+			Inserted SRC
+		ON
+			SRC.', QUOTENAME(@TableName + 'Id'), ' = DST.', QUOTENAME(@TableName + 'Id'), '
 	END
 GO') As [TriggerScript],
 

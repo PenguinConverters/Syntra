@@ -148,7 +148,7 @@ public class SqlStatementBuilderTests
 
     /// <summary>
     /// Every staged column is nullable and carries the target's type and collation, and the
-    /// control columns follow.
+    /// deletion flag follows.
     /// </summary>
     [Test]
     public void BuildCreateTempTable_MirrorsTypesAndCollations()
@@ -169,8 +169,8 @@ public class SqlStatementBuilderTests
             Assert.That(Flat(sql), Does.StartWith("CREATE TABLE [#S1_Users] ( [Id] UNIQUEIDENTIFIER NULL,"));
             Assert.That(Flat(sql), Does.Contain("[Id] UNIQUEIDENTIFIER NULL,"));
             Assert.That(Flat(sql), Does.Contain("[Na]]me] NVARCHAR(50) COLLATE Latin1_General_100_CS_AS NULL,"));
-            Assert.That(Flat(sql), Does.Contain("[__S1Deleted] BIT NOT NULL,"));
-            Assert.That(Flat(sql), Does.Contain("[__S1Sequence] BIGINT NOT NULL"));
+            Assert.That(Flat(sql), Does.EndWith("[__S1Deleted] BIT NOT NULL );"));
+            Assert.That(Flat(sql), Does.Not.Contain("__S1Sequence"));
         });
     }
 
@@ -212,30 +212,35 @@ public class SqlStatementBuilderTests
         //Assert
         Assert.Multiple(() =>
         {
-            Assert.That(Flat(sql), Does.StartWith("MERGE INTO [dbo].[Users] DST USING ("));
+            Assert.That(Flat(sql), Does.StartWith("MERGE INTO [dbo].[Users] DST USING [#S1_Users] SRC ON"));
             Assert.That(Flat(sql), Does.Contain("ON (DST.[TenantId] = SRC.[TenantId] AND DST.[Name] = SRC.[Name])"));
             Assert.That(Flat(sql), Does.Not.Contain("WITH ("));
         });
     }
 
     /// <summary>
-    /// The source is reduced to the latest staged row per primary key.
+    /// The source is the staging table as it is, and the plan compiled for the first batch is
+    /// kept for the following ones only when asked to.
     /// </summary>
-    [Test]
-    public void BuildMerge_SourceKeepsLatestRowPerKey()
+    /// <param name="keepPlan">Whether the plan is kept for the run.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void BuildMerge_ReadsStagingTableAndKeepsItsPlanOnRequest(bool keepPlan)
     {
         //Arrange
         List<TargetColumn> columns = new List<TargetColumn> { Column("Id", "INT"), Column("Name", "NVARCHAR") };
 
         //Act
         string sql = SqlStatementBuilder.BuildMerge(
-            "[dbo].[Users]", "#S1_Users", columns, new List<string> { "Id" }, null);
+            "[dbo].[Users]", "#S1_Users", columns, new List<string> { "Id" }, null, keepPlan);
 
         //Assert
         Assert.Multiple(() =>
         {
-            Assert.That(Flat(sql), Does.Contain("ROW_NUMBER() OVER (PARTITION BY [Id] ORDER BY [__S1Sequence] DESC)"));
-            Assert.That(Flat(sql), Does.Contain("WHERE STG.[__S1Rank] = 1"));
+            Assert.That(Flat(sql), Does.Contain("USING [#S1_Users] SRC ON"));
+            Assert.That(Flat(sql), Does.Not.Contain("ROW_NUMBER"));
+            Assert.That(Flat(sql).EndsWith("VALUES (SRC.[Id], SRC.[Name]) OPTION (KEEPFIXED PLAN);"), Is.EqualTo(keepPlan));
+            Assert.That(Flat(sql).EndsWith("VALUES (SRC.[Id], SRC.[Name]);"), Is.EqualTo(!keepPlan));
         });
     }
 
@@ -354,6 +359,33 @@ public class SqlStatementBuilderTests
     {
         //Arrange
         List<TargetColumn> columns = new List<TargetColumn> { Column("Id", "INT"), Column("Data", baseType) };
+
+        //Act
+        string sql = SqlStatementBuilder.BuildMerge(
+            "[dbo].[Users]", "#S1_Users", columns, new List<string> { "Id" }, null);
+
+        //Assert
+        Assert.That(Flat(sql), Does.Contain(expected));
+    }
+
+    /// <summary>
+    /// A character column of a fixed length is compared as a binary value of its byte length.
+    /// </summary>
+    /// <param name="baseType">The system type of the compared column.</param>
+    /// <param name="maxLength">The byte length the catalog reports; -1 for MAX.</param>
+    /// <param name="expected">The expression expected for the source side.</param>
+    [TestCase("VARCHAR", (short)256, "CAST(SRC.[Data] AS VARBINARY(256))")]
+    [TestCase("NVARCHAR", (short)640, "CAST(SRC.[Data] AS VARBINARY(640))")]
+    [TestCase("CHAR", (short)10, "CAST(SRC.[Data] AS VARBINARY(10))")]
+    [TestCase("NVARCHAR", (short)-1, "CAST(SRC.[Data] AS VARBINARY(MAX))")]
+    public void BuildMerge_ChangeDetection_SizesBinaryByColumnLength(string baseType, short maxLength, string expected)
+    {
+        //Arrange
+        List<TargetColumn> columns = new List<TargetColumn>
+        {
+            Column("Id", "INT"),
+            new TargetColumn("Data", baseType, baseType, null, maxLength)
+        };
 
         //Act
         string sql = SqlStatementBuilder.BuildMerge(
@@ -526,10 +558,10 @@ public class SqlStatementBuilderTests
     }
 
     /// <summary>
-    /// Only keys whose latest staged row is not a deletion are recorded as seen.
+    /// Only keys whose staged row is not a deletion are recorded as seen.
     /// </summary>
     [Test]
-    public void BuildInsertKeys_RecordsLatestNonDeletedKeys()
+    public void BuildInsertKeys_RecordsNonDeletedKeys()
     {
         //Arrange
 
@@ -537,11 +569,7 @@ public class SqlStatementBuilderTests
         string sql = Flat(SqlStatementBuilder.BuildInsertKeys("#S1_Users_K", "#S1_Users", new List<string> { "Id" }));
 
         //Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(sql, Does.StartWith("INSERT INTO [#S1_Users_K] ([Id]) SELECT [Id] FROM ("));
-            Assert.That(sql, Does.EndWith("WHERE STG.[__S1Rank] = 1 AND STG.[__S1Deleted] = 0;"));
-        });
+        Assert.That(sql, Is.EqualTo("INSERT INTO [#S1_Users_K] ([Id]) SELECT [Id] FROM [#S1_Users] WHERE [__S1Deleted] = 0;"));
     }
 
     /// <summary>

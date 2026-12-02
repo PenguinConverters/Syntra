@@ -209,6 +209,70 @@ public class ConsumerIntegrationTests
     }
 
     /// <summary>
+    /// Character keys the collation of their column holds equal, differing only in case or in
+    /// trailing spaces, are one key within a batch, and the last of them wins.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_KeysEqualUnderCollationInOneBatch_LastStateWins()
+    {
+        //Arrange
+        ExecuteOnDatabase("""
+            CREATE TABLE dbo.Folded (
+                Login NVARCHAR(50) COLLATE Latin1_General_100_CI_AS NOT NULL PRIMARY KEY,
+                Name NVARCHAR(50) NULL);
+            """);
+        Configuration configuration = Configure("Folded", "Tests.Folded", new[] { "Login" }, "Login", "Name");
+
+        //Act
+        Consumer consumer = await RunAsync(configuration,
+            Entity(("Login", "ada"), ("Name", "first")),
+            Entity(("Login", "ADA "), ("Name", "second")),
+            Entity(("Login", "bob"), ("Name", "other")));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Folded"), Is.EqualTo(2));
+            Assert.That(Scalar<string>("SELECT Name FROM dbo.Folded WHERE Login = N'ada'"), Is.EqualTo("second"));
+        });
+    }
+
+    /// <summary>
+    /// The merge plan is kept for the run only when the target holds ten batches or more at the
+    /// start; a run filling an empty target compiles it again as the target grows.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_MergePlan_IsKeptOnlyForATargetLargerThanTenBatches()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Kept (Id INT NOT NULL PRIMARY KEY, Name NVARCHAR(50) NULL);");
+        Configuration configuration = Configure("Kept", "Tests.Kept", new[] { "Id" }, "Id", "Name");
+        configuration.BatchSize = 2;
+        IEntity[] entities = Enumerable.Range(1, 20)
+            .Select(number => Entity(("Id", number), ("Name", "n" + number)))
+            .ToArray();
+
+        //Act
+        await RunAsync(configuration, entities);
+        List<string> firstRun = _logger.Messages(LogLevel.Debug).Where(message => message.Contains("merge plan")).ToList();
+        await RunAsync(configuration, entities);
+        List<string> bothRuns = _logger.Messages(LogLevel.Debug).Where(message => message.Contains("merge plan")).ToList();
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(firstRun, Has.Count.EqualTo(1));
+            Assert.That(firstRun[0], Does.Contain("holds 0 row(s)").And.Contain("compiled again as the target grows"));
+            Assert.That(bothRuns, Has.Count.EqualTo(2));
+            Assert.That(bothRuns[1], Does.Contain("holds 20 row(s)").And.Contain("compiled once and kept for the run"));
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Kept"), Is.EqualTo(20));
+        });
+    }
+
+    /// <summary>
     /// With a soft-delete column a deletion stamps the row once, keeps its data, and a
     /// reappearing entity clears the stamp.
     /// </summary>
@@ -485,9 +549,8 @@ public class ConsumerIntegrationTests
             connection.Open();
             Execute(connection, SqlStatementBuilder.BuildCreateTempTable("#S1_Plan", columns));
             Execute(connection, """
-                INSERT [#S1_Plan] (Tenant, Login, ObjectId, Display, Changed, __S1Deleted, __S1Sequence)
-                SELECT TOP (10000) 1, CONVERT(VARCHAR(100), NEWID()), NEWID(), N'x', SYSUTCDATETIME(), 0,
-                       ROW_NUMBER() OVER (ORDER BY (SELECT NULL))
+                INSERT [#S1_Plan] (Tenant, Login, ObjectId, Display, Changed, __S1Deleted)
+                SELECT TOP (10000) 1, CONVERT(VARCHAR(100), NEWID()), NEWID(), N'x', SYSUTCDATETIME(), 0
                   FROM sys.all_columns AS a CROSS JOIN sys.all_columns AS b;
                 """);
             Execute(connection, "SET SHOWPLAN_XML ON;");

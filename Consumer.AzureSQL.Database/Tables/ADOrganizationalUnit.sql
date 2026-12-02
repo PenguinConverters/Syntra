@@ -6,11 +6,11 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADOrganizationalUnit]
 (
-	[ADOrganizationalUnitId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitId] DEFAULT LOWER(NEWID()),
+	[ADOrganizationalUnitId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitId] DEFAULT NEWSEQUENTIALID(),
 	[ADOrganizationalUnitIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADOrganizationalUnitUpdated] DATETIME2 NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitUpdated] DEFAULT GETUTCDATE(),
+	[ADOrganizationalUnitUpdated] DATETIME2 NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitUpdated] DEFAULT SYSUTCDATETIME(),
 	[ADOrganizationalUnitUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitUpdatedBy] DEFAULT SUSER_SNAME(),
-	[ADOrganizationalUnitInserted] DATETIME2 NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitInserted] DEFAULT GETUTCDATE(),
+	[ADOrganizationalUnitInserted] DATETIME2 NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitInserted] DEFAULT SYSUTCDATETIME(),
 	[ADOrganizationalUnitInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADOrganizationalUnit_ADOrganizationalUnitInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADOrganizationalUnitDeleted] DATETIME2 NULL,
 	[ADOrganizationalUnitRowVersion] ROWVERSION NOT NULL,
@@ -32,19 +32,22 @@ GO
 CREATE TRIGGER [dbo].[Trigger_ADOrganizationalUnit_ADOrganizationalUnitUpdated-UPDATE]	ON [dbo].[ADOrganizationalUnit]	FOR UPDATE
 As
 	BEGIN
+		SET NOCOUNT ON
+
+		IF NOT EXISTS (SELECT 1 FROM Inserted)
+			RETURN
+
 		UPDATE
-			[dbo].[ADOrganizationalUnit]
+			DST
 		SET
-			[ADOrganizationalUnitUpdated] = GETUTCDATE(),
-			[ADOrganizationalUnitUpdatedBy] = SUSER_SNAME()
-		WHERE
-			[ADOrganizationalUnitId] In
-			(
-				SELECT DISTINCT
-						[ADOrganizationalUnitId]
-				FROM
-						Inserted
-			)
+			DST.[ADOrganizationalUnitUpdated] = SYSUTCDATETIME(),
+			DST.[ADOrganizationalUnitUpdatedBy] = SUSER_SNAME()
+		FROM
+			[dbo].[ADOrganizationalUnit] DST
+		JOIN
+			Inserted SRC
+		ON
+			SRC.[ADOrganizationalUnitId] = DST.[ADOrganizationalUnitId]
 	END
 GO
 

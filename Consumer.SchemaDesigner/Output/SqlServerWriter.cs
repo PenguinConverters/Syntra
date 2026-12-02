@@ -69,11 +69,11 @@ public static class SqlServerWriter
         writer.WriteLine("-- immutable key of the source, held unique by a constraint of its own, which creates its index.");
         writer.WriteLine($"CREATE TABLE {qualified}");
         writer.WriteLine("(");
-        writer.WriteLine($"\t{Quote(table + "Id")} VARCHAR(36) NOT NULL CONSTRAINT {Quote($"DF_{table}_{table}Id")} DEFAULT LOWER(NEWID()),");
+        writer.WriteLine($"\t{Quote(table + "Id")} UNIQUEIDENTIFIER NOT NULL CONSTRAINT {Quote($"DF_{table}_{table}Id")} DEFAULT NEWSEQUENTIALID(),");
         writer.WriteLine($"\t{Quote(table + "Identity")} INT IDENTITY(0, 1) NOT NULL,");
-        writer.WriteLine($"\t{Quote(table + "Updated")} DATETIME2 NULL CONSTRAINT {Quote($"DF_{table}_{table}Updated")} DEFAULT GETUTCDATE(),");
+        writer.WriteLine($"\t{Quote(table + "Updated")} DATETIME2 NULL CONSTRAINT {Quote($"DF_{table}_{table}Updated")} DEFAULT SYSUTCDATETIME(),");
         writer.WriteLine($"\t{Quote(table + "UpdatedBy")} VARCHAR(200) NULL CONSTRAINT {Quote($"DF_{table}_{table}UpdatedBy")} DEFAULT SUSER_SNAME(),");
-        writer.WriteLine($"\t{Quote(table + "Inserted")} DATETIME2 NULL CONSTRAINT {Quote($"DF_{table}_{table}Inserted")} DEFAULT GETUTCDATE(),");
+        writer.WriteLine($"\t{Quote(table + "Inserted")} DATETIME2 NULL CONSTRAINT {Quote($"DF_{table}_{table}Inserted")} DEFAULT SYSUTCDATETIME(),");
         writer.WriteLine($"\t{Quote(table + "InsertedBy")} VARCHAR(200) NULL CONSTRAINT {Quote($"DF_{table}_{table}InsertedBy")} DEFAULT SUSER_SNAME(),");
         writer.WriteLine($"\t{Quote(table + "Deleted")} DATETIME2 NULL,");
         writer.Write($"\t{Quote(table + "RowVersion")} ROWVERSION NOT NULL");
@@ -100,8 +100,9 @@ public static class SqlServerWriter
         writer.WriteLine(")");
         writer.WriteLine("GO");
         writer.WriteLine($"CREATE TRIGGER {Quote(schema)}.{Quote($"Trigger_{table}_{table}Updated-UPDATE")} ON {qualified} FOR UPDATE");
-        writer.WriteLine($"AS BEGIN UPDATE {qualified} SET {Quote(table + "Updated")} = GETUTCDATE(), {Quote(table + "UpdatedBy")} = SUSER_SNAME()");
-        writer.WriteLine($"\tWHERE {Quote(table + "Id")} IN (SELECT DISTINCT {Quote(table + "Id")} FROM Inserted) END");
+        writer.WriteLine("AS BEGIN SET NOCOUNT ON; IF NOT EXISTS (SELECT 1 FROM Inserted) RETURN;");
+        writer.WriteLine($"\tUPDATE DST SET DST.{Quote(table + "Updated")} = SYSUTCDATETIME(), DST.{Quote(table + "UpdatedBy")} = SUSER_SNAME()");
+        writer.WriteLine($"\tFROM {qualified} DST JOIN Inserted SRC ON SRC.{Quote(table + "Id")} = DST.{Quote(table + "Id")} END");
         writer.WriteLine("GO");
 
         if (key.Count == 0)

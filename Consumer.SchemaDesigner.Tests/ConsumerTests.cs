@@ -110,7 +110,10 @@ public class ConsumerTests
         Assert.Multiple(() =>
         {
             Assert.That(output, Does.Contain("CREATE TABLE [dbo].[ADUser]"));
-            Assert.That(output, Does.Contain("[ADUserId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADUser_ADUserId] DEFAULT LOWER(NEWID())"));
+            Assert.That(output, Does.Contain("[ADUserId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_ADUser_ADUserId] DEFAULT NEWSEQUENTIALID()"));
+            Assert.That(output, Does.Contain("[ADUserUpdated] DATETIME2 NULL CONSTRAINT [DF_ADUser_ADUserUpdated] DEFAULT SYSUTCDATETIME()"));
+            Assert.That(output, Does.Contain("IF NOT EXISTS (SELECT 1 FROM Inserted) RETURN;"), "the trigger does nothing for an update that touched no row");
+            Assert.That(output, Does.Contain("JOIN Inserted SRC ON SRC.[ADUserId] = DST.[ADUserId]"));
             Assert.That(output, Does.Contain("CONSTRAINT [PK_ADUser] PRIMARY KEY CLUSTERED ([ADUserId] ASC)"), "the internal primary key");
             Assert.That(output, Does.Contain("[objectGUID] UNIQUEIDENTIFIER NOT NULL"));
             Assert.That(output, Does.Contain("[whenCreated] DATETIME2(0) NOT NULL"));

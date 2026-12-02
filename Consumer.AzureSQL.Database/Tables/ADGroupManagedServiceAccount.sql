@@ -6,11 +6,11 @@
 -- ========================================================
 CREATE TABLE [dbo].[ADGroupManagedServiceAccount]
 (
-	[ADGroupManagedServiceAccountId] VARCHAR(36) NOT NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountId] DEFAULT LOWER(NEWID()),
+	[ADGroupManagedServiceAccountId] UNIQUEIDENTIFIER NOT NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountId] DEFAULT NEWSEQUENTIALID(),
 	[ADGroupManagedServiceAccountIdentity] INT IDENTITY(0, 1) NOT NULL,
-	[ADGroupManagedServiceAccountUpdated] DATETIME2 NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountUpdated] DEFAULT GETUTCDATE(),
+	[ADGroupManagedServiceAccountUpdated] DATETIME2 NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountUpdated] DEFAULT SYSUTCDATETIME(),
 	[ADGroupManagedServiceAccountUpdatedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountUpdatedBy] DEFAULT SUSER_SNAME(),
-	[ADGroupManagedServiceAccountInserted] DATETIME2 NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountInserted] DEFAULT GETUTCDATE(),
+	[ADGroupManagedServiceAccountInserted] DATETIME2 NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountInserted] DEFAULT SYSUTCDATETIME(),
 	[ADGroupManagedServiceAccountInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountInsertedBy] DEFAULT SUSER_SNAME(),
 	[ADGroupManagedServiceAccountDeleted] DATETIME2 NULL,
 	[ADGroupManagedServiceAccountRowVersion] ROWVERSION NOT NULL,
@@ -32,18 +32,21 @@ GO
 CREATE TRIGGER [dbo].[Trigger_ADGroupManagedServiceAccount_ADGroupManagedServiceAccountUpdated-UPDATE]	ON [dbo].[ADGroupManagedServiceAccount]	FOR UPDATE
 As
 	BEGIN
+		SET NOCOUNT ON
+
+		IF NOT EXISTS (SELECT 1 FROM Inserted)
+			RETURN
+
 		UPDATE
-			[dbo].[ADGroupManagedServiceAccount]
+			DST
 		SET
-			[ADGroupManagedServiceAccountUpdated] = GETUTCDATE(),
-			[ADGroupManagedServiceAccountUpdatedBy] = SUSER_SNAME()
-		WHERE
-			[ADGroupManagedServiceAccountId] In
-			(
-				SELECT DISTINCT
-						[ADGroupManagedServiceAccountId]
-				FROM
-						Inserted
-			)
+			DST.[ADGroupManagedServiceAccountUpdated] = SYSUTCDATETIME(),
+			DST.[ADGroupManagedServiceAccountUpdatedBy] = SUSER_SNAME()
+		FROM
+			[dbo].[ADGroupManagedServiceAccount] DST
+		JOIN
+			Inserted SRC
+		ON
+			SRC.[ADGroupManagedServiceAccountId] = DST.[ADGroupManagedServiceAccountId]
 	END
 GO

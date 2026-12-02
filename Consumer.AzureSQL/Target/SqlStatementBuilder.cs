@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace PenguinConverters.Syntra.Consumer.AzureSQL.Target;
@@ -16,7 +17,7 @@ internal static class SqlStatementBuilder
     #region Constants
 
     /// <summary>
-    /// Name of the staging column that orders the rows of a batch by arrival.
+    /// Name of the candidate table column that numbers the target rows a reconciliation deletes.
     /// </summary>
     public const string SequenceColumn = "__S1Sequence";
 
@@ -80,6 +81,20 @@ internal static class SqlStatementBuilder
             AND TYPE_NAME(COL.[system_type_id]) <> 'timestamp'
         ORDER BY
             COL.[column_id];
+        """;
+
+    /// <summary>
+    /// Query reading the number of rows of the table named by <c>@TableName</c> from the catalog,
+    /// without reading the table.
+    /// </summary>
+    private const string TargetRowCountQuery = """
+        SELECT
+            CAST(ISNULL(SUM(PAR.[rows]), 0) As BIGINT) As [Rows]
+        FROM
+            [sys].[partitions] PAR
+        WHERE
+            PAR.[object_id] = OBJECT_ID(@TableName)
+            AND PAR.[index_id] IN (0, 1);
         """;
 
     /// <summary>
@@ -256,12 +271,12 @@ internal static class SqlStatementBuilder
     /// <param name="tempTableName">The staging table name.</param>
     /// <param name="primaryKeys">The primary key column names.</param>
     /// <returns>
-    /// An insert of every staged key whose latest staged row is not a deletion.
+    /// An insert of every staged key whose staged row is not a deletion. The staging table holds
+    /// one row per key, so no key is read twice from one batch.
     /// </returns>
     public static string BuildInsertKeys(string keyTableName, string tempTableName, IReadOnlyList<string> primaryKeys)
     {
         string keyList = string.Join(", ", primaryKeys.Select(QuoteIdentifier));
-        string deleted = QuoteIdentifier(DeletedFlagColumn);
 
         return $"""
             INSERT INTO
@@ -269,16 +284,9 @@ internal static class SqlStatementBuilder
             SELECT
                 {keyList}
             FROM
-                (
-                    SELECT
-                        {keyList}, {deleted},
-                        ROW_NUMBER() OVER (PARTITION BY {keyList} ORDER BY {QuoteIdentifier(SequenceColumn)} DESC) As [__S1Rank]
-                    FROM
-                        {QuoteIdentifier(tempTableName)}
-                ) As STG
+                {QuoteIdentifier(tempTableName)}
             WHERE
-                STG.[__S1Rank] = 1
-                AND STG.{deleted} = 0;
+                {QuoteIdentifier(DeletedFlagColumn)} = 0;
             """;
     }
 
@@ -438,8 +446,7 @@ internal static class SqlStatementBuilder
     /// <param name="columns">The target columns the staging table mirrors.</param>
     /// <returns>
     /// A statement declaring every given column nullable with the type and collation of its target
-    /// column, followed by the <see cref="DeletedFlagColumn"/> and <see cref="SequenceColumn"/>
-    /// control columns.
+    /// column, followed by the <see cref="DeletedFlagColumn"/> control column.
     /// </returns>
     /// <exception cref="ArgumentException">Thrown when no columns are supplied.</exception>
     public static string BuildCreateTempTable(string tempTableName, IReadOnlyList<TargetColumn> columns)
@@ -457,8 +464,7 @@ internal static class SqlStatementBuilder
                 {QuoteIdentifier(tempTableName)}
             (
                 {declarations},
-                {QuoteIdentifier(DeletedFlagColumn)} BIT NOT NULL,
-                {QuoteIdentifier(SequenceColumn)} BIGINT NOT NULL
+                {QuoteIdentifier(DeletedFlagColumn)} BIT NOT NULL
             );
             """;
     }
@@ -468,13 +474,14 @@ internal static class SqlStatementBuilder
     /// </summary>
     /// <remarks>
     /// <para>
-    /// The source of the statement is the staging table reduced to the latest row per primary
-    /// key, so a key staged several times in one batch is applied once with its last state.
+    /// The source of the statement is the staging table as it is. The consumer stages one row
+    /// per primary key and batch, the last state of a key staged several times.
     /// </para>
     /// <para>
     /// The match condition compares the primary key columns of target and source directly. A
     /// matched row is updated only when at least one non-key column differs; that comparison is
-    /// exact, character data being compared by its bytes, independent of collation.
+    /// exact, character data being compared by its bytes, independent of collation, each column
+    /// cast to a binary type no longer than the column itself.
     /// </para>
     /// <para>
     /// A staged deletion removes the matched row when <paramref name="softDeleteColumn"/> is
@@ -487,6 +494,15 @@ internal static class SqlStatementBuilder
     /// locks only the rows it writes, so statements writing other keys of the same table are not
     /// blocked.
     /// </para>
+    /// <para>
+    /// With <paramref name="keepPlan"/> the query hint <c>KEEPFIXED PLAN</c> keeps the plan
+    /// compiled for the first batch. Every batch refills the same staging table, which would
+    /// otherwise change its statistics past the recompile threshold and compile the statement,
+    /// and refresh those statistics synchronously, for every batch again. The hint suits a
+    /// target that is large against a batch, where the plan seeks the staged keys and stays
+    /// right however the target grows. Into an empty or small target the plan reads the whole
+    /// target instead; kept while that target fills, it would read more with every batch.
+    /// </para>
     /// </remarks>
     /// <param name="targetObject">The quoted, schema-qualified target table name.</param>
     /// <param name="tempTableName">The staging table name.</param>
@@ -495,6 +511,7 @@ internal static class SqlStatementBuilder
     /// <param name="softDeleteColumn">
     /// The target column recording a deletion time, or <c>null</c> to delete rows physically.
     /// </param>
+    /// <param name="keepPlan">Whether the plan compiled for the first batch is kept for the run.</param>
     /// <returns>The <c>MERGE</c> statement.</returns>
     /// <exception cref="ArgumentException">
     /// Thrown when no columns or no primary keys are supplied.
@@ -504,7 +521,8 @@ internal static class SqlStatementBuilder
         string tempTableName,
         IReadOnlyList<TargetColumn> columns,
         IReadOnlyList<string> primaryKeys,
-        string? softDeleteColumn)
+        string? softDeleteColumn,
+        bool keepPlan = false)
     {
         if (columns is null || columns.Count == 0)
             throw new ArgumentException("At least one column is required.", nameof(columns));
@@ -515,10 +533,8 @@ internal static class SqlStatementBuilder
         List<TargetColumn> updatable = columns.Where(column => !keySet.Contains(column.Name)).ToList();
 
         string deleted = QuoteIdentifier(DeletedFlagColumn);
-        string sequence = QuoteIdentifier(SequenceColumn);
         string columnList = string.Join(", ", columns.Select(column => QuoteIdentifier(column.Name)));
         string sourceList = string.Join(", ", columns.Select(column => $"SRC.{QuoteIdentifier(column.Name)}"));
-        string keyList = string.Join(", ", primaryKeys.Select(QuoteIdentifier));
         string keyMatch = string.Join(" AND ", primaryKeys.Select(key =>
             $"DST.{QuoteIdentifier(key)} = SRC.{QuoteIdentifier(key)}"));
 
@@ -535,20 +551,7 @@ internal static class SqlStatementBuilder
             MERGE INTO
                 {targetObject} DST
             USING
-                (
-                    SELECT
-                        {columnList}, {deleted}
-                    FROM
-                        (
-                            SELECT
-                                {columnList}, {deleted},
-                                ROW_NUMBER() OVER (PARTITION BY {keyList} ORDER BY {sequence} DESC) As [__S1Rank]
-                            FROM
-                                {QuoteIdentifier(tempTableName)}
-                        ) As STG
-                    WHERE
-                        STG.[__S1Rank] = 1
-                ) As SRC
+                {QuoteIdentifier(tempTableName)} SRC
             ON
                 ({keyMatch})
             {matched}
@@ -556,8 +559,21 @@ internal static class SqlStatementBuilder
                 THEN INSERT
                     ({columnList})
                 VALUES
-                    ({sourceList});
+                    ({sourceList}){(keepPlan ? "\nOPTION\n    (KEEPFIXED PLAN)" : string.Empty)};
             """;
+    }
+
+    /// <summary>
+    /// Returns the query that reads the number of rows of the target table from the catalog.
+    /// </summary>
+    /// <remarks>
+    /// The table is named by the <c>@TableName</c> parameter. The count is the one the catalog
+    /// keeps for the heap or clustered index; the table itself is not read.
+    /// </remarks>
+    /// <returns>The parameterised catalog query.</returns>
+    public static string BuildTargetRowCountQuery()
+    {
+        return TargetRowCountQuery;
     }
 
     /// <summary>
@@ -768,7 +784,9 @@ internal static class SqlStatementBuilder
     /// <param name="column">The column to compare.</param>
     /// <returns>
     /// The column converted to binary for character, XML and large-object types, and the plain
-    /// column reference for every other type.
+    /// column reference for every other type. A character column of a fixed length becomes a
+    /// binary value of its byte length, so the plan sizes its rows by the real width of the
+    /// column; a MAX column, XML and the large-object types become <c>VARBINARY(MAX)</c>.
     /// </returns>
     private static string BuildComparable(string alias, TargetColumn column)
     {
@@ -780,6 +798,10 @@ internal static class SqlStatementBuilder
             case "VARCHAR":
             case "NCHAR":
             case "NVARCHAR":
+                return column.MaxLength > 0
+                    ? $"CAST({reference} AS VARBINARY({column.MaxLength.ToString(CultureInfo.InvariantCulture)}))"
+                    : $"CAST({reference} AS VARBINARY(MAX))";
+
             case "IMAGE":
                 return $"CAST({reference} AS VARBINARY(MAX))";
 
