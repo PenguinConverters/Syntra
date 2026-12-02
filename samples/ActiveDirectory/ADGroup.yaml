@@ -1,0 +1,45 @@
+# Active Directory groups -> [dbo].[ADGroup]
+#
+# A complete job: copy it to samples/local/, set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/ADGroup.yaml --schema      what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/ADGroup.yaml               the synchronization
+# The table is part of Consumer.AzureSQL.Database. See docs/active-directory.md for every setting.
+
+ObjectNamespace: "ActiveDirectory.ADGroup"
+# Schedule: "0 2 * * *"                              # read by the service host; the console runs once
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.ActiveDirectory"
+  ServerName: "corp.example.com"                     # CHANGE: the domain, or one domain controller
+  BaseDN: "DC=corp,DC=example,DC=com"                # CHANGE: where the search starts
+  Port: 636
+  SecureSocketLayer: true                            # a lab without an LDAPS certificate: Port 389, false
+  LdapFilter: "(objectCategory=group)"
+  # Without a user name the run binds as the account it runs under (Windows, Negotiate).
+  # Username: { Value: "svc-syntra@corp.example.com" }
+  # Password: { Value: "<ciphertext>", Protected: true }
+  # The schema declares these multi-valued; the table holds one value, so the first is taken.
+  Attributes:
+    description: { MultiValue: false }
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "ADGroup"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  # The anchor: the immutable key of the source, unique on the table (UQ_ADGroup_objectGUID).
+  PrimaryKeys:
+    objectGUID:
+  # A column named after the table belongs to the database unless it is stated.
+  Properties:
+    ADGroupDomainFQDN: { Value: "<%Source:ServerName%>" }
+  # Every other column is filled from the attribute of its name.
+  HasDeletedColumn: true
+  DeletedColumnName: "ADGroupDeleted"
+  # A row whose object the run no longer finds is marked deleted - never more than Threshold
+  # percent of the rows in scope in one run, and only rows of this domain.
+  ReconcileDeletions: true
+  Threshold: 10
+  DeletionConstraints:
+    ADGroupDomainFQDN: "corp.example.com"               # CHANGE: the same value as ServerName

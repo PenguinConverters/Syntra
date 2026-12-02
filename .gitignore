@@ -147,3 +147,6 @@ sign-selfsigned.pfx
 
 # Visual Studio database project file map
 *.jfm
+
+# Job files filled in with the values of a real environment
+/samples/local/
