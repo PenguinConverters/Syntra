@@ -40,4 +40,8 @@
   <Project Path="Provider.Tenable/Provider.Tenable.csproj" />
   <Project Path="Provider.Tufin.Tests/Provider.Tufin.Tests.csproj" />
   <Project Path="Provider.Tufin/Provider.Tufin.csproj" />
+  <Folder Name="/tools/LabDirectory/">
+    <File Path="tools/LabDirectory/README.md" />
+    <File Path="tools/LabDirectory/SyntraLabDirectory.ps1" />
+  </Folder>
 </Solution>
