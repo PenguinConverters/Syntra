@@ -32,11 +32,6 @@ public class Configuration
     /// </summary>
     public const string DefaultDeletedColumnName = "Deleted";
 
-    /// <summary>
-    /// Default largest share of rows, in percent, that one reconciliation may remove.
-    /// </summary>
-    public const int DefaultThreshold = 10;
-
     #endregion
 
     #region Properties
@@ -99,7 +94,7 @@ public class Configuration
     /// Applies only when <see cref="Delta"/> is <c>false</c>, the source stream was read to its
     /// end and no error was recorded. The rows are deleted, or stamped in the soft-delete column
     /// when <see cref="HasDeletedColumn"/> is set. <see cref="DeletionConstraints"/> limits which
-    /// rows are considered and <see cref="Threshold"/> limits how many may be removed.
+    /// rows are considered and <see cref="Thresholds"/> limits how many may be removed.
     /// </remarks>
     public bool ReconcileDeletions { get; set; }
 
@@ -124,13 +119,14 @@ public class Configuration
     public Dictionary<string, string?>? DeletionConstraints { get; set; }
 
     /// <summary>
-    /// Gets or sets the largest share of the rows in scope, as a percentage from 0 to 100, that
-    /// one reconciliation may remove. Defaults to <c>10</c> when not set.
+    /// Gets or sets the limits on how many rows one reconciliation may remove. Keys are
+    /// <c>DeletePercent</c>, the largest share of the rows in scope in percent (0 to 100, default
+    /// <c>10</c>), and <c>DeleteCount</c>, the largest number of rows; when both apply the stricter one decides.
     /// </summary>
     /// <remarks>
-    /// When more rows would be removed, none is, and the run is recorded as failed.
+    /// When a reconciliation would remove more, none is removed and the run is recorded as failed.
     /// </remarks>
-    public int? Threshold { get; set; }
+    public Dictionary<string, int>? Thresholds { get; set; }
 
     /// <summary>
     /// Gets or sets the maximum degree of parallelism for MERGE operations.
