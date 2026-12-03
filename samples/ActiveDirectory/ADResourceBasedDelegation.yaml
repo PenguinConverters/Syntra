@@ -1,0 +1,57 @@
+# Kerberos resource-based constrained delegation -> [dbo].[ADPermission]
+#
+# msDS-AllowedToActOnBehalfOfOtherIdentity is set on the resource - a computer or service account -
+# and holds a security descriptor whose DACL names the accounts that may act on behalf of any user
+# towards it. Being of security descriptor syntax, it is read exactly like nTSecurityDescriptor:
+# one row per account and right, kept apart by securityAttribute. Read without the security
+# descriptor flags control; any account that may read the objects can run it.
+# VX_ADDelegation reports the rows as delegationType ResourceBased. Copy it to samples/local/,
+# set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/ADResourceBasedDelegation.yaml --schema   what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/ADResourceBasedDelegation.yaml            the synchronization
+# See docs/active-directory.md for every setting.
+
+ObjectNamespace: "ActiveDirectory.ADResourceBasedDelegation"
+# Schedule: "0 4 * * *"                              # read by the service host; the console runs once
+Delta: false
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.ActiveDirectory"
+  ServerName: "corp.example.com"                     # CHANGE: the domain, or one domain controller
+  BaseDN: "DC=corp,DC=example,DC=com"                # CHANGE: where the search starts
+  Port: 636
+  SecureSocketLayer: true                            # a lab without an LDAPS certificate: Port 389, false
+  LdapFilter: "(msDS-AllowedToActOnBehalfOfOtherIdentity=*)"
+  # Without a user name the run binds as the account it runs under (Windows, Negotiate).
+  # Username: { Value: "svc-syntra@corp.example.com" }
+  # Password: { Value: "<ciphertext>", Protected: true }
+  Properties:
+    objectGUID: "<%objectGUID%>"
+    distinguishedName: "<%distinguishedName%>"
+  Children:
+    - Property: msDS-AllowedToActOnBehalfOfOtherIdentity
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "ADPermission"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  PrimaryKeys:
+    objectGUID:
+    securityAttribute:
+    trusteeSid:
+    accessControlType:
+    accessRight:
+    objectType:
+    inheritedObjectType:
+    inheritanceType:
+    ADPermissionDomainFQDN: "<%Source:ServerName%>"
+  HasDeletedColumn: true
+  DeletedColumnName: "ADPermissionDeleted"
+  # Only the rows of this attribute are reconciled, so this job and ADPermission.yaml share the table.
+  ReconcileDeletions: true
+  Threshold: 10
+  DeletionConstraints:
+    ADPermissionDomainFQDN: "corp.example.com"       # CHANGE: the same value as ServerName
+    securityAttribute: "msDS-AllowedToActOnBehalfOfOtherIdentity"

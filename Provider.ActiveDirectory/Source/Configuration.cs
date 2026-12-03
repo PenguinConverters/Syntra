@@ -183,11 +183,15 @@ public class Configuration
 
 /// <summary>
 /// A level below the objects of the search: the values of one multi-valued attribute of each
-/// object, such as the members of a group.
+/// object, such as the members of a group, or the rights of the security descriptor an attribute
+/// of security descriptor syntax holds, such as <c>nTSecurityDescriptor</c>.
 /// </summary>
 /// <remarks>
 /// A full pass reads the values the attribute holds. A delta pass reads the replication metadata
 /// of the attribute instead, which also reports the values removed since the previous run.
+/// A security descriptor is read with the object in the search itself, on a full and a delta pass
+/// alike; it keeps no replication metadata per right, so a right removed since the previous run
+/// is reconciled by a full pass only.
 /// </remarks>
 public class Child
 {
@@ -195,9 +199,20 @@ public class Child
 
     /// <summary>
     /// Gets or sets the attribute whose values are the objects of this level. Each value is held
-    /// under the name of the attribute.
+    /// under the name of the attribute. For an attribute of security descriptor syntax each right
+    /// is one object of the level, described by the properties the provider names
+    /// (<c>trusteeSid</c>, <c>accessControlType</c>, <c>accessRight</c> and the others), and the
+    /// attribute name is held under <c>securityAttribute</c>.
     /// </summary>
     public string? Property { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the rights a security descriptor inherited from the
+    /// objects above are returned as well. <c>false</c>, the default, returns the rights set on
+    /// the object itself, where a delegation is made. Ignored for an attribute that does not hold
+    /// a security descriptor.
+    /// </summary>
+    public bool Inherited { get; set; }
 
     /// <summary>
     /// Gets or sets what each value declares in addition to what the object above it declared.

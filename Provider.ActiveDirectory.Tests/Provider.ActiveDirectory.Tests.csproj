@@ -28,6 +28,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="..\ActiveDirectory.Tests\Fakes\FakeDirectory.cs" Link="Fakes\FakeDirectory.cs" />
+    <Compile Include="..\ActiveDirectory.Tests\Fakes\SecurityDescriptorBuilder.cs" Link="Fakes\SecurityDescriptorBuilder.cs" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="NUnit.Framework" />

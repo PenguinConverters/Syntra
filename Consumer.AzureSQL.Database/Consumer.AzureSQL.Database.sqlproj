@@ -86,28 +86,36 @@
     <Build Include="Functions\Table-Valued\FN_IPv4NetworkToIPv4AndMask.sql" />
     <Build Include="Functions\Table-Valued\FN_NStringSplit.sql" />
     <Build Include="Functions\Table-Valued\FN_StringSplit.sql" />
+    <Build Include="Tables\ADAllowedToDelegateTo.sql" />
     <Build Include="Tables\ADComputer.sql" />
     <Build Include="Tables\ADForeignSecurityPrincipals.sql" />
     <Build Include="Tables\ADGroup.sql" />
     <Build Include="Tables\ADGroupManagedServiceAccount.sql" />
     <Build Include="Tables\ADMember.sql" />
     <Build Include="Tables\ADOrganizationalUnit.sql" />
+    <Build Include="Tables\ADPermission.sql" />
     <Build Include="Tables\ADUser.sql" />
+    <Build Include="Views\VA_ADAllowedToDelegateTo.sql" />
     <Build Include="Views\VA_ADComputer.sql" />
     <Build Include="Views\VA_ADForeignSecurityPrincipals.sql" />
     <Build Include="Views\VA_ADGroup.sql" />
     <Build Include="Views\VA_ADGroupManagedServiceAccount.sql" />
     <Build Include="Views\VA_ADMember.sql" />
     <Build Include="Views\VA_ADOrganizationalUnit.sql" />
+    <Build Include="Views\VA_ADPermission.sql" />
     <Build Include="Views\VA_ADUser.sql" />
+    <Build Include="Views\VW_ADAllowedToDelegateTo.sql" />
     <Build Include="Views\VW_ADComputer.sql" />
     <Build Include="Views\VW_ADForeignSecurityPrincipals.sql" />
     <Build Include="Views\VW_ADGroup.sql" />
     <Build Include="Views\VW_ADGroupManagedServiceAccount.sql" />
     <Build Include="Views\VW_ADMember.sql" />
     <Build Include="Views\VW_ADOrganizationalUnit.sql" />
+    <Build Include="Views\VW_ADPermission.sql" />
     <Build Include="Views\VW_ADUser.sql" />
+    <Build Include="Views\VX_ADDelegation.sql" />
     <Build Include="Views\VX_ADMember.sql" />
+    <Build Include="Views\VX_ADPermission.sql" />
     <Build Include="Views\VX_ADSecurityPrincipal.sql" />
   </ItemGroup>
 </Project>
