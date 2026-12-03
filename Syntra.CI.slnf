@@ -16,6 +16,8 @@
       "Core/Core.csproj",
       "Host.Console/Host.Console.csproj",
       "Host.Service/Host.Service.csproj",
+      "Logging.File.Tests/Logging.File.Tests.csproj",
+      "Logging.File/Logging.File.csproj",
       "Provider.ActiveDirectory.Tests/Provider.ActiveDirectory.Tests.csproj",
       "Provider.ActiveDirectory/Provider.ActiveDirectory.csproj",
       "Provider.AzureResources.Tests/Provider.AzureResources.Tests.csproj",

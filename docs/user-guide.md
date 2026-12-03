@@ -66,6 +66,33 @@ ExecStart=/opt/syntra/svcsyntra
 WantedBy=multi-user.target
 ```
 
+## Logging
+
+Both hosts log to the console and to log files. The levels are set in `appsettings.json` beside the
+executable, under `Logging`, and `appsettings.<DOTNET_ENVIRONMENT>.json` overrides them when that
+environment variable is set.
+
+- `Logging:Console:LogLevel:Default` - what the console shows. The console host defaults to `Warning`,
+  so only warnings and errors appear there.
+- `Logging:File:LogLevel:Default` - what the log files record. Defaults to `Information`.
+- `Logging:File:Folder` - where the files go; a relative path is resolved against the executable's
+  folder. Defaults to `Logs`.
+- `Logging:File:MaxFileSizeInMB` - the size at which a new file is started. Defaults to 1.
+- `Logging:File:RetainPolicyFileCount` - how many files are kept; the oldest are deleted beyond it.
+- `Logging:File:FormatterName` - `default` for fixed-width lines with a header per file, or `json`
+  for one JSON object per line.
+- `Logging:File:FormatterOptions:JsonSerializerOptions:WriteIndented` - `true` places each JSON object
+  over several lines.
+- `Logging:File:CustomInfo` - key-value pairs written with every entry.
+- `Logging:File:TimestampInUtc` and `Logging:File:TimestampFormatter` - the timestamp in the file names
+  and in the entries.
+- `Logging:File:QueueCapacity` - how many entries may wait for the writer. A full queue makes the
+  logging caller wait, so a slow disk slows the run rather than filling memory.
+
+A run that completes with warnings or errors still exits with code 0, but the console host ends by
+writing `Completed with N error(s) and M warning(s). Details: <file>` to the error stream, naming the
+file that holds the full log.
+
 ## Data files
 
 After every run without errors, the console and service hosts write what the provider reports for

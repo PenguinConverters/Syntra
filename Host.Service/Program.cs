@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Hosting;
+using PenguinConverters.Syntra.Logging.File;
 
 namespace PenguinConverters.Syntra.Host.Service;
 
@@ -17,6 +18,10 @@ public static class Program
     public static void Main(string[] args)
     {
         IHostBuilder hostBuilder = Microsoft.Extensions.Hosting.Host.CreateDefaultBuilder(args)
+            .ConfigureLogging((context, logging) =>
+            {
+                logging.AddFileLogger(context.Configuration.GetSection("Logging:File"));
+            })
             .UseWindowsService()
             .UseSystemd()
             .ConfigureServices((context, services) =>
