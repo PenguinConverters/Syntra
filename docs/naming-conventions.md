@@ -387,9 +387,14 @@ edges of one source and leave those of every other source alone.
 3. Files: `Provider.cs`, `ProviderBuilder.cs`, `Source/Configuration.cs`
 4. Add the project to `Syntra.slnx`
 5. Reference Core with `<ProjectReference Include="..\Core\Core.csproj" />`
+6. Give every property of `Source/Configuration.cs` a `<summary>`, an `<example>` holding the YAML
+   value, and `Defaults to <c>value</c>.` when it has a default
+   (see [connector-development.md](connector-development.md#documenting-the-configuration))
+7. Reference the project from `ConfigurationSchema/ConfigurationSchema.csproj` and regenerate the
+   schema: `dotnet run --project ConfigurationSchema -- schemas/syntra.schema.json`
 
 ### New Consumer
-Same pattern with `Consumer.{System}/` and `Target/Configuration.cs`
+Same pattern with `Consumer.{System}/` and `Target/Configuration.cs`, steps 6 and 7 included
 
 ### New Database Tables
 1. Add to `Consumer.AzureSQL.Database` under `Tables/`
