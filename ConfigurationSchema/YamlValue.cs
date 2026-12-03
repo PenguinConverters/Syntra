@@ -24,10 +24,11 @@ public static class YamlValue
     public static JsonNode? Parse(string yaml)
     {
         YamlStream stream = new();
+        using StringReader reader = new("value: " + yaml);
 
         try
         {
-            stream.Load(new StringReader("value: " + yaml));
+            stream.Load(reader);
         }
         catch (YamlException exception)
         {

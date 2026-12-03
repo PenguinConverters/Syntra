@@ -159,23 +159,17 @@ public sealed partial class XmlDocumentation
     /// <returns>The stated values, in document order; empty when the summary states none.</returns>
     public static IReadOnlyList<string> GetDefaults(XElement member)
     {
-        List<string> defaults = [];
         XElement? summary = member.Element("summary");
 
         if (summary is null)
         {
-            return defaults;
+            return [];
         }
 
-        foreach (XElement code in summary.Descendants("c"))
-        {
-            if (code.PreviousNode is XText text && WhitespaceRegex().Replace(text.Value, " ").TrimEnd().EndsWith(DefaultsTo, StringComparison.Ordinal))
-            {
-                defaults.Add(code.Value);
-            }
-        }
-
-        return defaults;
+        return summary.Descendants("c")
+            .Where(code => code.PreviousNode is XText text && WhitespaceRegex().Replace(text.Value, " ").TrimEnd().EndsWith(DefaultsTo, StringComparison.Ordinal))
+            .Select(code => code.Value)
+            .ToArray();
     }
 
     /// <summary>

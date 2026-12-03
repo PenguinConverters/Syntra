@@ -103,36 +103,30 @@ public sealed class SchemaGenerator
     /// <returns>The connectors, ordered by name.</returns>
     public static IReadOnlyList<Connector> FindConnectors(string directory)
     {
-        List<Connector> connectors = [];
+        return Directory.EnumerateFiles(directory, Prefix + "*.dll")
+            .Order(StringComparer.Ordinal)
+            .Select(file => Path.GetFileNameWithoutExtension(file))
+            .Select(name => (Name: name, Role: GetRole(name)))
+            .Where(candidate => candidate.Role is not null)
+            .Select(candidate => (candidate.Name, Role: candidate.Role!.Value, Type: Assembly.Load(new AssemblyName(candidate.Name)).GetType($"{candidate.Name}.{candidate.Role}.Configuration")))
+            .Where(candidate => candidate.Type is not null)
+            .Select(candidate => new Connector(candidate.Name, candidate.Role, candidate.Type!))
+            .ToArray();
+    }
 
-        foreach (string file in Directory.EnumerateFiles(directory, Prefix + "*.dll").Order(StringComparer.Ordinal))
+    /// <summary>
+    /// Returns the section a connector assembly is named in, from its name.
+    /// </summary>
+    /// <param name="name">The assembly name.</param>
+    /// <returns><see cref="ConnectorRole.Source"/> for a provider, <see cref="ConnectorRole.Target"/> for a consumer, otherwise <see langword="null"/>.</returns>
+    private static ConnectorRole? GetRole(string name)
+    {
+        if (name.StartsWith(Prefix + "Provider.", StringComparison.Ordinal))
         {
-            string name = Path.GetFileNameWithoutExtension(file);
-            ConnectorRole role;
-
-            if (name.StartsWith(Prefix + "Provider.", StringComparison.Ordinal))
-            {
-                role = ConnectorRole.Source;
-            }
-            else if (name.StartsWith(Prefix + "Consumer.", StringComparison.Ordinal))
-            {
-                role = ConnectorRole.Target;
-            }
-            else
-            {
-                continue;
-            }
-
-            Assembly assembly = Assembly.Load(new AssemblyName(name));
-            Type? type = assembly.GetType($"{name}.{role}.Configuration");
-
-            if (type is not null)
-            {
-                connectors.Add(new Connector(name, role, type));
-            }
+            return ConnectorRole.Source;
         }
 
-        return connectors;
+        return name.StartsWith(Prefix + "Consumer.", StringComparison.Ordinal) ? ConnectorRole.Target : null;
     }
 
     /// <summary>

@@ -176,7 +176,7 @@ public class SchemaGeneratorTests
     public void Generate_CommittedSchema_IsCurrent()
     {
         //Arrange
-        string path = Path.Combine(FindRepositoryRoot(), "schemas", "syntra.schema.json");
+        string path = Path.Join(FindRepositoryRoot(), "schemas", "syntra.schema.json");
 
         //Act
         string committed = File.Exists(path) ? File.ReadAllText(path).ReplaceLineEndings("\n") : string.Empty;
@@ -253,7 +253,7 @@ public class SchemaGeneratorTests
     {
         DirectoryInfo? directory = new(TestContext.CurrentContext.TestDirectory);
 
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Syntra.slnx")))
+        while (directory is not null && !File.Exists(Path.Join(directory.FullName, "Syntra.slnx")))
         {
             directory = directory.Parent;
         }
