@@ -110,4 +110,7 @@
     <Build Include="Views\VX_ADMember.sql" />
     <Build Include="Views\VX_ADSecurityPrincipal.sql" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="*.publish.xml" />
+  </ItemGroup>
 </Project>
