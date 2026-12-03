@@ -13,23 +13,28 @@ public class ProxySettings
 
     /// <summary>
     /// Gets or sets a value indicating whether requests are routed through a proxy.
+    /// Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool Enabled { get; set; }
 
     /// <summary>
     /// Gets or sets the proxy address. Leaving it unset while <see cref="Enabled"/> is
     /// <c>true</c> routes through the proxy the host is configured with.
     /// </summary>
+    /// <example>http://proxy.contoso.com:8080</example>
     public string? Address { get; set; }
 
     /// <summary>
     /// Gets or sets the username the proxy authenticates the caller by.
     /// </summary>
+    /// <example>{ Value: "svc-syntra", Protected: false }</example>
     public Secret? Username { get; set; }
 
     /// <summary>
     /// Gets or sets the password the proxy authenticates the caller by.
     /// </summary>
+    /// <example>{ Value: "&lt;ciphertext&gt;", Protected: true }</example>
     public Secret? Password { get; set; }
 
     #endregion

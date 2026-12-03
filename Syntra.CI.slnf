@@ -12,6 +12,8 @@
       "Consumer.AzureSQL/Consumer.AzureSQL.csproj",
       "Consumer.SchemaDesigner.Tests/Consumer.SchemaDesigner.Tests.csproj",
       "Consumer.SchemaDesigner/Consumer.SchemaDesigner.csproj",
+      "ConfigurationSchema.Tests/ConfigurationSchema.Tests.csproj",
+      "ConfigurationSchema/ConfigurationSchema.csproj",
       "Core.Tests/Core.Tests.csproj",
       "Core/Core.csproj",
       "Host.Console/Host.Console.csproj",

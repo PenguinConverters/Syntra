@@ -13,6 +13,8 @@
   <Project Path="Consumer.AzureSQL/Consumer.AzureSQL.csproj" />
   <Project Path="Consumer.SchemaDesigner.Tests/Consumer.SchemaDesigner.Tests.csproj" />
   <Project Path="Consumer.SchemaDesigner/Consumer.SchemaDesigner.csproj" />
+  <Project Path="ConfigurationSchema.Tests/ConfigurationSchema.Tests.csproj" />
+  <Project Path="ConfigurationSchema/ConfigurationSchema.csproj" />
   <Project Path="Core.Tests/Core.Tests.csproj" />
   <Project Path="Core/Core.csproj" />
   <Project Path="Host.Console/Host.Console.csproj" />

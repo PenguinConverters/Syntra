@@ -73,23 +73,27 @@ public class Configuration : RESTful.Source.Configuration
     /// <summary>
     /// Gets or sets the identifier of the Entra ID tenant the application is registered in.
     /// </summary>
+    /// <example>contoso.onmicrosoft.com</example>
     public string? TenantId { get; set; }
 
     /// <summary>
     /// Gets or sets the application (client) identifier.
     /// </summary>
+    /// <example>00000000-0000-0000-0000-000000000000</example>
     public string? ClientId { get; set; }
 
     /// <summary>
     /// Gets or sets the client secret of the application.
     /// Uses <see cref="Secret"/> for optional Keyra encryption support.
     /// </summary>
+    /// <example>{ Value: "&lt;ciphertext&gt;", Protected: true }</example>
     public Secret? ClientSecret { get; set; }
 
     /// <summary>
     /// Gets or sets the API version sent to every level that does not name one itself.
-    /// Defaults to <see cref="DefaultApiVersion"/>.
+    /// Defaults to <c>2020-01-01</c>.
     /// </summary>
+    /// <example>"2022-12-01"</example>
     public string ApiVersion { get; set; } = DefaultApiVersion;
 
     #endregion

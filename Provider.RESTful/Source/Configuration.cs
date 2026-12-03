@@ -112,24 +112,28 @@ public class Configuration
     /// Gets or sets the absolute service root, such as <c>https://api.example.com/v2</c>.
     /// It takes precedence over <see cref="Host"/>. Consulted on the root configuration only.
     /// </summary>
+    /// <example>https://api.contoso.com/v2</example>
     public string? BaseUrl { get; set; }
 
     /// <summary>
     /// Gets or sets the host name the service root is composed from when <see cref="BaseUrl"/>
     /// is not configured. Consulted on the root configuration only.
     /// </summary>
+    /// <example>api.contoso.com</example>
     public string? Host { get; set; }
 
     /// <summary>
     /// Gets or sets the scheme the service root is composed with.
-    /// Defaults to <see cref="Uri.UriSchemeHttps"/>.
+    /// Defaults to <c>https</c>.
     /// </summary>
+    /// <example>https</example>
     public string Scheme { get; set; } = Uri.UriSchemeHttps;
 
     /// <summary>
-    /// Gets or sets the port the service root is composed with. <c>-1</c> uses the default port
-    /// of <see cref="Scheme"/>.
+    /// Gets or sets the port the service root is composed with.
+    /// Defaults to <c>-1</c>, which uses the default port of <see cref="Scheme"/>.
     /// </summary>
+    /// <example>8443</example>
     public int Port { get; set; } = -1;
 
     /// <summary>
@@ -138,29 +142,34 @@ public class Configuration
     /// parent object, which is how a child endpoint is addressed per parent. The value is escaped
     /// segment by segment, so an identifier that is itself a path extends the path.
     /// </summary>
+    /// <example>api/v1/devices</example>
     public string? EndPoint { get; set; }
 
     /// <summary>
     /// Gets or sets the HTTP method the endpoint is read with.
-    /// Defaults to <see cref="DefaultHttpMethod"/>.
+    /// Defaults to <c>GET</c>.
     /// </summary>
+    /// <example>POST</example>
     public string HttpMethod { get; set; } = DefaultHttpMethod;
 
     /// <summary>
     /// Gets or sets the request body, for an API that takes its query as a posted document.
     /// It accepts the same <c>&lt;%property%&gt;</c> placeholders as <see cref="EndPoint"/>.
     /// </summary>
+    /// <example>"{\"filter\": \"active\", \"limit\": 500}"</example>
     public string? Body { get; set; }
 
     /// <summary>
     /// Gets or sets the media type of <see cref="Body"/>.
-    /// Defaults to <see cref="DefaultMediaType"/>.
+    /// Defaults to <c>application/json</c>.
     /// </summary>
+    /// <example>application/x-www-form-urlencoded</example>
     public string ContentType { get; set; } = DefaultMediaType;
 
     /// <summary>
-    /// Gets or sets the media type requested. Defaults to <see cref="DefaultMediaType"/>.
+    /// Gets or sets the media type requested. Defaults to <c>application/json</c>.
     /// </summary>
+    /// <example>application/json</example>
     public string Accept { get; set; } = DefaultMediaType;
 
     /// <summary>
@@ -168,23 +177,27 @@ public class Configuration
     /// projection, the delta filter and the paging parameters to whatever is configured here.
     /// A value accepts the same <c>&lt;%property%&gt;</c> placeholders as <see cref="EndPoint"/>.
     /// </summary>
+    /// <example>{ "api-version": "2023-01-01", status: active }</example>
     public SortedList<string, object>? Parameters { get; set; }
 
     /// <summary>
     /// Gets or sets additional request headers.
     /// </summary>
+    /// <example>{ X-Tenant: contoso, User-Agent: Syntra }</example>
     public SortedList<string, string>? HttpHeaders { get; set; }
 
     /// <summary>
     /// Gets or sets the properties to project. When unset, the properties the consumer asked for
     /// are projected instead, less <see cref="PropertiesToIgnore"/>.
     /// </summary>
+    /// <example>[ id, name, mail ]</example>
     public string[]? PropertiesToLoad { get; set; }
 
     /// <summary>
     /// Gets or sets the properties to withhold from a projection derived from what the consumer
     /// asked for. Ignored when <see cref="PropertiesToLoad"/> is set.
     /// </summary>
+    /// <example>[ links, thumbnail ]</example>
     public string[]? PropertiesToIgnore { get; set; }
 
     /// <summary>
@@ -192,19 +205,22 @@ public class Configuration
     /// <c>_return_fields</c> or <c>$select</c>. Leaving it unset sends no projection, so the API
     /// returns whatever it returns by default.
     /// </summary>
+    /// <example>fields</example>
     public string? PropertiesParameter { get; set; }
 
     /// <summary>
     /// Gets or sets the format the joined projection is wrapped in, where <c>{0}</c> is the
     /// joined list - <c>values({0})</c> for an API that expects a function call.
-    /// Defaults to <see cref="DefaultPropertiesFormat"/>.
+    /// Defaults to <c>{0}</c>.
     /// </summary>
+    /// <example>"values({0})"</example>
     public string PropertiesFormat { get; set; } = DefaultPropertiesFormat;
 
     /// <summary>
     /// Gets or sets the separator the projected property names are joined with.
-    /// Defaults to <see cref="DefaultPropertiesSeparator"/>.
+    /// Defaults to <c>,</c>.
     /// </summary>
+    /// <example>";"</example>
     public string PropertiesSeparator { get; set; } = DefaultPropertiesSeparator;
 
     /// <summary>
@@ -213,18 +229,21 @@ public class Configuration
     /// which covers an endpoint answering with a bare array and one answering with a single
     /// object.
     /// </summary>
+    /// <example>entries</example>
     public string? ResultPath { get; set; }
 
     /// <summary>
     /// Gets or sets the path within each element of the collection to the object carrying the
     /// properties, such as <c>values</c> for an API that wraps every record alongside its links.
     /// </summary>
+    /// <example>values</example>
     public string? EntryPath { get; set; }
 
     /// <summary>
     /// Gets or sets the property holding the unique identity of an object. It becomes the entity
     /// identifier and addresses the object when a child endpoint is read.
     /// </summary>
+    /// <example>id</example>
     public string? IdentityProperty { get; set; }
 
     /// <summary>
@@ -239,6 +258,7 @@ public class Configuration
     /// <c>&lt;%Source:Name%&gt;</c>. A text with placeholders in it is composed from them. Any
     /// other value is a constant.
     /// </remarks>
+    /// <example>{ deviceId: "&lt;%id%&gt;", tenant: "&lt;%Source:Host%&gt;" }</example>
     public SortedList<string, object>? Properties { get; set; }
 
     /// <summary>
@@ -247,6 +267,7 @@ public class Configuration
     /// request of its own, named by <see cref="EndPoint"/>, or a property of the object above it,
     /// named by <see cref="Property"/>.
     /// </summary>
+    /// <example>[ { EndPoint: "devices/&lt;%id%&gt;/policies", IdentityProperty: id } ]</example>
     public Configuration[]? Children { get; set; }
 
     /// <summary>
@@ -255,71 +276,83 @@ public class Configuration
     /// an object brings its own properties; any other value is held under the name of the property.
     /// Consulted on a child, and takes the place of <see cref="EndPoint"/> there.
     /// </summary>
+    /// <example>members</example>
     public string? Property { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether only what changed since the previous run is
     /// retrieved. It needs <see cref="OffsetProperty"/> and <see cref="FilterParameter"/> to
-    /// have anything to filter on.
+    /// have anything to filter on. Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool Delta { get; set; }
 
     /// <summary>
     /// Gets or sets the property carrying the modification timestamp a delta run watermarks on.
     /// </summary>
+    /// <example>lastModifiedDateTime</example>
     public string? OffsetProperty { get; set; }
 
     /// <summary>
     /// Gets or sets the query parameter the delta filter is sent under, such as <c>q</c> or
     /// <c>$filter</c>.
     /// </summary>
+    /// <example>$filter</example>
     public string? FilterParameter { get; set; }
 
     /// <summary>
     /// Gets or sets the format of the delta filter, where <c>{0}</c> is
     /// <see cref="OffsetProperty"/> and <c>{1}</c> is the watermark of the previous run.
     /// </summary>
+    /// <example>"{0} gt {1}"</example>
     public string? FilterFormat { get; set; }
 
     /// <summary>
     /// Gets or sets the format the delta filter is combined with a filter already present in
     /// <see cref="Parameters"/> by, where <c>{0}</c> is the configured filter and <c>{1}</c> is
-    /// the delta filter. Defaults to <see cref="DefaultFilterCombineFormat"/>.
+    /// the delta filter. Defaults to <c>({0}) AND {1}</c>.
     /// </summary>
+    /// <example>"({0}) and {1}"</example>
     public string FilterCombineFormat { get; set; } = DefaultFilterCombineFormat;
 
     /// <summary>
     /// Gets or sets the format the watermark is rendered with.
-    /// Defaults to <see cref="DefaultOffsetFormat"/>.
+    /// Defaults to <c>yyyy-MM-ddTHH:mm:ss.fffZ</c>.
     /// </summary>
+    /// <example>yyyy-MM-ddTHH:mm:ssZ</example>
     public string OffsetFormat { get; set; } = DefaultOffsetFormat;
 
     /// <summary>
     /// Gets or sets the property that marks an object as deleted.
     /// </summary>
+    /// <example>isDeleted</example>
     public string? DeletedProperty { get; set; }
 
     /// <summary>
     /// Gets or sets the value of <see cref="DeletedProperty"/> that marks an object as deleted,
-    /// compared case-insensitively. Defaults to <see cref="DefaultDeletedValue"/>.
+    /// compared case-insensitively. Defaults to <c>true</c>.
     /// </summary>
+    /// <example>"1"</example>
     public string DeletedValue { get; set; } = DefaultDeletedValue;
 
     /// <summary>
     /// Gets or sets the credentials and the protocol they are presented with.
     /// Consulted on the root configuration only.
     /// </summary>
+    /// <example>{ Mode: Basic, Username: { Value: "svc-syntra", Protected: false }, Password: { Value: "&lt;ciphertext&gt;", Protected: true } }</example>
     public AuthenticationSettings? Authentication { get; set; }
 
     /// <summary>
     /// Gets or sets how this endpoint is continued past its first page.
     /// </summary>
+    /// <example>{ Mode: NextLink, NextLinkPath: "@odata.nextLink" }</example>
     public PaginationSettings? Pagination { get; set; }
 
     /// <summary>
     /// Gets or sets the forward proxy requests are routed through.
     /// Consulted on the root configuration only.
     /// </summary>
+    /// <example>{ Enabled: true, Address: "http://proxy.contoso.com:8080" }</example>
     public ProxySettings? Proxy { get; set; }
 
     /// <summary>
@@ -328,50 +361,58 @@ public class Configuration
     /// appliance with a self-signed certificate on a trusted network.
     /// Consulted on the root configuration only.
     /// </summary>
+    /// <example>true</example>
     public bool RemoteCertificateValidation { get; set; } = true;
 
     /// <summary>
     /// Gets or sets the retries a failed read is given. Projected onto the Kiota retry handler,
     /// which honours a <c>Retry-After</c> header.
-    /// Defaults to <see cref="DefaultReadRetryMaxCount"/>.
+    /// Defaults to <c>3</c>.
     /// </summary>
+    /// <example>5</example>
     public int ReadRetryMaxCount { get; set; } = DefaultReadRetryMaxCount;
 
     /// <summary>
     /// Gets or sets the base delay in seconds between retries, which the handler backs off
-    /// exponentially from. Defaults to <see cref="DefaultReadRetryDelaySeconds"/>.
+    /// exponentially from. Defaults to <c>5</c>.
     /// </summary>
+    /// <example>10</example>
     public int ReadRetryDelaySeconds { get; set; } = DefaultReadRetryDelaySeconds;
 
     /// <summary>
     /// Gets or sets the child endpoints read concurrently.
-    /// Defaults to <see cref="DefaultMaxDegreeOfParallelism"/>.
+    /// Defaults to <c>5</c>.
     /// </summary>
+    /// <example>10</example>
     public int MaxDegreeOfParallelism { get; set; } = DefaultMaxDegreeOfParallelism;
 
     /// <summary>
     /// Gets or sets the seconds a connection attempt is given.
-    /// Defaults to <see cref="DefaultConnectTimeoutSeconds"/>.
+    /// Defaults to <c>120</c>.
     /// </summary>
+    /// <example>60</example>
     public int ConnectTimeoutSeconds { get; set; } = DefaultConnectTimeoutSeconds;
 
     /// <summary>
     /// Gets or sets the seconds a whole request is given, retries included.
-    /// Defaults to <see cref="DefaultRequestTimeoutSeconds"/>.
+    /// Defaults to <c>600</c>.
     /// </summary>
+    /// <example>900</example>
     public int RequestTimeoutSeconds { get; set; } = DefaultRequestTimeoutSeconds;
 
     /// <summary>
     /// Gets or sets the connections opened per server.
-    /// Defaults to <see cref="DefaultMaxConnectionsPerServer"/>.
+    /// Defaults to <c>10</c>.
     /// </summary>
+    /// <example>20</example>
     public int MaxConnectionsPerServer { get; set; } = DefaultMaxConnectionsPerServer;
 
     /// <summary>
     /// Gets or sets the seconds a pooled connection is kept before it is re-established, which
     /// bounds how long a stale DNS answer stays in use.
-    /// Defaults to <see cref="DefaultPooledConnectionLifetimeSeconds"/>.
+    /// Defaults to <c>120</c>.
     /// </summary>
+    /// <example>300</example>
     public int PooledConnectionLifetimeSeconds { get; set; } = DefaultPooledConnectionLifetimeSeconds;
 
     #endregion

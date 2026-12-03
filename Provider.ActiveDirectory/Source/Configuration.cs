@@ -17,7 +17,7 @@ public class Configuration
     /// </summary>
     public const int DefaultPort = 636;
 
-/// <summary>
+    /// <summary>
     /// Default LDAP filter for deleted objects.
     /// </summary>
     public const string DefaultLdapFilterDeleted = "isDeleted=*";
@@ -45,24 +45,28 @@ public class Configuration
     /// <summary>
     /// Gets or sets the base distinguished name for LDAP queries.
     /// </summary>
+    /// <example>"DC=contoso,DC=com"</example>
     public string? BaseDN { get; set; }
 
     /// <summary>
     /// Gets or sets the fully qualified domain name of the LDAP server, or of the domain, which
     /// resolves to every domain controller behind it.
     /// </summary>
+    /// <example>contoso.com</example>
     public string? ServerName { get; set; }
 
     /// <summary>
     /// Gets or sets the TCP port for the LDAP connection.
     /// Defaults to <c>636</c> (LDAPS).
     /// </summary>
+    /// <example>636</example>
     public int Port { get; set; } = DefaultPort;
 
     /// <summary>
     /// Gets or sets the LDAP search filter selecting the objects to synchronize. It is required:
     /// a search without one would read every object below <see cref="BaseDN"/>.
     /// </summary>
+    /// <example>"(objectCategory=group)"</example>
     public string? LdapFilter { get; set; }
 
     /// <summary>
@@ -70,39 +74,47 @@ public class Configuration
     /// <see cref="DeltaDeletions"/> is enabled. A filter that does not mention <c>isDeleted</c> is
     /// restricted to deleted objects. A tombstone keeps only a few attributes, so a filter on
     /// <c>objectCategory</c> matches none; filter on <c>objectClass</c> instead.
+    /// Defaults to <c>isDeleted=*</c>.
     /// </summary>
+    /// <example>"(objectClass=group)"</example>
     public string LdapFilterDeleted { get; set; } = DefaultLdapFilterDeleted;
 
     /// <summary>
     /// Gets or sets a value indicating whether a delta run also reports the objects deleted since
     /// the previous run, read from the deleted objects container of the domain. The account needs
     /// permission to read that container. A full run reports no deletions; the consumer
-    /// reconciles them.
+    /// reconciles them. Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool DeltaDeletions { get; set; }
 
     /// <summary>
     /// Gets or sets the LDAP username credential.
     /// Uses <see cref="Secret"/> for optional Keyra encryption support.
     /// </summary>
+    /// <example>{ Value: "&lt;ciphertext&gt;", Protected: true }</example>
     public Secret? Username { get; set; }
 
     /// <summary>
     /// Gets or sets the LDAP password credential.
     /// Uses <see cref="Secret"/> for optional Keyra encryption support.
     /// </summary>
+    /// <example>{ Value: "&lt;ciphertext&gt;", Protected: true }</example>
     public Secret? Password { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether delta synchronization is enabled.
     /// When <c>true</c>, only objects changed since the last synchronization are retrieved.
+    /// Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool Delta { get; set; }
 
     /// <summary>
     /// Gets or sets the LDAP search scope (Base, OneLevel, Subtree).
     /// Defaults to <c>Subtree</c>.
     /// </summary>
+    /// <example>Subtree</example>
     public string SearchScope { get; set; } = "Subtree";
 
     /// <summary>
@@ -110,25 +122,29 @@ public class Configuration
     /// Defaults to <c>Negotiate</c>. The Novell client binds with user name and password
     /// whatever this is set to.
     /// </summary>
+    /// <example>Negotiate</example>
     public string AuthType { get; set; } = "Negotiate";
 
     /// <summary>
     /// Gets or sets the LDAP client library: <c>Auto</c>, <c>Microsoft</c> or <c>Novell</c>.
-    /// <c>Auto</c>, the default, uses the Microsoft client on Windows and the Novell client on
-    /// Linux and Unix.
+    /// <c>Auto</c> uses the Microsoft client on Windows and the Novell client on Linux and Unix.
+    /// Defaults to <c>Auto</c>.
     /// </summary>
+    /// <example>Auto</example>
     public string LdapClientVendor { get; set; } = nameof(PenguinConverters.Syntra.ActiveDirectory.Ldap.LdapClientVendor.Auto);
 
     /// <summary>
     /// Gets or sets the LDAP query page size.
     /// Defaults to <c>300</c>.
     /// </summary>
+    /// <example>300</example>
     public int PageSize { get; set; } = DefaultPageSize;
 
     /// <summary>
     /// Gets or sets the longest a single LDAP request may take, in seconds.
     /// Defaults to <c>600</c>.
     /// </summary>
+    /// <example>600</example>
     public int TimeoutSeconds { get; set; } = Connection.DefaultTimeoutSeconds;
 
     /// <summary>
@@ -139,12 +155,14 @@ public class Configuration
     /// controller is selected anew and the run is a full pass. <c>0</c> selects anew at once.
     /// Defaults to <c>48</c>.
     /// </summary>
+    /// <example>48</example>
     public int DomainControllerFailoverHours { get; set; } = DefaultDomainControllerFailoverHours;
 
     /// <summary>
     /// Gets or sets a value indicating whether SSL is enabled on the LDAP connection.
     /// Defaults to <c>true</c>.
     /// </summary>
+    /// <example>true</example>
     public bool SecureSocketLayer { get; set; } = true;
 
     /// <summary>
@@ -152,6 +170,7 @@ public class Configuration
     /// attribute name. An override decides whether an attribute is surfaced as a scalar or as an
     /// array, and which type its values are cast to.
     /// </summary>
+    /// <example>{ description: { MultiValue: false } }</example>
     public Dictionary<string, AttributeOverride>? Attributes { get; set; }
 
     /// <summary>
@@ -159,6 +178,7 @@ public class Configuration
     /// otherwise: the attributes the consumer asks for, and those <see cref="Properties"/> is
     /// made from. Leave it unset unless the search must load something neither refers to.
     /// </summary>
+    /// <example>[ objectGUID, sAMAccountName, mail ]</example>
     public List<string>? PropertiesToLoad { get; set; }
 
     /// <summary>
@@ -170,12 +190,14 @@ public class Configuration
     /// of the connector written as <c>&lt;%Source:Name%&gt;</c>. A text with placeholders in it is
     /// composed from them. Any other value is a constant.
     /// </remarks>
+    /// <example>{ objectGUID: "&lt;%objectGUID%&gt;", domain: "&lt;%Source:ServerName%&gt;" }</example>
     public SortedList<string, object>? Properties { get; set; }
 
     /// <summary>
     /// Gets or sets the levels read for each object of the search. When it is set, the values of
     /// those levels are streamed and the objects themselves are not.
     /// </summary>
+    /// <example>[ { Property: member } ]</example>
     public List<Child>? Children { get; set; }
 
     #endregion
@@ -204,14 +226,16 @@ public class Child
     /// (<c>trusteeSid</c>, <c>accessControlType</c>, <c>accessRight</c> and the others), and the
     /// attribute name is held under <c>securityAttribute</c>.
     /// </summary>
+    /// <example>member</example>
     public string? Property { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the rights a security descriptor inherited from the
-    /// objects above are returned as well. <c>false</c>, the default, returns the rights set on
-    /// the object itself, where a delegation is made. Ignored for an attribute that does not hold
-    /// a security descriptor.
+    /// objects above are returned as well. <c>false</c> returns the rights set on the object
+    /// itself, where a delegation is made. Ignored for an attribute that does not hold a security
+    /// descriptor. Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool Inherited { get; set; }
 
     /// <summary>
@@ -219,6 +243,7 @@ public class Child
     /// A placeholder names the attribute of this level, a value declared above, or a setting of
     /// the connector.
     /// </summary>
+    /// <example>{ memberDistinguishedName: "&lt;%member%&gt;" }</example>
     public SortedList<string, object>? Properties { get; set; }
 
     #endregion
