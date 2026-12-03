@@ -79,4 +79,15 @@
     <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
 
+  <!--
+    The folders the service keeps beside its binaries are made at every build and publish, so they are
+    present even when nothing has been written to them yet. Git keeps no empty folders, so they are
+    not kept in the repository. Configuration holds the job files the service searches for at start;
+    Data holds the metadata a synchronization leaves for the next run.
+  -->
+  <Target Name="EnsureRuntimeFolders" AfterTargets="Build;Publish">
+    <MakeDir Directories="$(OutDir)Configuration;$(OutDir)Data" />
+    <MakeDir Directories="$(PublishDir)Configuration;$(PublishDir)Data" Condition="'$(PublishDir)' != ''" />
+  </Target>
+
 </Project>
