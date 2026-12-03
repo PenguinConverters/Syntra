@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using PenguinConverters.Syntra.Core.Entities;
 using PenguinConverters.Syntra.Core.Mapping;
 using PenguinConverters.Syntra.Core.Source;
+using DeletionThresholds = PenguinConverters.Syntra.Core.Settings.DeletionThresholds;
 using PenguinConverters.Syntra.Consumer.AzureSQL.Target;
 
 namespace PenguinConverters.Syntra.Consumer.AzureSQL;
@@ -351,6 +352,8 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             problem = "Azure SQL consumer requires at least one primary key column.";
         else if (_configuration.BatchSize < 1)
             problem = "Azure SQL consumer requires a batch size of at least 1.";
+        else if (DeletionThresholds.Problem(_configuration.Thresholds) is string thresholdProblem)
+            problem = thresholdProblem;
 
         if (problem is null)
             return true;
@@ -1149,21 +1152,15 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             return;
         }
 
-        int threshold = _configuration.Threshold ?? Configuration.DefaultThreshold;
-        double share = missing * 100.0 / total;
+        string? refusal = DeletionThresholds.Refusal(missing, total, _configuration.Thresholds, "row(s)");
 
-        if (share > threshold)
+        if (refusal is not null)
         {
             HadErrors = true;
             Logger.LogError(
-                "Deletion reconciliation for '{TableName}' was refused: {Missing} of {Total} row(s) in scope " +
-                "({Share:F2}%) were not returned by the source, which exceeds the threshold of {Threshold}%. " +
-                "No row was removed.",
+                "Deletion reconciliation for '{TableName}' was refused: {Refusal}. No row was removed.",
                 _configuration.TableName,
-                missing,
-                total,
-                share,
-                threshold);
+                refusal);
             return;
         }
 

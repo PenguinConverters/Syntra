@@ -183,7 +183,8 @@ Target:
   Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
   # ...
   ReconcileDeletions: true
-  Threshold: 10
+  Thresholds:
+    DeletePercent: 10
   DeletionConstraints:
     objectClass: "user"
 ```
@@ -192,7 +193,7 @@ Target:
 |---------|---------|
 | `ReconcileDeletions` | Remove target rows whose key the run did not see. Off by default. |
 | `Delta` (root) | Reconciliation never runs for a delta synchronization. |
-| `Threshold` | Largest share of the rows in scope, in percent, that one run may remove. Default `10`. When more are missing, nothing is removed and the run fails. |
+| `Thresholds` | Limits on what one run may remove. `DeletePercent` is the largest share of the rows in scope, in percent from 0 to 100, default `10`. `DeleteCount` is an optional largest number of rows. When both are set the stricter one decides. When more would be removed, nothing is removed and the run fails. |
 | `DeletionConstraints` | Column values a row must carry to be considered. Set them when several synchronizations write the same table, so that each only removes its own rows. |
 
 Rows are deleted, or stamped in the soft-delete column when `HasDeletedColumn` is set.

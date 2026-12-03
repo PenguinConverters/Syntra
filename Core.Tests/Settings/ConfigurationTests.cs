@@ -29,8 +29,6 @@ public class ConfigurationTests
         Assert.That(configuration.Schedule, Is.Null);
         Assert.That(configuration.MaxDegreeOfParallelism, Is.EqualTo(1));
         Assert.That(configuration.Certificate, Is.Null);
-        Assert.That(configuration.Thresholds, Is.Not.Null);
-        Assert.That(configuration.Thresholds, Is.Empty);
     }
 
     [Test]

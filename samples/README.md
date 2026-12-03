@@ -6,7 +6,7 @@ each setting that has to change.
 
 | Folder | Jobs | Tables |
 |---|---|---|
-| `ActiveDirectory/` | `ADUser`, `ADGroup`, `ADComputer`, `ADOrganizationalUnit`, `ADGroupManagedServiceAccount`, `ADForeignSecurityPrincipals`, `ADMember` | The tables of the same names in `Consumer.AzureSQL.Database` |
+| `ActiveDirectory/` | `ADUser`, `ADGroup`, `ADComputer`, `ADOrganizationalUnit`, `ADGroupManagedServiceAccount`, `ADForeignSecurityPrincipals`, `ADMember`, `ADPermission`, `ADAllowedToDelegateTo` | The tables of the same names in `Consumer.AzureSQL.Database`; `ADResourceBasedDelegation` and `ADGroupManagedServiceAccountPasswordReader` also write `ADPermission` |
 
 ## Using one
 
@@ -38,7 +38,7 @@ exist and creates none.
 - **The anchor.** `PrimaryKeys` names the immutable key of the source. The samples use
   `objectGUID`, which a directory never changes; a job for another source needs its own.
 - **Reconciliation.** `ReconcileDeletions` marks rows deleted that a run no longer finds, at most
-  `Threshold` percent of the rows in scope per run. `DeletionConstraints` keeps it to the rows of
+  `DeletePercent` percent of the rows in scope per run (under `Thresholds`). `DeletionConstraints` keeps it to the rows of
   one domain when several domains share a table: set it to the value `ServerName` has.
 - **Scope.** Narrow `BaseDN` and `LdapFilter` to what the job is meant to hold.
 - **Schedule.** The service host runs a job on its `Schedule`; the console host runs it once.

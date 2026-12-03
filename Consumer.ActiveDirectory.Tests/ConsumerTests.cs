@@ -60,7 +60,7 @@ public class ConsumerTests
             ServerName = "dc01.example.com",
             LdapFilter = "(objectClass=group)",
             Delta = delta,
-            Threshold = 50,
+            Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 50 },
             Properties = new Dictionary<string, PropertyDefinition>
             {
                 ["sAMAccountName"] = new PropertyDefinition { Value = "<%group%>", PrimaryKey = true },
@@ -299,7 +299,7 @@ public class ConsumerTests
         FakeDirectory directory = CreateDirectory();
         Configuration configuration = CreateObjectConfiguration();
         configuration.DeleteObjects = true;
-        configuration.Threshold = 50;
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 50 };
         await using Consumer consumer = CreateConsumer(directory, configuration);
 
         //Act
@@ -361,22 +361,22 @@ public class ConsumerTests
     }
 
     [Test]
-    public async Task FinalizeAsync_ThresholdPerOperation_TakesPrecedence()
+    public async Task FinalizeAsync_DeleteCountStricterThanDeletePercent_RefusesAllRemovals()
     {
         //Arrange
         FakeDirectory directory = CreateDirectory();
         Configuration configuration = CreateMemberConfiguration();
-        configuration.Threshold = 1;
-        configuration.Thresholds = [new ThresholdDefinition { Operation = "delete", Percentage = 100 }];
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 100, ["DeleteCount"] = 1 };
         await using Consumer consumer = CreateConsumer(directory, configuration);
 
         //Act
         await RunAsync(consumer, new StubProvider(Member("staff", "alice")));
 
         //Assert
-        Assert.That(directory.GetValues($"CN=staff,{BaseDn}", "member"), Is.EqualTo(new[] { $"CN=alice,{People}" }));
-        Assert.That(directory.GetValues($"CN=admins,{BaseDn}", "member"), Is.Empty);
-        Assert.That(consumer.HadErrors, Is.False);
+        Assert.That(directory.Modified, Is.Empty);
+        Assert.That(directory.GetValues($"CN=staff,{BaseDn}", "member"), Has.Length.EqualTo(2));
+        Assert.That(directory.GetValues($"CN=admins,{BaseDn}", "member"), Has.Length.EqualTo(2));
+        Assert.That(consumer.HadErrors, Is.True);
     }
 
     [Test]
@@ -385,7 +385,7 @@ public class ConsumerTests
         //Arrange
         FakeDirectory directory = CreateDirectory();
         Configuration configuration = CreateMemberConfiguration();
-        configuration.Threshold = 100;
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 100 };
         await using Consumer consumer = CreateConsumer(directory, configuration);
         StubProvider provider = new StubProvider(Member("staff", "alice")) { Failure = new InvalidOperationException("source failed") };
 
@@ -415,7 +415,7 @@ public class ConsumerTests
         //Arrange
         FakeDirectory directory = CreateDirectory();
         Configuration configuration = CreateMemberConfiguration();
-        configuration.Threshold = 100;
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 100 };
         await using Consumer consumer = CreateConsumer(directory, configuration);
         StubProvider provider = new StubProvider(Member("staff", "alice")) { HadErrors = true };
 

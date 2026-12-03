@@ -8,6 +8,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using PenguinConverters.Syntra.ActiveDirectory;
 using PenguinConverters.Syntra.ActiveDirectory.Ldap;
+using PenguinConverters.Syntra.ActiveDirectory.Security;
 using PenguinConverters.Syntra.Core.Entities;
 using PenguinConverters.Syntra.Core.Mapping;
 using PenguinConverters.Syntra.Core.Types;
@@ -113,6 +114,56 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     /// </summary>
     public const string SourceFactDomainController = "DomainController";
 
+    /// <summary>
+    /// The property naming the attribute of security descriptor syntax a right was read from.
+    /// </summary>
+    public const string PermissionSecurityAttribute = "securityAttribute";
+
+    /// <summary>
+    /// The property holding the security identifier a right is given to.
+    /// </summary>
+    public const string PermissionTrusteeSid = "trusteeSid";
+
+    /// <summary>
+    /// The property stating whether a right is granted or denied: <c>Allow</c> or <c>Deny</c>.
+    /// </summary>
+    public const string PermissionAccessControlType = "accessControlType";
+
+    /// <summary>
+    /// The property holding the name of a right: one access right, <c>GenericAll</c> or <c>Owner</c>.
+    /// </summary>
+    public const string PermissionAccessRight = "accessRight";
+
+    /// <summary>
+    /// The property holding the GUID a right is limited to, all zeros when it is not limited.
+    /// </summary>
+    public const string PermissionObjectType = "objectType";
+
+    /// <summary>
+    /// The property holding the name of the GUID a right is limited to, <c>null</c> when it is not limited or unknown.
+    /// </summary>
+    public const string PermissionObjectTypeName = "objectTypeName";
+
+    /// <summary>
+    /// The property holding the GUID of the class of the objects below a right applies to, all zeros for every class.
+    /// </summary>
+    public const string PermissionInheritedObjectType = "inheritedObjectType";
+
+    /// <summary>
+    /// The property holding the name of the class of the objects below a right applies to, <c>null</c> for every class or unknown.
+    /// </summary>
+    public const string PermissionInheritedObjectTypeName = "inheritedObjectTypeName";
+
+    /// <summary>
+    /// The property naming the objects a right applies to: <c>None</c>, <c>All</c>, <c>Descendents</c>, <c>SelfAndChildren</c> or <c>Children</c>.
+    /// </summary>
+    public const string PermissionInheritanceType = "inheritanceType";
+
+    /// <summary>
+    /// The property stating whether a right was inherited from an object above.
+    /// </summary>
+    public const string PermissionIsInherited = "isInherited";
+
     #endregion
 
     #region Fields
@@ -125,6 +176,8 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     private long _highestObservedUsn;
     private bool _initialized;
     private Dictionary<string, object?> _requestedSettings = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, AttributeSchema> _schema = new Dictionary<string, AttributeSchema>(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<Guid, string> _objectTypeNames = [];
 
     #endregion
 
@@ -246,6 +299,10 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
             requestedProperties.UnionWith(Template.GetReferencedProperties(_configuration.Properties));
         }
 
+        List<Child> securityDescriptors = children.Where(IsSecurityDescriptor).ToList();
+
+        requestedProperties.UnionWith(securityDescriptors.Select(child => child.Property!));
+
         string[] propertyList = requestedProperties.ToArray();
         string configuredFilter = _configuration.LdapFilter!;
 
@@ -266,6 +323,16 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
                 TrimFilterParentheses(configuredFilter),
                 watermark)
             : configuredFilter;
+
+        if (watermark > 0 && securityDescriptors.Count > 0)
+        {
+            Logger.LogWarning(
+                "A delta pass returns the current rights of the objects changed since USN {Watermark} from {Attributes}. " +
+                "A right removed since then is reconciled by a full pass only.",
+                watermark,
+                string.Join(", ", securityDescriptors.Select(child => child.Property)));
+        }
+
         Logger.LogTrace(
             "Executing LDAP search with filter: {Filter} requesting {AttributeCount} attributes: {Attributes}",
             ldapFilter, propertyList.Length, string.Join(", ", propertyList));
@@ -451,8 +518,10 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
 
             foreach (Child child in children)
             {
-                List<IEntity> values = await RetrieveValuesAsync(entity.Identifier, child, declared, watermark, cancellationToken)
-                    .ConfigureAwait(false);
+                List<IEntity> values = IsSecurityDescriptor(child)
+                    ? CreatePermissionEntities(entity, attributes, child, declared)
+                    : await RetrieveValuesAsync(entity.Identifier, child, declared, watermark, cancellationToken)
+                        .ConfigureAwait(false);
 
                 foreach (IEntity value in values)
                 {
@@ -672,6 +741,184 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     }
 
     /// <summary>
+    /// Determines whether a level names an attribute of security descriptor syntax, whose rights
+    /// are the objects of the level rather than its values.
+    /// </summary>
+    /// <param name="child">The level.</param>
+    /// <returns>
+    /// <c>true</c> when the directory schema declares the attribute of security descriptor syntax,
+    /// or when it is <c>nTSecurityDescriptor</c>.
+    /// </returns>
+    private bool IsSecurityDescriptor(Child child)
+    {
+        string? attribute = child.Property;
+
+        if (string.IsNullOrEmpty(attribute))
+        {
+            return false;
+        }
+
+        return _schema.TryGetValue(attribute, out AttributeSchema? declared)
+            ? string.Equals(declared.AttributeSyntax, SecurityDescriptor.AttributeSyntax, StringComparison.Ordinal)
+            : string.Equals(attribute, SecurityDescriptor.AttributeName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Creates one entity per right the security descriptor of an attribute of an object gives:
+    /// the owner, then every right of the discretionary access control list, set on the object
+    /// itself or, when the level asks for them, inherited.
+    /// </summary>
+    /// <remarks>
+    /// The descriptor is the one the search returned with the object. An object returned without
+    /// it, because the account may not read it or the attribute is empty, has no rights to report.
+    /// The identifier joins the distinguished name of the object, the attribute and the right with
+    /// slashes.
+    /// </remarks>
+    /// <param name="entity">The object.</param>
+    /// <param name="attributes">The attributes the search returned for the object.</param>
+    /// <param name="child">The level naming the attribute.</param>
+    /// <param name="declared">What the object declared.</param>
+    /// <returns>One entity per right.</returns>
+    private List<IEntity> CreatePermissionEntities(
+        Entity entity,
+        IDictionary<string, object?> attributes,
+        Child child,
+        Dictionary<string, object?> declared)
+    {
+        List<IEntity> entities = [];
+        string attribute = child.Property!;
+
+        attributes.TryGetValue(attribute, out object? value);
+
+        List<SecurityDescriptor> descriptors = [];
+
+        try
+        {
+            foreach (byte[] bytes in ReadBinaryValues(value))
+            {
+                descriptors.Add(SecurityDescriptor.Parse(bytes));
+            }
+        }
+        catch (FormatException ex)
+        {
+            Logger.LogWarning(
+                "The '{Attribute}' value of '{Identifier}' is not a well-formed security descriptor and is skipped: {Reason}",
+                attribute, entity.Identifier, ex.Message);
+        }
+
+        foreach (SecurityDescriptor descriptor in descriptors)
+        {
+            foreach (Permission permission in descriptor.GetPermissions(child.Inherited))
+            {
+                entities.Add(CreatePermissionEntity(entity, attribute, permission, child, declared));
+            }
+        }
+
+        Logger.LogTrace(
+            "Read {Count} right(s) from '{Attribute}' of '{Identifier}'.", entities.Count, attribute, entity.Identifier);
+
+        return entities;
+    }
+
+    /// <summary>
+    /// Creates the entity representing one right of a security descriptor.
+    /// </summary>
+    /// <param name="entity">The object holding the security descriptor.</param>
+    /// <param name="attribute">The attribute holding the security descriptor.</param>
+    /// <param name="permission">The right.</param>
+    /// <param name="child">The level naming the attribute.</param>
+    /// <param name="declared">What the object declared.</param>
+    /// <returns>The entity, in the synchronization state of the object.</returns>
+    private Entity CreatePermissionEntity(
+        Entity entity,
+        string attribute,
+        Permission permission,
+        Child child,
+        Dictionary<string, object?> declared)
+    {
+        string objectType = permission.ObjectType.ToString();
+        string inheritedObjectType = permission.InheritedObjectType.ToString();
+        string accessControlType = permission.Type.ToString();
+        string inheritanceType = permission.Inheritance.ToString();
+
+        QuickDictionary properties = new QuickDictionary(StringComparer.OrdinalIgnoreCase)
+        {
+            { PermissionSecurityAttribute, attribute },
+            { PermissionTrusteeSid, permission.TrusteeSid },
+            { PermissionAccessControlType, accessControlType },
+            { PermissionAccessRight, permission.Right },
+            { PermissionObjectType, objectType },
+            { PermissionObjectTypeName, GetObjectTypeName(permission.ObjectType) },
+            { PermissionInheritedObjectType, inheritedObjectType },
+            { PermissionInheritedObjectTypeName, GetObjectTypeName(permission.InheritedObjectType) },
+            { PermissionInheritanceType, inheritanceType },
+            { PermissionIsInherited, permission.IsInherited }
+        };
+
+        string identifier = string.Join(
+            "/",
+            entity.Identifier,
+            attribute,
+            permission.TrusteeSid,
+            accessControlType,
+            permission.Right,
+            objectType,
+            inheritedObjectType,
+            inheritanceType);
+
+        Entity right = new Entity(identifier, properties)
+        {
+            State = entity.State
+        };
+
+        return Compose(right, Declare(child.Properties, properties, declared));
+    }
+
+    /// <summary>
+    /// Returns the name of a GUID an access control entry limits its rights by.
+    /// </summary>
+    /// <param name="objectType">The GUID.</param>
+    /// <returns>The name, or <c>null</c> for <see cref="Guid.Empty"/> and for a GUID the directory does not name.</returns>
+    private string? GetObjectTypeName(Guid objectType)
+    {
+        return objectType != Guid.Empty && _objectTypeNames.TryGetValue(objectType, out string? name) ? name : null;
+    }
+
+    /// <summary>
+    /// Returns the bytes of the values of an attribute as its decoder surfaced them: Base64 text,
+    /// bytes, or an array of either.
+    /// </summary>
+    /// <param name="value">The decoded attribute.</param>
+    /// <returns>The bytes of each value.</returns>
+    private static IEnumerable<byte[]> ReadBinaryValues(object? value)
+    {
+        switch (value)
+        {
+            case null:
+                yield break;
+
+            case byte[] bytes:
+                yield return bytes;
+                yield break;
+
+            case string text:
+                yield return Convert.FromBase64String(text);
+                yield break;
+
+            case object?[] values:
+                foreach (object? element in values)
+                {
+                    foreach (byte[] bytes in ReadBinaryValues(element))
+                    {
+                        yield return bytes;
+                    }
+                }
+
+                yield break;
+        }
+    }
+
+    /// <summary>
     /// Evaluates what a level declares for one of its objects, on top of what the level above
     /// declared. A placeholder is resolved against the object itself first, then against what was
     /// declared above, then against the settings of the connector.
@@ -789,6 +1036,13 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
 
         Dictionary<string, AttributeSchema> schema =
             await schemaProvider.GetAttributesAsync(cancellationToken).ConfigureAwait(false);
+
+        _schema = schema;
+
+        if (GetChildren().Any(IsSecurityDescriptor))
+        {
+            _objectTypeNames = await schemaProvider.GetObjectTypeNamesAsync(cancellationToken).ConfigureAwait(false);
+        }
 
         foreach (KeyValuePair<string, Func<byte[][], object?>> decoder in SchemaProvider.CreateDecoders(schema.Values))
         {

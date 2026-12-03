@@ -9,6 +9,7 @@ using PenguinConverters.Syntra.Consumer.ActiveDirectory.Target;
 using PenguinConverters.Syntra.Core.Entities;
 using PenguinConverters.Syntra.Core.Mapping;
 using PenguinConverters.Syntra.Core.Source;
+using DeletionThresholds = PenguinConverters.Syntra.Core.Settings.DeletionThresholds;
 
 namespace PenguinConverters.Syntra.Consumer.ActiveDirectory;
 
@@ -24,7 +25,7 @@ namespace PenguinConverters.Syntra.Consumer.ActiveDirectory;
 /// the matched object - one member of a group. A delta run adds or removes that value as the
 /// entity arrives. A full run collects the values the source delivers and reconciles them when
 /// the stream has ended: missing values are added, surplus values are removed, and the removal is
-/// refused as a whole when it exceeds the threshold.
+/// refused as a whole when it exceeds the thresholds.
 /// Nothing is reconciled unless the source stream ended without an error, because an incomplete
 /// stream makes everything it did not deliver look surplus.
 /// </remarks>
@@ -360,6 +361,8 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
             problem = "Active Directory consumer requires at least one single-valued primary key property to find objects by.";
         else if (_configuration.Properties.Count(property => property.Value is not null && property.Value.PrimaryKey && property.Value.Array) > 1)
             problem = "Active Directory consumer supports one multi-valued primary key property only.";
+        else if (DeletionThresholds.Problem(_configuration.Thresholds) is string thresholdProblem)
+            problem = thresholdProblem;
 
         if (problem is null)
             return true;
@@ -992,7 +995,7 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
     /// <summary>
     /// Reconciles the multi-valued primary key attribute of every object in scope with the values
     /// the source delivered: missing values are added, then surplus values are removed unless
-    /// their share exceeds the threshold.
+    /// they exceed the thresholds.
     /// </summary>
     /// <param name="attributeName">The multi-valued attribute.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
@@ -1124,8 +1127,8 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
     }
 
     /// <summary>
-    /// Checks a removal against the configured threshold, and records the run as failed when it
-    /// would remove a larger share than allowed.
+    /// Checks a removal against the configured thresholds, and records the run as failed when it
+    /// would remove more than they allow.
     /// </summary>
     /// <param name="removals">The number of values or objects to remove.</param>
     /// <param name="existing">The number of values or objects in scope.</param>
@@ -1133,15 +1136,9 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
     /// <returns><c>true</c> when the removal may proceed.</returns>
     private bool WithinThreshold(int removals, int existing, string what)
     {
-        int threshold = _configuration!.Thresholds?
-            .FirstOrDefault(definition => string.Equals(
-                definition.Operation, Configuration.DeleteOperation, StringComparison.OrdinalIgnoreCase))?.Percentage
-            ?? _configuration.Threshold
-            ?? Configuration.DefaultThreshold;
+        string? refusal = DeletionThresholds.Refusal(removals, existing, _configuration!.Thresholds, what);
 
-        double share = existing == 0 ? 100.0 : removals * 100.0 / existing;
-
-        if (share <= threshold)
+        if (refusal is null)
         {
             return true;
         }
@@ -1149,9 +1146,8 @@ public partial class Consumer : Core.Target.Consumer, Core.Target.ISynchronizabl
         HadErrors = true;
 
         Logger.LogError(
-            "Reconciliation of '{BaseDN}' was refused: {Removals} of {Existing} {What} in scope ({Share:F2}%) were not " +
-            "delivered by the source, which exceeds the threshold of {Threshold}%. Nothing was removed.",
-            _configuration.BaseDN, removals, existing, what, share, threshold);
+            "Reconciliation of '{BaseDN}' was refused: {Refusal}. Nothing was removed.",
+            _configuration.BaseDN, refusal);
 
         return false;
     }
