@@ -35,7 +35,7 @@
     reads off the file properties dialog; the SDK appends the commit to InformationalVersion.
   -->
   <PropertyGroup>
-    <Version>1.0.9.0</Version>
+    <Version>1.0.9.1</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <InformationalVersion>$(Version)</InformationalVersion>
@@ -175,6 +175,18 @@
   <PropertyGroup Condition=" '$(MSBuildProjectExtension)' != '.sqlproj' And '$(Configuration)' == 'Release' ">
     <DebugType>None</DebugType>
     <DebugSymbols>False</DebugSymbols>
+  </PropertyGroup>
+
+  <!--
+    The XML documentation of an assembly is for the developer who compiles against it, so it
+    travels in the NuGet package and nowhere else. A published application is run, not compiled
+    against: the documentation files of the application and of every assembly it carries are
+    left out of every publish but a Debug one, where a developer looking at the output may want
+    them. Packing is not affected, so every package keeps its documentation.
+  -->
+  <PropertyGroup Condition=" '$(MSBuildProjectExtension)' != '.sqlproj' And '$(Configuration)' != 'Debug' ">
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsPackable)' != 'false' And Exists('$(MSBuildThisFileDirectory)README.md')">
