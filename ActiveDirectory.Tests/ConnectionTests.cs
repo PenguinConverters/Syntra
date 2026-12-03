@@ -82,6 +82,40 @@ public class ConnectionTests
     }
 
     [Test]
+    public async Task RetrieveAsync_SecurityDescriptorRequested_SendsTheReadablePartsAsFlags()
+    {
+        //Arrange
+        FakeDirectory directory = new FakeDirectory().Add($"CN=alice,{BaseDn}", ("objectClass", ["user"]));
+
+        await using Connection connection = CreateConnection(directory);
+
+        //Act
+        await ToListAsync(connection.RetrieveAsync("(objectClass=user)", ["objectGUID", "nTSecurityDescriptor"]));
+        await ToListAsync(connection.RetrieveAsync("(objectClass=user)", ["objectGUID"]));
+
+        //Assert
+        List<SearchQuery> searches = directory.Searches.Where(search => search.Scope == SearchScope.Subtree).ToList();
+        Assert.That(searches[0].SecurityDescriptorFlags, Is.EqualTo(SecurityMasks.Owner | SecurityMasks.Group | SecurityMasks.Dacl));
+        Assert.That(searches[1].SecurityDescriptorFlags, Is.EqualTo(SecurityMasks.None));
+    }
+
+    [Test]
+    public async Task RetrieveCollectionBytesAsync_SecurityDescriptor_SendsTheConfiguredParts()
+    {
+        //Arrange
+        FakeDirectory directory = new FakeDirectory().Add($"CN=alice,{BaseDn}", ("objectClass", ["user"]));
+
+        await using Connection connection = CreateConnection(directory);
+        connection.SecurityDescriptorParts = SecurityMasks.Dacl;
+
+        //Act
+        await connection.RetrieveCollectionBytesAsync($"CN=alice,{BaseDn}", "nTSecurityDescriptor");
+
+        //Assert
+        Assert.That(directory.Searches.Single().SecurityDescriptorFlags, Is.EqualTo(SecurityMasks.Dacl));
+    }
+
+    [Test]
     public async Task RetrieveAsync_MultiValuedDecoder_ReturnsArrayForSingleValue()
     {
         //Arrange

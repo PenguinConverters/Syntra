@@ -27,6 +27,7 @@ CREATE TABLE [dbo].[ADComputer]
 	[operatingSystem] VARCHAR(64) NULL,
 	[operatingSystemVersion] VARCHAR(64) NULL,
 	[managedBy] VARCHAR(1700) NULL, --2048 required but 1700 could be indexed
+	[userAccountControl] INT NULL,
 	CONSTRAINT [PK_ADComputer] PRIMARY KEY CLUSTERED ([ADComputerId] ASC),
 	CONSTRAINT [UQ_ADComputer_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)
 )

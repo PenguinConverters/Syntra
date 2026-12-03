@@ -27,17 +27,6 @@ public class Configuration
     /// </summary>
     public const int DefaultPageSize = 300;
 
-    /// <summary>
-    /// Default largest share, in percent, of the values or objects in scope that one
-    /// reconciliation may remove.
-    /// </summary>
-    public const int DefaultThreshold = 10;
-
-    /// <summary>
-    /// The operation name a threshold on removals is configured under.
-    /// </summary>
-    public const string DeleteOperation = "Delete";
-
     #endregion
 
     #region Properties
@@ -174,17 +163,14 @@ public class Configuration
     public Dictionary<string, PropertyDefinition>? Properties { get; set; }
 
     /// <summary>
-    /// Gets or sets the largest share, in percent, of the values or objects in scope that one
-    /// reconciliation may remove. Defaults to <c>10</c>. When more would be removed, nothing is,
-    /// and the run is recorded as failed.
+    /// Gets or sets the limits on how many values or objects one reconciliation may remove. Keys are
+    /// <c>DeletePercent</c>, the largest share of the values or objects in scope in percent (0 to 100,
+    /// default <c>10</c>), and <c>DeleteCount</c>, the largest number; when both apply the stricter one decides.
     /// </summary>
-    public int? Threshold { get; set; }
-
-    /// <summary>
-    /// Gets or sets thresholds per operation. An entry for the <c>Delete</c> operation takes
-    /// precedence over <see cref="Threshold"/>.
-    /// </summary>
-    public List<ThresholdDefinition>? Thresholds { get; set; }
+    /// <remarks>
+    /// When a reconciliation would remove more, nothing is removed and the run is recorded as failed.
+    /// </remarks>
+    public Dictionary<string, int>? Thresholds { get; set; }
 
     /// <summary>
     /// Gets or sets additional LDAP attributes to load when searching for existing objects.
@@ -272,26 +258,6 @@ public class PropertyDefinition
     /// 16-byte binary form.
     /// </summary>
     public bool Guid { get; set; }
-
-    #endregion
-}
-
-/// <summary>
-/// Defines a threshold that guards an operation against running away.
-/// </summary>
-public class ThresholdDefinition
-{
-    #region Properties
-
-    /// <summary>
-    /// Gets or sets the operation type this threshold applies to (e.g., "Delete").
-    /// </summary>
-    public string? Operation { get; set; }
-
-    /// <summary>
-    /// Gets or sets the threshold percentage (0-100).
-    /// </summary>
-    public int Percentage { get; set; }
 
     #endregion
 }

@@ -597,7 +597,7 @@ public class ConsumerIntegrationTests
             """);
         Configuration configuration = Configure(table, objectNamespace, new[] { "Id" }, "Id", "Name");
         configuration.ReconcileDeletions = true;
-        configuration.Threshold = 50;
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 50 };
         configuration.BatchSize = 3;
         configuration.HasDeletedColumn = softDelete;
         configuration.DeletedColumnName = "Gone";
@@ -629,7 +629,7 @@ public class ConsumerIntegrationTests
     /// When more rows are missing than the threshold allows, none is removed and the run fails.
     /// </summary>
     /// <param name="returned">The number of entities the source returns out of ten target rows.</param>
-    /// <param name="threshold">The configured threshold in percent, or <c>null</c> for the default.</param>
+    /// <param name="threshold">The configured <c>DeletePercent</c>, or <c>null</c> for the default.</param>
     /// <returns>A task that completes when the test has finished.</returns>
     [TestCase(0, null)]
     [TestCase(8, null)]
@@ -645,7 +645,7 @@ public class ConsumerIntegrationTests
             """);
         Configuration configuration = Configure(table, "Tests." + table, new[] { "Id" }, "Id", "Name");
         configuration.ReconcileDeletions = true;
-        configuration.Threshold = threshold;
+        configuration.Thresholds = threshold is int percent ? new Dictionary<string, int> { ["DeletePercent"] = percent } : null;
         IEntity[] entities = Enumerable.Range(1, returned)
             .Select(number => Entity(("Id", number), ("Name", "new")))
             .ToArray();
@@ -658,7 +658,7 @@ public class ConsumerIntegrationTests
         {
             Assert.That(consumer.HadErrors, Is.True);
             Assert.That(Scalar<int>($"SELECT COUNT(*) FROM dbo.[{table}]"), Is.EqualTo(10));
-            Assert.That(_logger.Messages(LogLevel.Error), Has.Some.Contains("exceeds the threshold"));
+            Assert.That(_logger.Messages(LogLevel.Error), Has.Some.Contains("above DeletePercent"));
         });
     }
 
@@ -754,7 +754,7 @@ public class ConsumerIntegrationTests
             ObjectNamespace = "Tests.Owned",
             PrimaryKeys = new Dictionary<string, string?> { ["id"] = null, ["ObjectClass"] = "Group" },
             ReconcileDeletions = true,
-            Threshold = 100
+            Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 100 }
         };
 
         //Act
@@ -784,7 +784,7 @@ public class ConsumerIntegrationTests
             """);
         Configuration configuration = Configure("Partial", "Tests.Partial", new[] { "Id" }, "Id", "Name");
         configuration.ReconcileDeletions = true;
-        configuration.Threshold = 100;
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 100 };
         Consumer consumer = CreateConsumer(configuration);
         ListProvider provider = new ListProvider(new[] { Entity(("Id", 1), ("Name", "new")) }) { HadErrors = true };
 
@@ -852,7 +852,7 @@ public class ConsumerIntegrationTests
         Configuration configuration = Configure(table, "Tests." + table, new[] { "Id" }, "Id", "Name");
         configuration.ReconcileDeletions = reconcile;
         configuration.Delta = delta;
-        configuration.Threshold = 100;
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 100 };
         List<IEntity> entities = Enumerable.Range(1, 9)
             .Select(number => Entity(("Id", number), ("Name", "new")))
             .ToList();
@@ -894,7 +894,7 @@ public class ConsumerIntegrationTests
         Configuration configuration = Configure(
             "Shared", "Tests.Shared", new[] { "Tenant", "Id" }, "Tenant", "Kind", "Id", "Name");
         configuration.ReconcileDeletions = true;
-        configuration.Threshold = 25;
+        configuration.Thresholds = new Dictionary<string, int> { ["DeletePercent"] = 25 };
         configuration.DeletionConstraints = new Dictionary<string, string?> { ["tenant"] = "7", ["Kind"] = "user" };
 
         //Act
