@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Lease\Lease.csproj" />
     <ProjectReference Include="..\Logging.File\Logging.File.csproj" />
   </ItemGroup>
 

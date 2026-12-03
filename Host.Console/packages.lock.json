@@ -35,18 +35,23 @@
         "resolved": "18.1.0",
         "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
       },
+      "Apache.Arrow": {
+        "type": "Transitive",
+        "resolved": "22.1.0",
+        "contentHash": "mTdHWGsNCWpKyQxqyNcSS+q4BtBTSOUfhdG+Lwo6eAOznCLSwrZQ5VKtDG2G8VrUp1ul4DwWHefoBS1umjO/VQ=="
+      },
       "Azure.Core": {
         "type": "Transitive",
-        "resolved": "1.53.0",
-        "contentHash": "x9c/toFMOtRrlTdFuE7rlGCVAduQzWVfKmLz5juj41zJAXEhYD5hluiUyyAEzJ6OxpBnKtiaBztzwpZITAVjtg==",
+        "resolved": "1.60.0",
+        "contentHash": "qCa5DLAq0w14aTl9/bvMZNA/QxPzYj1a4zakrpeudxWd4D4YliRHRfccD3yFECeHkMkvQjMmyWLggb8bzhDVKA==",
         "dependencies": {
-          "Microsoft.Bcl.AsyncInterfaces": "10.0.3",
-          "Microsoft.Extensions.Configuration.Abstractions": "10.0.3",
-          "Microsoft.Extensions.Hosting.Abstractions": "10.0.3",
-          "Microsoft.Identity.Client": "4.83.1",
-          "Microsoft.Identity.Client.Extensions.Msal": "4.83.1",
-          "System.ClientModel": "1.10.0",
-          "System.Memory.Data": "10.0.3"
+          "Microsoft.Bcl.AsyncInterfaces": "10.0.9",
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.9",
+          "Microsoft.Extensions.Hosting.Abstractions": "10.0.9",
+          "Microsoft.Identity.Client": "4.84.2",
+          "Microsoft.Identity.Client.Extensions.Msal": "4.84.2",
+          "System.ClientModel": "1.14.0",
+          "System.Memory.Data": "10.0.9"
         }
       },
       "Azure.Identity": {
@@ -55,6 +60,25 @@
         "contentHash": "GeFv8sGwRKvDKwI2WFy8r0mhmlxEVZg24Sit2NogTjiSO8RVjllWM65OT6e1sKjOvG8V74y7hAbaELUUPjZQSw==",
         "dependencies": {
           "Azure.Core": "1.53.0"
+        }
+      },
+      "Azure.Storage.Blobs": {
+        "type": "Transitive",
+        "resolved": "12.30.2",
+        "contentHash": "7c0H70SRY3Axty6YunsEFqw0k9KYzEgpmi4iRROAM325S2Ou5tyF1VvPw7imyjmopzhSqFx5LvwuE4/CLBDhng==",
+        "dependencies": {
+          "Apache.Arrow": "22.1.0",
+          "Azure.Core": "1.60.0",
+          "Azure.Storage.Common": "12.29.1"
+        }
+      },
+      "Azure.Storage.Common": {
+        "type": "Transitive",
+        "resolved": "12.29.1",
+        "contentHash": "T0CHonZVqUhIze/357Sbbg2ite4YM41rIvf+cEJMas/uRp5YiPGq3MV1E8/nvdWClJrzmmorXv4bg3qu1FuXIg==",
+        "dependencies": {
+          "Azure.Core": "1.60.0",
+          "System.IO.Hashing": "10.0.9"
         }
       },
       "DnsClient": {
@@ -180,11 +204,11 @@
       },
       "Microsoft.Extensions.Diagnostics.Abstractions": {
         "type": "Transitive",
-        "resolved": "10.0.3",
-        "contentHash": "mQiTzAj7PIJ2A9YXR5QhgulS1fTWhmQc3ckd1Mrf3hKW07d03fBDqx8vVaFw+cRTebDOeB6pNqdWdnRxsi1hBA==",
+        "resolved": "10.0.9",
+        "contentHash": "86RgyFsmVslW4Nu28IXgt8tLglynGQrwjk/xhGZaTe8j6YIeR1Ywoc42hSHsBSl920CQdfqq2dBohZiGm3AkUA==",
         "dependencies": {
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.3",
-          "Microsoft.Extensions.Options": "10.0.3"
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.9",
+          "Microsoft.Extensions.Options": "10.0.9"
         }
       },
       "Microsoft.Extensions.FileProviders.Abstractions": {
@@ -212,14 +236,14 @@
       },
       "Microsoft.Extensions.Hosting.Abstractions": {
         "type": "Transitive",
-        "resolved": "10.0.3",
-        "contentHash": "GdMpC10Jf6poxSvUJ4lgYpJ5F/kJeaAoJmrPufjBoPYyCTKKY5Dyl0rZA+LBNvFqTq1cZa/lhlptlUhNvU6xrg==",
+        "resolved": "10.0.9",
+        "contentHash": "Xd/2F+uWblTiUp+ssaDZN2ea4vmnHmW6PXugmqBHumyhqVkyeh6RJ3S2Zo/F+1bXIL/KuGqe2pKv6UiGOc1KeQ==",
         "dependencies": {
-          "Microsoft.Extensions.Configuration.Abstractions": "10.0.3",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.3",
-          "Microsoft.Extensions.Diagnostics.Abstractions": "10.0.3",
-          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.3",
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.3"
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.9",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.9",
+          "Microsoft.Extensions.Diagnostics.Abstractions": "10.0.9",
+          "Microsoft.Extensions.FileProviders.Abstractions": "10.0.9",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.9"
         }
       },
       "Microsoft.Extensions.Logging": {
@@ -313,18 +337,18 @@
       },
       "Microsoft.Identity.Client": {
         "type": "Transitive",
-        "resolved": "4.83.1",
-        "contentHash": "jOLIrZ3cynoqHLLO1cXplFFabrhrMEYs/EuKHvmCyrOm1axqiVFT6nCSnHxk7w5+d2BeQfCdM12Yf/0X7OeS1g==",
+        "resolved": "4.84.2",
+        "contentHash": "Va9FjmABSgj/lcUfHH0pBNQkmS7SNyepz2ERV7Yynp6QgEYpFdSqR6Vzy1WWipN8GS5pBHuXoZbqaDWuARCrHQ==",
         "dependencies": {
           "Microsoft.IdentityModel.Abstractions": "8.14.0"
         }
       },
       "Microsoft.Identity.Client.Extensions.Msal": {
         "type": "Transitive",
-        "resolved": "4.83.1",
-        "contentHash": "I3k4J4Hj4KbLEFanjeUzzDOVecukETaTgEkJ7h2pP/Yazs6SLp6TVUTo/Eo+ptPXMwvc+iX7rBFtMSUrA7R+Mg==",
+        "resolved": "4.84.2",
+        "contentHash": "+D98LaU3dOu/Nzs6kgbBJapMvH7iwYcAeC99XwSkpmEadsPv6rozecOl9P6m4A3RfpOuPt9e6J6TwwUUp3+M4w==",
         "dependencies": {
-          "Microsoft.Identity.Client": "4.83.1",
+          "Microsoft.Identity.Client": "4.84.2",
           "System.Security.Cryptography.ProtectedData": "4.5.0"
         }
       },
@@ -500,8 +524,8 @@
       },
       "System.ClientModel": {
         "type": "Transitive",
-        "resolved": "1.10.0",
-        "contentHash": "lBEWs54F5Y5pZ9hC+8z4S/X76957ex+DPk7WecRHlbIHtrPfbRMMlOgI3iDn4Jpb3bSxvBnKaaHoD59auFjlBA==",
+        "resolved": "1.14.0",
+        "contentHash": "yhIJHDW3Hh5kcvhHv3ww1T8qvya06Nlwo/SR/rke4/fHXtyKiqQV/9b/VDhnVI7QUcMnpfvh4pIEFhNsTDLeKQ==",
         "dependencies": {
           "Microsoft.Extensions.Configuration.Abstractions": "10.0.3",
           "Microsoft.Extensions.Hosting.Abstractions": "10.0.3",
@@ -542,6 +566,11 @@
           "Microsoft.IdentityModel.Tokens": "8.18.0"
         }
       },
+      "System.IO.Hashing": {
+        "type": "Transitive",
+        "resolved": "10.0.9",
+        "contentHash": "vixglGnKEexAJDeIRhyayZYzxyrgK1K9GU3K/zRZVwDbaDcMkSqj4WDHoVmQMNfsdUtLALfNSJw6mBIpdxie4A=="
+      },
       "System.IO.Pipelines": {
         "type": "Transitive",
         "resolved": "11.0.0",
@@ -549,8 +578,8 @@
       },
       "System.Memory.Data": {
         "type": "Transitive",
-        "resolved": "10.0.3",
-        "contentHash": "MaGhRfGunmrj/nHjtsi9XkhlYJ/ERGWrbA+BiSKNtGnAjc9XlG5EhAvak6VRcX5LYzPF6pBO8nJ613dTgzabig=="
+        "resolved": "10.0.9",
+        "contentHash": "YweovHiLUoEdbr2Xv8eRqCSkTu1vMms4a6xBHaQiMSFVy32PL+hXv6Vhol2NWOmLHjaVgTyhJ3R52U6JxS6w3Q=="
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "Transitive",
@@ -586,28 +615,28 @@
         "dependencies": {
           "DnsClient": "[1.8.0, )",
           "Novell.Directory.Ldap.NETStandard": "[4.1.0, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )",
+          "PenguinConverters.Syntra.Core": "[1.0.7, )",
           "System.DirectoryServices.Protocols": "[11.0.*, )"
         }
       },
       "PenguinConverters.Syntra.Consumer.ActiveDirectory": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.ActiveDirectory": "[1.0.6, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.ActiveDirectory": "[1.0.7, )",
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Consumer.AzureSQL": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.SqlClient": "[8.0.0, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Consumer.SchemaDesigner": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Core": {
@@ -616,6 +645,14 @@
           "Microsoft.Extensions.Logging.Abstractions": "[11.0.*, )",
           "PenguinConverters.Keyra": "[3.5.*, )",
           "YamlDotNet": "[18.1.0, )"
+        }
+      },
+      "PenguinConverters.Syntra.Lease": {
+        "type": "Project",
+        "dependencies": {
+          "Azure.Identity": "[1.*, )",
+          "Azure.Storage.Blobs": "[12.*, )",
+          "Microsoft.Extensions.Configuration.Binder": "[11.0.*, )"
         }
       },
       "PenguinConverters.Syntra.Logging.File": {
@@ -628,42 +665,42 @@
       "PenguinConverters.Syntra.Provider.ActiveDirectory": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.ActiveDirectory": "[1.0.6, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.ActiveDirectory": "[1.0.7, )",
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.AzureResources": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )",
-          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )",
+          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.AzureSQL": {
         "type": "Project",
         "dependencies": {
           "Microsoft.Data.SqlClient": "[8.0.0, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.Ciphersuite": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )",
-          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )",
+          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.CMDB": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )",
-          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )",
+          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.DevOps": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.EntraID": {
@@ -673,7 +710,7 @@
           "Microsoft.Kiota.Abstractions": "[2.2.0, )",
           "Microsoft.Kiota.Authentication.Azure": "[2.2.0, )",
           "Microsoft.Kiota.Http.HttpClientLibrary": "[2.2.0, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.Exchange": {
@@ -682,20 +719,20 @@
           "Azure.Identity": "[1.*, )",
           "Microsoft.Graph": "[6.11.1, )",
           "Microsoft.Kiota.Abstractions": "[2.2.0, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.Infoblox": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )",
-          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )",
+          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.Oracle": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.RESTful": {
@@ -703,27 +740,27 @@
         "dependencies": {
           "Microsoft.Kiota.Abstractions": "[2.2.0, )",
           "Microsoft.Kiota.Http.HttpClientLibrary": "[2.2.0, )",
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.ServiceNow": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.Tenable": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )",
-          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )",
+          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.7, )"
         }
       },
       "PenguinConverters.Syntra.Provider.Tufin": {
         "type": "Project",
         "dependencies": {
-          "PenguinConverters.Syntra.Core": "[1.0.6, )",
-          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.6, )"
+          "PenguinConverters.Syntra.Core": "[1.0.7, )",
+          "PenguinConverters.Syntra.Provider.RESTful": "[1.0.7, )"
         }
       }
     },

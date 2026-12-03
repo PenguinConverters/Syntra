@@ -6,6 +6,7 @@ using PenguinConverters.Keyra;
 using PenguinConverters.Syntra.Core.Settings;
 using PenguinConverters.Syntra.Core.Source;
 using PenguinConverters.Syntra.Core.Target;
+using PenguinConverters.Syntra.Lease;
 
 namespace PenguinConverters.Syntra.Host.Console;
 
@@ -22,16 +23,6 @@ public class Worker
     /// </summary>
     private const string SchemaDesignerType = "PenguinConverters.Syntra.Consumer.SchemaDesigner";
 
-    /// <summary>
-    /// The folder beside the executable that holds the metadata each synchronization leaves for the next run.
-    /// </summary>
-    private const string DataDirectoryName = "Data";
-
-    /// <summary>
-    /// The extension of a data file. The file is named after the configuration file it belongs to.
-    /// </summary>
-    private const string DataExtension = ".data";
-
     #endregion
 
     #region Fields
@@ -39,6 +30,7 @@ public class Worker
     private readonly string _configurationPath;
     private readonly bool _schemaMode;
     private readonly ILogger _logger;
+    private readonly IDataLeaseProvider _dataLeases;
     private readonly IReadOnlyDictionary<string, string?> _schemaSettings;
 
     #endregion
@@ -51,16 +43,23 @@ public class Worker
     /// <param name="configurationPath">The path to the YAML configuration file.</param>
     /// <param name="schemaMode">Whether to run in SchemaDesigner mode.</param>
     /// <param name="logger">The logger instance.</param>
+    /// <param name="dataLeases">The store that holds the data each run leaves for the next one.</param>
     /// <param name="schemaSettings">
     /// The settings the command line gives the schema designer, by the name the designer reads
     /// them under; <c>null</c> for none.
     /// </param>
-    public Worker(string configurationPath, bool schemaMode, ILogger logger, IReadOnlyDictionary<string, string?>? schemaSettings = null)
+    public Worker(
+        string configurationPath,
+        bool schemaMode,
+        ILogger logger,
+        IDataLeaseProvider dataLeases,
+        IReadOnlyDictionary<string, string?>? schemaSettings = null)
     {
         _schemaSettings = schemaSettings ?? new Dictionary<string, string?>();
         _configurationPath = configurationPath ?? throw new ArgumentNullException(nameof(configurationPath));
         _schemaMode = schemaMode;
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _dataLeases = dataLeases ?? throw new ArgumentNullException(nameof(dataLeases));
     }
 
     #endregion
@@ -150,21 +149,9 @@ public class Worker
             _logger.LogInformation("Running in SchemaDesigner mode");
         }
 
-        // The data file belongs to the configuration file, under the same name. A full synchronization
-        // starts from nothing and a delta one resumes from the data file. Schema mode reads the source
-        // in full and writes nothing, so it neither resumes nor stores.
-        string dataPath = Path.Combine(
-            AppContext.BaseDirectory,
-            DataDirectoryName,
-            ToFileName(Path.GetFileNameWithoutExtension(_configurationPath)) + DataExtension);
-
-        bool resume = !_schemaMode && configuration?.Delta == true;
-        byte[]? previousMetadata = resume ? await LoadMetadataAsync(dataPath, cancellationToken).ConfigureAwait(false) : null;
-
-        if (!_schemaMode && !resume)
-        {
-            _logger.LogInformation("Full synchronization: the stored data is not used.");
-        }
+        string dataKey = ToFileName(Path.GetFileNameWithoutExtension(_configurationPath));
+        await using IDataLease? lease = _schemaMode ? null : await AcquireDataAsync(dataKey, cancellationToken).ConfigureAwait(false);
+        byte[]? previousMetadata = ResumeFrom(lease, configuration?.Delta == true);
 
         IProvider provider = BuildProvider(source, yamlDeserializerFunc, decryptor, previousMetadata);
         IConsumer consumer = BuildConsumer(target, yamlDeserializerFunc, decryptor);
@@ -191,66 +178,90 @@ public class Worker
         {
             _logger.LogWarning("Synchronization completed with errors");
 
-            // A run with errors keeps the metadata it started from, so the next run repeats the
-            // changes this one did not finish.
-            if (!_schemaMode)
+            if (lease is not null)
             {
-                _logger.LogWarning("Data not saved to {Path}; the next run starts from the previous state.", dataPath);
+                _logger.LogWarning("Data not saved to {Location}; the next run starts from the previous state.", lease.Location);
             }
         }
         else
         {
             _logger.LogInformation("Synchronization completed successfully");
 
-            if (!_schemaMode)
+            if (lease is not null)
             {
-                await SaveMetadataAsync(dataPath, provider.Metadata, cancellationToken).ConfigureAwait(false);
+                await StoreDataAsync(lease, provider.Metadata, cancellationToken).ConfigureAwait(false);
             }
         }
     }
 
     /// <summary>
-    /// Reads the metadata a previous synchronization stored for this configuration.
+    /// Takes the exclusive hold on the data of this configuration for the length of the run.
     /// </summary>
-    /// <param name="path">The path of the metadata file.</param>
+    /// <param name="key">The key the data is stored under: the name of the configuration file.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
-    /// <returns>The stored bytes, or <c>null</c> when no run has stored any yet.</returns>
-    private async Task<byte[]?> LoadMetadataAsync(string path, CancellationToken cancellationToken)
+    /// <returns>The lease on the data.</returns>
+    /// <exception cref="InvalidOperationException">Thrown when another run holds the data.</exception>
+    private async Task<IDataLease> AcquireDataAsync(string key, CancellationToken cancellationToken)
     {
-        if (!File.Exists(path))
+        IDataLease? lease = await _dataLeases.TryAcquireAsync(key, cancellationToken).ConfigureAwait(false);
+
+        if (lease is null)
         {
-            _logger.LogInformation("No stored data at {Path}; this run starts from nothing.", path);
-            return null;
+            throw new InvalidOperationException(
+                $"Another run holds the data of '{key}' at {_dataLeases.Describe(key)}; this run did not start.");
         }
 
-        byte[] metadata = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
-        _logger.LogInformation("Loaded data from {Path}", path);
-        return metadata;
+        _logger.LogInformation("Holding the data at {Location} for this run", lease.Location);
+        return lease;
     }
 
     /// <summary>
-    /// Stores the metadata a successful synchronization leaves for the next run. The file is written
-    /// under a temporary name and moved into place, so an interrupted write leaves the previous file.
+    /// Chooses the data the provider resumes from: the stored data for a delta synchronization, nothing for a
+    /// full one or in schema mode.
     /// </summary>
-    /// <param name="path">The path of the metadata file.</param>
+    /// <param name="lease">The lease on the data, or <c>null</c> in schema mode.</param>
+    /// <param name="delta">Whether the configuration asks for a delta synchronization.</param>
+    /// <returns>The data to resume from, or <c>null</c> to start from nothing.</returns>
+    private byte[]? ResumeFrom(IDataLease? lease, bool delta)
+    {
+        if (lease is null)
+        {
+            return null;
+        }
+
+        if (!delta)
+        {
+            _logger.LogInformation("Full synchronization: the stored data is not used.");
+            return null;
+        }
+
+        if (lease.Content is null)
+        {
+            _logger.LogInformation("No stored data at {Location}; this run starts from nothing.", lease.Location);
+            return null;
+        }
+
+        _logger.LogInformation("Loaded data from {Location}", lease.Location);
+        return lease.Content;
+    }
+
+    /// <summary>
+    /// Stores the data a successful run leaves for the next one, under the hold of the lease.
+    /// </summary>
+    /// <param name="lease">The lease on the data.</param>
     /// <param name="metadata">The metadata the provider reports after the run.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
-    /// <returns>A task that completes when the metadata has been stored.</returns>
-    private async Task SaveMetadataAsync(string path, byte[]? metadata, CancellationToken cancellationToken)
+    /// <returns>A task that completes when the data is stored.</returns>
+    private async Task StoreDataAsync(IDataLease lease, byte[]? metadata, CancellationToken cancellationToken)
     {
         if (metadata is null)
         {
-            _logger.LogWarning("The provider reported no data; nothing was stored in {Path}.", path);
+            _logger.LogWarning("The provider reported no data; nothing was stored in {Location}.", lease.Location);
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-
-        string temporaryPath = path + ".tmp";
-        await File.WriteAllBytesAsync(temporaryPath, metadata, cancellationToken).ConfigureAwait(false);
-        File.Move(temporaryPath, path, overwrite: true);
-
-        _logger.LogInformation("Saved data to {Path}", path);
+        await lease.WriteAsync(metadata, cancellationToken).ConfigureAwait(false);
+        _logger.LogInformation("Saved data to {Location}", lease.Location);
     }
 
     /// <summary>
