@@ -28,7 +28,7 @@ namespace PenguinConverters.Syntra.ConfigurationSchema;
 /// value for one of them, the schema of that connector carries its own default.
 /// </para>
 /// </remarks>
-public sealed class SchemaGenerator
+internal sealed class SchemaGenerator
 {
     #region Constants
 

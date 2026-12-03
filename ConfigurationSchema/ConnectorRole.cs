@@ -3,7 +3,7 @@ namespace PenguinConverters.Syntra.ConfigurationSchema;
 /// <summary>
 /// The section of a job file a connector is named in.
 /// </summary>
-public enum ConnectorRole
+internal enum ConnectorRole
 {
     /// <summary>
     /// A provider, named in <c>Source</c>, that reads the objects of a run.

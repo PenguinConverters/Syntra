@@ -9,7 +9,7 @@ namespace PenguinConverters.Syntra.ConfigurationSchema;
 /// The XML documentation files of a set of assemblies, looked up by the documentation identifier
 /// of a type, property or field and rendered as plain text with inline code in backticks.
 /// </summary>
-public sealed partial class XmlDocumentation
+internal sealed partial class XmlDocumentation
 {
     #region Constants
 

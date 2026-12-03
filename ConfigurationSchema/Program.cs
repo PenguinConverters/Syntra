@@ -6,7 +6,7 @@ namespace PenguinConverters.Syntra.ConfigurationSchema;
 /// Writes the JSON schema of a Syntra job file, built from the connectors beside the exporter and
 /// their XML documentation.
 /// </summary>
-public static class Program
+internal static class Program
 {
     #region Methods
 

@@ -18,6 +18,10 @@
     <PackageReference Include="YamlDotNet" Version="18.1.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="PenguinConverters.Syntra.ConfigurationSchema.Tests" />
+  </ItemGroup>
+
   <!--
     Every connector a job file can name is referenced, so its assembly and its documentation file
     sit beside the exporter. The exporter documents what it finds there: a connector added here

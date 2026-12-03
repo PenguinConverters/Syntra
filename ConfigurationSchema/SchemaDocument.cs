@@ -9,7 +9,7 @@ namespace PenguinConverters.Syntra.ConfigurationSchema;
 /// The JSON schema of a job file, with the properties it documents and the documentation the
 /// connectors are missing.
 /// </summary>
-public sealed class SchemaDocument
+internal sealed class SchemaDocument
 {
     #region Fields
 

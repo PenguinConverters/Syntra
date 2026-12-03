@@ -7,7 +7,7 @@ namespace PenguinConverters.Syntra.ConfigurationSchema;
 /// <param name="Name">The assembly name, the value of <c>Type</c>.</param>
 /// <param name="Role">The section of the job file the connector is named in.</param>
 /// <param name="ConfigurationType">The class the section is deserialized into.</param>
-public sealed record Connector(string Name, ConnectorRole Role, Type ConfigurationType)
+internal sealed record Connector(string Name, ConnectorRole Role, Type ConfigurationType)
 {
     #region Properties
 

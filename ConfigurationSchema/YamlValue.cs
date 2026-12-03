@@ -11,7 +11,7 @@ namespace PenguinConverters.Syntra.ConfigurationSchema;
 /// a number as a number, an empty value, <c>~</c> or <c>null</c> as null and anything else as a
 /// string. A quoted scalar is always a string.
 /// </summary>
-public static class YamlValue
+internal static class YamlValue
 {
     #region Methods
 
@@ -78,7 +78,7 @@ public static class YamlValue
     /// </summary>
     /// <param name="scalar">The scalar.</param>
     /// <returns>The JSON value.</returns>
-    private static JsonNode? ConvertScalar(YamlScalarNode scalar)
+    private static JsonValue? ConvertScalar(YamlScalarNode scalar)
     {
         string value = scalar.Value ?? string.Empty;
 
