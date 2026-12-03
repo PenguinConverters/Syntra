@@ -1,4 +1,6 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using PenguinConverters.Syntra.Logging.File;
 
 namespace PenguinConverters.Syntra.Host.Console;
 
@@ -90,14 +92,20 @@ public static class Program
             return 1;
         }
 
+        IConfiguration configuration = LoadConfiguration();
+        FileLoggerProvider fileLogger = new FileLoggerProvider(FileLoggerOptions.FromConfiguration(configuration.GetSection("Logging:File")));
+        LogProblemCounter problems = new LogProblemCounter();
+
         using ILoggerFactory loggerFactory = LoggerFactory.Create(builder =>
         {
+            builder.AddConfiguration(configuration.GetSection("Logging"));
             builder.AddConsole(options =>
             {
                 if (schemaMode)
                     options.LogToStandardErrorThreshold = LogLevel.Trace;
             });
-            builder.SetMinimumLevel(LogLevel.Information);
+            builder.AddProvider(fileLogger);
+            builder.AddProvider(problems);
         });
 
         ILogger logger = loggerFactory.CreateLogger(nameof(Worker));
@@ -109,10 +117,34 @@ public static class Program
             cancellationTokenSource.Cancel();
         };
 
+        int exitCode = await RunWorkerAsync(configurationPath, schemaMode, schemaSettings, logger, cancellationTokenSource.Token).ConfigureAwait(false);
+
+        fileLogger.Dispose();
+        ReportProblems(problems, fileLogger);
+        return exitCode;
+    }
+
+    /// <summary>
+    /// Runs the worker and turns its outcome into an exit code. Problems logged along the way are not
+    /// part of the code; they are reported by <see cref="ReportProblems"/>.
+    /// </summary>
+    /// <param name="configurationPath">The path to the YAML configuration file.</param>
+    /// <param name="schemaMode">Whether to run in SchemaDesigner mode.</param>
+    /// <param name="schemaSettings">The settings the command line gives the schema designer.</param>
+    /// <param name="logger">The logger of the run.</param>
+    /// <param name="cancellationToken">A token that stops the run.</param>
+    /// <returns>0 when the run completed, 1 when it was cancelled or failed with an exception.</returns>
+    private static async Task<int> RunWorkerAsync(
+        string configurationPath,
+        bool schemaMode,
+        Dictionary<string, string?> schemaSettings,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
         try
         {
             Worker worker = new Worker(configurationPath, schemaMode, logger, schemaSettings);
-            await worker.RunAsync(cancellationTokenSource.Token).ConfigureAwait(false);
+            await worker.RunAsync(cancellationToken).ConfigureAwait(false);
             return 0;
         }
         catch (OperationCanceledException)
@@ -125,6 +157,45 @@ public static class Program
             logger.LogCritical(ex, "Unhandled exception during synchronization");
             return 1;
         }
+    }
+
+    /// <summary>
+    /// Loads the configuration beside the executable: <c>appsettings.json</c>, then
+    /// <c>appsettings.{DOTNET_ENVIRONMENT}.json</c> when that environment variable is set.
+    /// </summary>
+    /// <returns>The configuration.</returns>
+    private static IConfiguration LoadConfiguration()
+    {
+        IConfigurationBuilder builder = new ConfigurationBuilder()
+            .SetBasePath(AppContext.BaseDirectory)
+            .AddJsonFile("appsettings.json", optional: true);
+
+        string? environment = Environment.GetEnvironmentVariable("DOTNET_ENVIRONMENT");
+
+        if (!string.IsNullOrWhiteSpace(environment))
+        {
+            builder.AddJsonFile($"appsettings.{environment}.json", optional: true);
+        }
+
+        return builder.Build();
+    }
+
+    /// <summary>
+    /// Tells the operator, on the error stream, that the run logged warnings or errors and where the full
+    /// log is. The exit code does not change for them: the run completed, and the problems must still be seen.
+    /// </summary>
+    /// <param name="problems">The counter of the warnings and errors logged.</param>
+    /// <param name="fileLogger">The file logger, which names the file the details are in.</param>
+    private static void ReportProblems(LogProblemCounter problems, FileLoggerProvider fileLogger)
+    {
+        if (problems.Errors == 0 && problems.Warnings == 0 && fileLogger.WriteFailures == 0)
+        {
+            return;
+        }
+
+        string details = fileLogger.CurrentFilePath ?? fileLogger.Folder;
+        System.Console.Error.WriteLine(
+            $"Completed with {problems.Errors} error(s) and {problems.Warnings} warning(s). Details: {details}");
     }
 
     /// <summary>

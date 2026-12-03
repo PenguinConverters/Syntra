@@ -34,6 +34,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Logging.File\Logging.File.csproj" />
   </ItemGroup>
 
   <!--
