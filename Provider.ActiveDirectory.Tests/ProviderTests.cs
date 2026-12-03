@@ -433,6 +433,49 @@ public class ProviderTests
     }
 
     [Test]
+    public async Task RetrieveAsync_SecurityDescriptorChild_NamesWellKnownGuidsTheDirectoryDoesNotName()
+    {
+        //Arrange
+        Guid resetPassword = Guid.Parse("00299570-246d-11d0-a768-00aa006e0529");
+        Guid userClass = Guid.Parse("bf967aba-0de6-11d0-a285-00aa003049e2");
+        Guid groupClass = Guid.Parse("bf967a9c-0de6-11d0-a285-00aa003049e2");
+        Guid unknown = Guid.Parse("0d1f6e2a-7c3b-4e5f-8a9b-1c2d3e4f5a6b");
+        string ou = $"OU=Staff,{BaseDn}";
+
+        FakeDirectory directory = CreateDirectory()
+            .AddSchemaAttribute("nTSecurityDescriptor", "2.5.5.15", 66, true)
+            .AddSchemaClass("staffGroup", groupClass)
+            .Add(ou, ("objectClass", ["organizationalUnit"]), ("uSNCreated", ["10"]), ("uSNChanged", ["20"]))
+            .SetBytes(ou, "objectGUID", Guid.NewGuid().ToByteArray())
+            .SetBytes(ou, "nTSecurityDescriptor", new SecurityDescriptorBuilder()
+                .AddObject(AccessControlType.Allow, DirectoryRights.ExtendedRight, "S-1-5-21-1000-2000-3000-1105", resetPassword, userClass, 0)
+                .AddObject(AccessControlType.Allow, DirectoryRights.CreateChild, "S-1-5-21-1000-2000-3000-1106", groupClass, Guid.Empty, 0)
+                .AddObject(AccessControlType.Allow, DirectoryRights.WriteProperty, "S-1-5-21-1000-2000-3000-1107", unknown, Guid.Empty, 0)
+                .Build());
+
+        Configuration configuration = new Configuration
+        {
+            BaseDN = BaseDn,
+            ServerName = "example.com",
+            LdapFilter = "(objectClass=organizationalUnit)",
+            Properties = new SortedList<string, object> { { "objectGUID", "<%objectGUID%>" } },
+            Children = [new Child { Property = "nTSecurityDescriptor" }]
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration);
+
+        //Act
+        List<IEntity> rights = await RetrieveAsync(provider, "objectGUID", "trusteeSid", "accessRight");
+        Dictionary<string, IEntity> byTrustee = rights.ToDictionary(right => (string)right["trusteeSid"]!);
+
+        //Assert
+        Assert.That(byTrustee["S-1-5-21-1000-2000-3000-1105"]["objectTypeName"], Is.EqualTo("User-Force-Change-Password"));
+        Assert.That(byTrustee["S-1-5-21-1000-2000-3000-1105"]["inheritedObjectTypeName"], Is.EqualTo("user"));
+        Assert.That(byTrustee["S-1-5-21-1000-2000-3000-1106"]["objectTypeName"], Is.EqualTo("staffGroup"));
+        Assert.That(byTrustee["S-1-5-21-1000-2000-3000-1107"]["objectTypeName"], Is.Null);
+    }
+
+    [Test]
     public async Task RetrieveAsync_SecurityDescriptorChildInherited_AddsTheInheritedRights()
     {
         //Arrange

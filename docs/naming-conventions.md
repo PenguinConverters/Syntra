@@ -355,20 +355,29 @@ Annotations the API adds itself carry the `@syntra.` prefix: `@syntra.previousLi
 
 ## 5. Security Graph Naming (S1 Schema)
 
+See [security-graph.md](security-graph.md) for the model and the scoring.
+
 ### Factor Scoring
 | Factor | Column | Description |
 |--------|--------|-------------|
-| CFactor | `CFactor` / `CFactorInherited` | Confidentiality factor (0-255) |
-| AFactor | `AFactor` / `AFactorInherited` | Availability factor (0-255) |
+| CFactor | `CFactor` / `CFactorInherited` | Confidentiality and integrity factor (0-100) |
+| AFactor | `AFactor` / `AFactorRights` / `AFactorInherited` | Availability factor (0-100) |
 
 ### Edge Types
-Named as verbs describing the relationship:
+Named as verbs describing the relationship, read "From gains To", listed in `S1EdgeType`:
 - `isMemberOf` - Group membership
 - `isTokenExposureTo` - Credential exposure path
 - `isAssignedTo` - Role/permission assignment
+- `has…Of`, `can…Of`, `can…To` - a right over the object (`hasFullControlOf`, `canResetPasswordOf`, `canDelegateTo`)
+- `contains` - a container and what is directly below it
 
 ### Node Types
-Match the source table name: `ADUser`, `ADGroup`, `ADComputer`, `AZServicePrincipal`
+`S1Node.TableName` is the source table (`ADUser`, `ADGroup`, `ADComputer`, `AZServicePrincipal`);
+`S1Node.Type` the structural class (`user`, `group`, `organizationalUnit`, `host`).
+
+### Procedures
+`SP_S1Node_From_{Source}_MERGE` and `SP_S1Edge_{Type}_From_{Table}_MERGE` rebuild the nodes and
+edges of one source and leave those of every other source alone.
 
 ## 6. Adding New Components
 
