@@ -6,33 +6,22 @@ using PenguinConverters.Keyra;
 using PenguinConverters.Syntra.Core.Settings;
 using PenguinConverters.Syntra.Core.Source;
 using PenguinConverters.Syntra.Core.Target;
+using PenguinConverters.Syntra.Lease;
 
 namespace PenguinConverters.Syntra.Host.Service;
 
 /// <summary>
 /// Background service that loads synchronization configurations from the Configuration/ directory,
 /// schedules them via cron expressions, and runs them on timer-based intervals.
-/// Uses lease file locking to prevent concurrent execution of the same configuration.
+/// Each run holds the data of its configuration exclusively, a locked data file or a leased blob, so two
+/// runs of the same configuration never overlap.
 /// </summary>
 public class Worker : IHostedService, IDisposable
 {
-    #region Constants
-
-    /// <summary>
-    /// The folder beside the executable that holds the data each run leaves for the next one.
-    /// </summary>
-    private const string DataDirectoryName = "Data";
-
-    /// <summary>
-    /// The extension of a data file. The file is named after the configuration file it belongs to.
-    /// </summary>
-    private const string DataExtension = ".data";
-
-    #endregion
-
     #region Fields
 
     private readonly ILogger<Worker> _logger;
+    private readonly IDataLeaseProvider _dataLeases;
     private readonly List<ScheduledJob> _jobs = [];
     private readonly string _configurationDirectory;
     private readonly CancellationTokenSource _stoppingTokenSource = new();
@@ -46,9 +35,11 @@ public class Worker : IHostedService, IDisposable
     /// Initializes a new instance of the <see cref="Worker"/> class.
     /// </summary>
     /// <param name="logger">The logger instance.</param>
-    public Worker(ILogger<Worker> logger)
+    /// <param name="dataLeases">The store that holds the data each run leaves for the next one.</param>
+    public Worker(ILogger<Worker> logger, IDataLeaseProvider dataLeases)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _dataLeases = dataLeases ?? throw new ArgumentNullException(nameof(dataLeases));
         _configurationDirectory = Path.Combine(AppContext.BaseDirectory, "Configuration");
     }
 
@@ -137,9 +128,6 @@ public class Worker : IHostedService, IDisposable
 
                 CrontabSchedule schedule = CrontabSchedule.Parse(config.Schedule);
 
-                // The configured name identifies the job across every host that runs it, so it is
-                // what the lease is taken on. Only when a configuration names nothing does the
-                // file it was loaded from stand in.
                 string name = string.IsNullOrWhiteSpace(config.ObjectNamespace)
                     ? Path.GetFileNameWithoutExtension(configFile)
                     : config.ObjectNamespace;
@@ -151,8 +139,7 @@ public class Worker : IHostedService, IDisposable
                     Configuration = config,
                     Source = ConnectorSection.Read(content, "source"),
                     Target = ConnectorSection.Read(content, "target", name),
-                    CronSchedule = schedule,
-                    LeaseFilePath = Path.Combine(_configurationDirectory, $".{ToFileName(name)}.lease")
+                    CronSchedule = schedule
                 });
 
                 _logger.LogInformation("Loaded job '{Name}' with schedule '{Schedule}'", name, config.Schedule);
@@ -186,35 +173,19 @@ public class Worker : IHostedService, IDisposable
     }
 
     /// <summary>
-    /// Handles the timer elapsed event. Disables the timer, acquires a lease, runs synchronization,
-    /// and schedules the next execution.
+    /// Handles the timer elapsed event. Disables the timer so the job cannot re-enter, runs the
+    /// synchronization, and schedules the next execution.
     /// </summary>
     /// <param name="state">The <see cref="ScheduledJob"/> associated with the timer.</param>
     private async void OnTimerElapsed(object state)
     {
         ScheduledJob job = (ScheduledJob)state;
 
-        // Disable the timer to prevent re-entry
         job.Timer?.Change(Timeout.Infinite, Timeout.Infinite);
-
-        bool leaseAcquired = false;
 
         try
         {
-            // Lease file locking to prevent concurrent execution
-            if (!TryAcquireLease(job))
-            {
-                _logger.LogWarning("Job '{Name}' is already running (lease held), skipping execution", job.Name);
-                return;
-            }
-
-            leaseAcquired = true;
-
-            _logger.LogInformation("Job '{Name}' starting synchronization", job.Name);
-
             await ExecuteSynchronizationAsync(job, _stoppingTokenSource.Token).ConfigureAwait(false);
-
-            _logger.LogInformation("Job '{Name}' synchronization completed", job.Name);
         }
         catch (OperationCanceledException)
         {
@@ -226,11 +197,6 @@ public class Worker : IHostedService, IDisposable
         }
         finally
         {
-            if (leaseAcquired)
-            {
-                ReleaseLease(job);
-            }
-
             if (!_stoppingTokenSource.IsCancellationRequested)
             {
                 ScheduleNextRun(job);
@@ -271,22 +237,20 @@ public class Worker : IHostedService, IDisposable
             return;
         }
 
-        using Decryptor? decryptor = config.Keyra?.CreateDecryptor();
+        string dataKey = ToFileName(Path.GetFileNameWithoutExtension(job.ConfigurationPath));
+        await using IDataLease? lease = await _dataLeases.TryAcquireAsync(dataKey, cancellationToken).ConfigureAwait(false);
 
-        // The data file belongs to the configuration file, under the same name. A full synchronization
-        // starts from nothing and a delta one resumes from the data file.
-        string dataPath = Path.Combine(
-            AppContext.BaseDirectory,
-            DataDirectoryName,
-            ToFileName(Path.GetFileNameWithoutExtension(job.ConfigurationPath)) + DataExtension);
-
-        bool resume = config.Delta;
-        byte[]? previousMetadata = resume ? await LoadDataAsync(dataPath, cancellationToken).ConfigureAwait(false) : null;
-
-        if (!resume)
+        if (lease is null)
         {
-            _logger.LogInformation("Job '{Name}' runs a full synchronization; the stored data is not used.", job.Name);
+            _logger.LogWarning(
+                "Job '{Name}' skipped: another run holds its data at {Location}.", job.Name, _dataLeases.Describe(dataKey));
+            return;
         }
+
+        _logger.LogInformation("Job '{Name}' starting synchronization, holding its data at {Location}", job.Name, lease.Location);
+
+        using Decryptor? decryptor = config.Keyra?.CreateDecryptor();
+        byte[]? previousMetadata = ResumeFrom(job, lease, config.Delta);
 
         IProvider provider = BuildProvider(job.Source, yamlDeserializerFunc, decryptor, previousMetadata);
         IConsumer consumer = BuildConsumer(job.Target, yamlDeserializerFunc, decryptor);
@@ -310,56 +274,44 @@ public class Worker : IHostedService, IDisposable
 
         if (consumer.HadErrors || provider.HadErrors)
         {
-            _logger.LogWarning("Job '{Name}' completed with errors; the stored data is kept", job.Name);
-        }
-        else
-        {
-            await SaveDataAsync(dataPath, provider.Metadata, cancellationToken).ConfigureAwait(false);
-        }
-    }
-
-    /// <summary>
-    /// Reads the data a previous run stored for a configuration.
-    /// </summary>
-    /// <param name="path">The path of the data file.</param>
-    /// <param name="cancellationToken">A token to signal cancellation.</param>
-    /// <returns>The stored bytes, or <c>null</c> when no run has stored any yet.</returns>
-    private async Task<byte[]?> LoadDataAsync(string path, CancellationToken cancellationToken)
-    {
-        if (!File.Exists(path))
-        {
-            _logger.LogInformation("No stored data at {Path}; the run starts from nothing.", path);
-            return null;
-        }
-
-        byte[] data = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
-        _logger.LogInformation("Loaded data from {Path}", path);
-        return data;
-    }
-
-    /// <summary>
-    /// Stores the data a successful run leaves for the next one. The file is written under a
-    /// temporary name and moved into place, so an interrupted write leaves the previous file.
-    /// </summary>
-    /// <param name="path">The path of the data file.</param>
-    /// <param name="metadata">The metadata the provider reports after the run.</param>
-    /// <param name="cancellationToken">A token to signal cancellation.</param>
-    /// <returns>A task that completes when the data has been stored.</returns>
-    private async Task SaveDataAsync(string path, byte[]? metadata, CancellationToken cancellationToken)
-    {
-        if (metadata is null)
-        {
-            _logger.LogWarning("The provider reported no data; nothing was stored in {Path}.", path);
+            _logger.LogWarning("Job '{Name}' completed with errors; the stored data at {Location} is kept", job.Name, lease.Location);
             return;
         }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        if (provider.Metadata is null)
+        {
+            _logger.LogWarning("Job '{Name}' completed; the provider reported no data, nothing was stored in {Location}.", job.Name, lease.Location);
+            return;
+        }
 
-        string temporaryPath = path + ".tmp";
-        await File.WriteAllBytesAsync(temporaryPath, metadata, cancellationToken).ConfigureAwait(false);
-        File.Move(temporaryPath, path, overwrite: true);
+        await lease.WriteAsync(provider.Metadata, cancellationToken).ConfigureAwait(false);
+        _logger.LogInformation("Job '{Name}' synchronization completed; data saved to {Location}", job.Name, lease.Location);
+    }
 
-        _logger.LogInformation("Saved data to {Path}", path);
+    /// <summary>
+    /// Chooses the data the provider resumes from: the stored data for a delta synchronization, nothing for a
+    /// full one.
+    /// </summary>
+    /// <param name="job">The job being run.</param>
+    /// <param name="lease">The lease on the data of the job.</param>
+    /// <param name="delta">Whether the configuration asks for a delta synchronization.</param>
+    /// <returns>The data to resume from, or <c>null</c> to start from nothing.</returns>
+    private byte[]? ResumeFrom(ScheduledJob job, IDataLease lease, bool delta)
+    {
+        if (!delta)
+        {
+            _logger.LogInformation("Job '{Name}' runs a full synchronization; the stored data is not used.", job.Name);
+            return null;
+        }
+
+        if (lease.Content is null)
+        {
+            _logger.LogInformation("Job '{Name}' has no stored data at {Location}; the run starts from nothing.", job.Name, lease.Location);
+            return null;
+        }
+
+        _logger.LogInformation("Job '{Name}' loaded data from {Location}", job.Name, lease.Location);
+        return lease.Content;
     }
 
     /// <summary>
@@ -477,55 +429,6 @@ public class Worker : IHostedService, IDisposable
     }
 
     /// <summary>
-    /// Attempts to acquire a lease file lock to prevent concurrent execution.
-    /// </summary>
-    /// <param name="job">The job to acquire the lease for.</param>
-    /// <returns><c>true</c> if the lease was acquired; <c>false</c> if it is already held.</returns>
-    private bool TryAcquireLease(ScheduledJob job)
-    {
-        try
-        {
-            if (File.Exists(job.LeaseFilePath))
-            {
-                string leaseContent = File.ReadAllText(job.LeaseFilePath);
-
-                // A lease older than 1 hour is considered stale and may be taken over.
-                if (DateTime.TryParse(leaseContent, out DateTime leaseTime)
-                    && DateTime.UtcNow - leaseTime < TimeSpan.FromHours(1))
-                {
-                    return false;
-                }
-            }
-
-            File.WriteAllText(job.LeaseFilePath, DateTime.UtcNow.ToString("O"));
-            return true;
-        }
-        catch (IOException)
-        {
-            return false;
-        }
-    }
-
-    /// <summary>
-    /// Releases the lease file lock.
-    /// </summary>
-    /// <param name="job">The job to release the lease for.</param>
-    private void ReleaseLease(ScheduledJob job)
-    {
-        try
-        {
-            if (File.Exists(job.LeaseFilePath))
-            {
-                File.Delete(job.LeaseFilePath);
-            }
-        }
-        catch (IOException ex)
-        {
-            _logger.LogWarning(ex, "Failed to release lease file for job '{Name}'", job.Name);
-        }
-    }
-
-    /// <summary>
     /// Releases all resources used by the worker.
     /// </summary>
     public void Dispose()
@@ -586,11 +489,6 @@ internal class ScheduledJob
     /// Gets or sets the timer used to trigger the next execution.
     /// </summary>
     public Timer? Timer { get; set; }
-
-    /// <summary>
-    /// Gets or sets the path to the lease file used for concurrency control.
-    /// </summary>
-    public string LeaseFilePath { get; set; } = string.Empty;
 
     #endregion
 }

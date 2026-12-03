@@ -17,6 +17,8 @@
   <Project Path="Core/Core.csproj" />
   <Project Path="Host.Console/Host.Console.csproj" />
   <Project Path="Host.Service/Host.Service.csproj" />
+  <Project Path="Lease.Tests/Lease.Tests.csproj" />
+  <Project Path="Lease/Lease.csproj" />
   <Project Path="Logging.File.Tests/Logging.File.Tests.csproj" />
   <Project Path="Logging.File/Logging.File.csproj" />
   <Project Path="Provider.ActiveDirectory.Tests/Provider.ActiveDirectory.Tests.csproj" />
