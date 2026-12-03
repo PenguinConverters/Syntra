@@ -28,9 +28,9 @@ public class Worker
     private const string DataDirectoryName = "Data";
 
     /// <summary>
-    /// The extension of a stored metadata file.
+    /// The extension of a data file. The file is named after the configuration file it belongs to.
     /// </summary>
-    private const string MetadataExtension = ".metadata";
+    private const string DataExtension = ".data";
 
     #endregion
 
@@ -150,10 +150,21 @@ public class Worker
             _logger.LogInformation("Running in SchemaDesigner mode");
         }
 
-        // Schema mode reads the source in full and writes nothing, so it neither resumes from nor
-        // leaves metadata behind.
-        string metadataPath = Path.Combine(AppContext.BaseDirectory, DataDirectoryName, ToFileName(objectNamespace) + MetadataExtension);
-        byte[]? previousMetadata = _schemaMode ? null : await LoadMetadataAsync(metadataPath, cancellationToken).ConfigureAwait(false);
+        // The data file belongs to the configuration file, under the same name. A full synchronization
+        // starts from nothing and a delta one resumes from the data file. Schema mode reads the source
+        // in full and writes nothing, so it neither resumes nor stores.
+        string dataPath = Path.Combine(
+            AppContext.BaseDirectory,
+            DataDirectoryName,
+            ToFileName(Path.GetFileNameWithoutExtension(_configurationPath)) + DataExtension);
+
+        bool resume = !_schemaMode && configuration?.Delta == true;
+        byte[]? previousMetadata = resume ? await LoadMetadataAsync(dataPath, cancellationToken).ConfigureAwait(false) : null;
+
+        if (!_schemaMode && !resume)
+        {
+            _logger.LogInformation("Full synchronization: the stored data is not used.");
+        }
 
         IProvider provider = BuildProvider(source, yamlDeserializerFunc, decryptor, previousMetadata);
         IConsumer consumer = BuildConsumer(target, yamlDeserializerFunc, decryptor);
@@ -184,7 +195,7 @@ public class Worker
             // changes this one did not finish.
             if (!_schemaMode)
             {
-                _logger.LogWarning("Metadata not saved to {Path}; the next run starts from the previous state.", metadataPath);
+                _logger.LogWarning("Data not saved to {Path}; the next run starts from the previous state.", dataPath);
             }
         }
         else
@@ -193,7 +204,7 @@ public class Worker
 
             if (!_schemaMode)
             {
-                await SaveMetadataAsync(metadataPath, provider.Metadata, cancellationToken).ConfigureAwait(false);
+                await SaveMetadataAsync(dataPath, provider.Metadata, cancellationToken).ConfigureAwait(false);
             }
         }
     }
@@ -208,12 +219,12 @@ public class Worker
     {
         if (!File.Exists(path))
         {
-            _logger.LogInformation("No stored metadata at {Path}; this run is a full synchronization.", path);
+            _logger.LogInformation("No stored data at {Path}; this run starts from nothing.", path);
             return null;
         }
 
         byte[] metadata = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
-        _logger.LogInformation("Loaded metadata from {Path}", path);
+        _logger.LogInformation("Loaded data from {Path}", path);
         return metadata;
     }
 
@@ -229,7 +240,7 @@ public class Worker
     {
         if (metadata is null)
         {
-            _logger.LogWarning("The provider reported no metadata; nothing was stored in {Path}.", path);
+            _logger.LogWarning("The provider reported no data; nothing was stored in {Path}.", path);
             return;
         }
 
@@ -239,7 +250,7 @@ public class Worker
         await File.WriteAllBytesAsync(temporaryPath, metadata, cancellationToken).ConfigureAwait(false);
         File.Move(temporaryPath, path, overwrite: true);
 
-        _logger.LogInformation("Saved metadata to {Path}", path);
+        _logger.LogInformation("Saved data to {Path}", path);
     }
 
     /// <summary>
@@ -370,6 +381,12 @@ internal class SyncConfiguration
     /// Gets or sets the Keyra vault key location used to disclose protected configuration values.
     /// </summary>
     public KeyraSettings? Keyra { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether a run resumes from the data file the previous run stored. A full
+    /// synchronization, the default, ignores it.
+    /// </summary>
+    public bool Delta { get; set; }
 
     #endregion
 }

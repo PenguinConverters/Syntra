@@ -66,6 +66,20 @@ ExecStart=/opt/syntra/svcsyntra
 WantedBy=multi-user.target
 ```
 
+## Data files
+
+After every run without errors, the console and service hosts write what the provider reports for
+the next run to `Data/<configuration-file-name>.data`, beside the executable. A job in `Lab.yaml`
+stores `Data/Lab.data`.
+
+The root `Delta` setting decides whether the stored data is used:
+
+- `Delta: true` resumes from the data file. A run with no data file yet starts from nothing.
+- `Delta: false`, the default, runs a full synchronization and ignores the data file. Its result
+  is still stored, so a later delta run resumes from it.
+
+Schema mode writes nothing and neither reads nor stores data.
+
 ## Configuration
 
 ### YAML Configuration File
