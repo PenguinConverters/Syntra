@@ -37,7 +37,7 @@ public class FileDataLeaseProviderTests
         //Arrange
 
         //Act
-        await using IDataLease? lease = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        await using IDataLease? lease = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
 
         //Assert
         Assert.That(lease, Is.Not.Null);
@@ -52,13 +52,13 @@ public class FileDataLeaseProviderTests
         //Arrange
         byte[] state = Encoding.UTF8.GetBytes("{\"HighestCommittedUSN\":42}");
 
-        await using (IDataLease? first = await _provider.TryAcquireAsync("ADUser", CancellationToken.None))
+        await using (IDataLease? first = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None))
         {
             await first!.WriteAsync(state, CancellationToken.None);
         }
 
         //Act
-        await using IDataLease? second = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        await using IDataLease? second = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
 
         //Assert
         Assert.That(second!.Content, Is.EqualTo(state));
@@ -68,10 +68,10 @@ public class FileDataLeaseProviderTests
     public async Task TryAcquireAsync_WhileAnotherLeaseHoldsTheData_ReturnsNull()
     {
         //Arrange
-        await using IDataLease? held = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        await using IDataLease? held = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
 
         //Act
-        IDataLease? second = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        IDataLease? second = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
 
         //Assert
         Assert.That(held, Is.Not.Null);
@@ -82,11 +82,11 @@ public class FileDataLeaseProviderTests
     public async Task TryAcquireAsync_AfterTheHoldIsReleased_Succeeds()
     {
         //Arrange
-        IDataLease? first = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        IDataLease? first = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
         await first!.DisposeAsync();
 
         //Act
-        await using IDataLease? second = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        await using IDataLease? second = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
 
         //Assert
         Assert.That(second, Is.Not.Null);
@@ -96,13 +96,29 @@ public class FileDataLeaseProviderTests
     public async Task TryAcquireAsync_OtherKey_IsNotBlockedByAHeldKey()
     {
         //Arrange
-        await using IDataLease? held = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        await using IDataLease? held = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
 
         //Act
-        await using IDataLease? other = await _provider.TryAcquireAsync("ADGroup", CancellationToken.None);
+        await using IDataLease? other = await _provider.TryAcquireAsync(Key("ADGroup"), CancellationToken.None);
 
         //Assert
         Assert.That(other, Is.Not.Null);
+    }
+
+    [Test]
+    public async Task TryAcquireAsync_SameNamespaceInTwoConfigurationFiles_LocksEachDataFile()
+    {
+        //Arrange
+        await using IDataLease? full = await _provider.TryAcquireAsync(
+            new DataKey("ADPermission-FULL", "ActiveDirectory.ADPermission"), CancellationToken.None);
+
+        //Act
+        await using IDataLease? delta = await _provider.TryAcquireAsync(
+            new DataKey("ADPermission-DELTA", "ActiveDirectory.ADPermission"), CancellationToken.None);
+
+        //Assert
+        Assert.That(full!.Location, Does.EndWith("ADPermission-FULL.data"));
+        Assert.That(delta!.Location, Does.EndWith("ADPermission-DELTA.data"));
     }
 
     [Test]
@@ -112,7 +128,7 @@ public class FileDataLeaseProviderTests
         byte[] longer = Encoding.UTF8.GetBytes("0123456789");
         byte[] shorter = Encoding.UTF8.GetBytes("abc");
 
-        await using (IDataLease? lease = await _provider.TryAcquireAsync("ADUser", CancellationToken.None))
+        await using (IDataLease? lease = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None))
         {
             await lease!.WriteAsync(longer, CancellationToken.None);
 
@@ -128,13 +144,18 @@ public class FileDataLeaseProviderTests
     public async Task HeldDataFile_CannotBeOpenedByAnyoneElse()
     {
         //Arrange
-        await using IDataLease? held = await _provider.TryAcquireAsync("ADUser", CancellationToken.None);
+        await using IDataLease? held = await _provider.TryAcquireAsync(Key("ADUser"), CancellationToken.None);
 
         //Act
         TestDelegateResult result = TryRead(held!.Location);
 
         //Assert
         Assert.That(result.Failed, Is.True);
+    }
+
+    private static DataKey Key(string configurationName)
+    {
+        return new DataKey(configurationName, "ActiveDirectory." + configurationName);
     }
 
     private static TestDelegateResult TryRead(string path)

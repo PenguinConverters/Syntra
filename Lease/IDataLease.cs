@@ -9,7 +9,7 @@ public interface IDataLease : IAsyncDisposable
     #region Properties
 
     /// <summary>
-    /// Gets the key the data is stored under.
+    /// Gets the name the data is stored under in its store.
     /// </summary>
     string Key { get; }
 

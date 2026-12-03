@@ -1,7 +1,7 @@
 namespace PenguinConverters.Syntra.Lease;
 
 /// <summary>
-/// Holds the data of a synchronization in a file of a local folder, <c>&lt;key&gt;.data</c>. The file is
+/// Holds the data of a synchronization in a file of a local folder, <c>&lt;configuration-file-name&gt;.data</c>. The file is
 /// opened exclusively for the length of the run, so the file itself is the lock: no other run, and no other
 /// process, can read or change it until the lease is released.
 /// </summary>
@@ -39,14 +39,15 @@ public sealed class FileDataLeaseProvider : IDataLeaseProvider
     #region Methods
 
     /// <summary>
-    /// Opens the data file exclusively, creating it when it does not exist, and reads what it holds.
+    /// Opens the data file of the configuration, <c>&lt;configuration-file-name&gt;.data</c>, exclusively,
+    /// creating it when it does not exist, and reads what it holds.
     /// </summary>
-    /// <param name="key">The key the data is stored under.</param>
+    /// <param name="key">The names of the data; the file store uses the name of the configuration file.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns>The lease, or <c>null</c> when another run has the file open.</returns>
-    public async Task<IDataLease?> TryAcquireAsync(string key, CancellationToken cancellationToken)
+    public async Task<IDataLease?> TryAcquireAsync(DataKey key, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key.ConfigurationName);
 
         Directory.CreateDirectory(_folder);
         string path = Describe(key);
@@ -71,7 +72,7 @@ public sealed class FileDataLeaseProvider : IDataLeaseProvider
                 await stream.ReadExactlyAsync(content, cancellationToken).ConfigureAwait(false);
             }
 
-            return new FileDataLease(key, path, stream, content);
+            return new FileDataLease(key.ConfigurationName, path, stream, content);
         }
         catch
         {
@@ -81,13 +82,13 @@ public sealed class FileDataLeaseProvider : IDataLeaseProvider
     }
 
     /// <summary>
-    /// Gets the path of the data file of a key.
+    /// Gets the path of the data file of a configuration.
     /// </summary>
-    /// <param name="key">The key the data is stored under.</param>
+    /// <param name="key">The names of the data; the file store uses the name of the configuration file.</param>
     /// <returns>The absolute path of the data file.</returns>
-    public string Describe(string key)
+    public string Describe(DataKey key)
     {
-        return Path.Combine(_folder, key + DataExtension);
+        return Path.Combine(_folder, key.ConfigurationName + DataExtension);
     }
 
     #endregion
