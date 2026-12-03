@@ -22,6 +22,16 @@ public class Worker
     /// </summary>
     private const string SchemaDesignerType = "PenguinConverters.Syntra.Consumer.SchemaDesigner";
 
+    /// <summary>
+    /// The folder beside the executable that holds the metadata each synchronization leaves for the next run.
+    /// </summary>
+    private const string DataDirectoryName = "Data";
+
+    /// <summary>
+    /// The extension of a stored metadata file.
+    /// </summary>
+    private const string MetadataExtension = ".metadata";
+
     #endregion
 
     #region Fields
@@ -140,7 +150,12 @@ public class Worker
             _logger.LogInformation("Running in SchemaDesigner mode");
         }
 
-        IProvider provider = BuildProvider(source, yamlDeserializerFunc, decryptor);
+        // Schema mode reads the source in full and writes nothing, so it neither resumes from nor
+        // leaves metadata behind.
+        string metadataPath = Path.Combine(AppContext.BaseDirectory, DataDirectoryName, ToFileName(objectNamespace) + MetadataExtension);
+        byte[]? previousMetadata = _schemaMode ? null : await LoadMetadataAsync(metadataPath, cancellationToken).ConfigureAwait(false);
+
+        IProvider provider = BuildProvider(source, yamlDeserializerFunc, decryptor, previousMetadata);
         IConsumer consumer = BuildConsumer(target, yamlDeserializerFunc, decryptor);
 
         _logger.LogInformation("Starting synchronization");
@@ -164,11 +179,88 @@ public class Worker
         if (consumer.HadErrors || provider.HadErrors)
         {
             _logger.LogWarning("Synchronization completed with errors");
+
+            // A run with errors keeps the metadata it started from, so the next run repeats the
+            // changes this one did not finish.
+            if (!_schemaMode)
+            {
+                _logger.LogWarning("Metadata not saved to {Path}; the next run starts from the previous state.", metadataPath);
+            }
         }
         else
         {
             _logger.LogInformation("Synchronization completed successfully");
+
+            if (!_schemaMode)
+            {
+                await SaveMetadataAsync(metadataPath, provider.Metadata, cancellationToken).ConfigureAwait(false);
+            }
         }
+    }
+
+    /// <summary>
+    /// Reads the metadata a previous synchronization stored for this configuration.
+    /// </summary>
+    /// <param name="path">The path of the metadata file.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>The stored bytes, or <c>null</c> when no run has stored any yet.</returns>
+    private async Task<byte[]?> LoadMetadataAsync(string path, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(path))
+        {
+            _logger.LogInformation("No stored metadata at {Path}; this run is a full synchronization.", path);
+            return null;
+        }
+
+        byte[] metadata = await File.ReadAllBytesAsync(path, cancellationToken).ConfigureAwait(false);
+        _logger.LogInformation("Loaded metadata from {Path}", path);
+        return metadata;
+    }
+
+    /// <summary>
+    /// Stores the metadata a successful synchronization leaves for the next run. The file is written
+    /// under a temporary name and moved into place, so an interrupted write leaves the previous file.
+    /// </summary>
+    /// <param name="path">The path of the metadata file.</param>
+    /// <param name="metadata">The metadata the provider reports after the run.</param>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>A task that completes when the metadata has been stored.</returns>
+    private async Task SaveMetadataAsync(string path, byte[]? metadata, CancellationToken cancellationToken)
+    {
+        if (metadata is null)
+        {
+            _logger.LogWarning("The provider reported no metadata; nothing was stored in {Path}.", path);
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+
+        string temporaryPath = path + ".tmp";
+        await File.WriteAllBytesAsync(temporaryPath, metadata, cancellationToken).ConfigureAwait(false);
+        File.Move(temporaryPath, path, overwrite: true);
+
+        _logger.LogInformation("Saved metadata to {Path}", path);
+    }
+
+    /// <summary>
+    /// Turns a name into a file name, replacing the characters the file system does not accept.
+    /// </summary>
+    /// <param name="name">The name to turn into a file name.</param>
+    /// <returns>The file name.</returns>
+    private static string ToFileName(string name)
+    {
+        char[] characters = name.ToCharArray();
+        char[] invalid = Path.GetInvalidFileNameChars();
+
+        for (int index = 0; index < characters.Length; index++)
+        {
+            if (Array.IndexOf(invalid, characters[index]) >= 0)
+            {
+                characters[index] = '_';
+            }
+        }
+
+        return new string(characters);
     }
 
     /// <summary>
@@ -203,9 +295,10 @@ public class Worker
     /// <param name="section">The source section of the job configuration.</param>
     /// <param name="deserializer">The function the connector deserializes its configuration with.</param>
     /// <param name="decryptor">The decryptor for protected configuration values, if a key is configured.</param>
+    /// <param name="metadata">The metadata the previous run stored, or <c>null</c> for a full synchronization.</param>
     /// <returns>The provider, configured from the complete section.</returns>
     private IProvider BuildProvider(
-        ConnectorSection section, Func<byte[], Type, object> deserializer, Decryptor? decryptor)
+        ConnectorSection section, Func<byte[], Type, object> deserializer, Decryptor? decryptor, byte[]? metadata)
     {
         string assemblyName = section.Type;
         System.Reflection.Assembly assembly = System.Reflection.Assembly.Load(assemblyName);
@@ -217,7 +310,7 @@ public class Worker
         IProviderBuilder providerBuilder = (IProviderBuilder)Activator.CreateInstance(builderType)!;
 
         providerBuilder.AddConfiguration(section.Content);
-        providerBuilder.AddMetadata(null);
+        providerBuilder.AddMetadata(metadata);
         providerBuilder.AddDeserializer(deserializer);
         providerBuilder.AddLogger(_logger);
 
