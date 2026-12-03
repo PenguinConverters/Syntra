@@ -25,6 +25,11 @@ public sealed partial class FakeDirectory
     /// </summary>
     public const string SchemaNamingContext = "CN=Schema,CN=Configuration,DC=example,DC=com";
 
+    /// <summary>
+    /// The distinguished name of the configuration partition of the fake directory.
+    /// </summary>
+    public const string ConfigurationNamingContext = "CN=Configuration,DC=example,DC=com";
+
     #endregion
 
     #region Fields
@@ -55,7 +60,8 @@ public sealed partial class FakeDirectory
             ("serverName", [serverName]),
             ("dnsHostName", [dnsHostName]),
             ("highestCommittedUSN", [highestCommittedUsn.ToString(CultureInfo.InvariantCulture)]),
-            ("schemaNamingContext", [SchemaNamingContext]));
+            ("schemaNamingContext", [SchemaNamingContext]),
+            ("configurationNamingContext", [ConfigurationNamingContext]));
 
         Add(serverName, ("dNSHostName", [dnsHostName]));
         _entries[serverName]["objectGUID"] = [ServerObjectGuid.ToByteArray()];
@@ -250,6 +256,37 @@ public sealed partial class FakeDirectory
             .AddSchemaAttribute("isDeleted", "2.5.5.8", 1, true)
             .AddSchemaAttribute("lastKnownParent", "2.5.5.1", 127, true)
             .AddSchemaAttribute("lastLogonTimestamp", "2.5.5.16", 65, true);
+    }
+
+    /// <summary>
+    /// Adds a class definition to the schema partition, named by the GUID access control entries
+    /// refer to it by.
+    /// </summary>
+    /// <param name="name">The LDAP display name.</param>
+    /// <param name="schemaIdGuid">The schemaIDGUID.</param>
+    /// <returns>This directory for chaining.</returns>
+    public FakeDirectory AddSchemaClass(string name, Guid schemaIdGuid)
+    {
+        string distinguishedName = $"CN={name},{SchemaNamingContext}";
+
+        Add(distinguishedName, ("objectClass", ["top", "classSchema"]), ("lDAPDisplayName", [name]));
+
+        return SetBytes(distinguishedName, "schemaIDGUID", schemaIdGuid.ToByteArray());
+    }
+
+    /// <summary>
+    /// Adds an extended right to the extended rights container of the configuration partition.
+    /// </summary>
+    /// <param name="name">The common name.</param>
+    /// <param name="rightsGuid">The rightsGuid.</param>
+    /// <returns>This directory for chaining.</returns>
+    public FakeDirectory AddExtendedRight(string name, Guid rightsGuid)
+    {
+        return Add(
+            $"CN={name},CN=Extended-Rights,{ConfigurationNamingContext}",
+            ("objectClass", ["top", "controlAccessRight"]),
+            ("cn", [name]),
+            ("rightsGuid", [rightsGuid.ToString()]));
     }
 
     /// <summary>

@@ -116,6 +116,11 @@ public sealed class MicrosoftLdapClient : ILdapClient
             request.Controls.Add(new ShowDeletedControl());
         }
 
+        if (query.SecurityDescriptorFlags != SecurityMasks.None)
+        {
+            request.Controls.Add(new SecurityDescriptorFlagControl(query.SecurityDescriptorFlags));
+        }
+
         SearchResponse response;
 
         try

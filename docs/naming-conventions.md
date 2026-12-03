@@ -102,6 +102,7 @@ Constraints are named, so that every deployment produces the same names:
 |------------|------|---------|
 | Internal primary key | `PK_{Table}` | `CONSTRAINT [PK_ADUser] PRIMARY KEY CLUSTERED ([ADUserId] ASC)` |
 | Anchor | `UQ_{Table}_{Column[_Column]}` | `CONSTRAINT [UQ_ADUser_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)` |
+| Anchor whose column names exceed the 128 characters of a name | `UQ_{Table}_Anchor` | `CONSTRAINT [UQ_ADPermission_Anchor] UNIQUE NONCLUSTERED ([objectGUID] ASC, …)` |
 | Default | `DF_{Table}_{Column}` | `CONSTRAINT [DF_ADUser_ADUserUpdated] DEFAULT SYSUTCDATETIME()` |
 | Other index | `IX_{Table}_{Column}` | `IX_ADUser_distinguishedName` |
 

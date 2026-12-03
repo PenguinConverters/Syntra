@@ -28,6 +28,21 @@ public sealed class NovellLdapClient : ILdapClient
     /// </summary>
     private const string PagedResultsOid = "1.2.840.113556.1.4.319";
 
+    /// <summary>
+    /// The object identifier of the control that selects the parts of <c>nTSecurityDescriptor</c> returned.
+    /// </summary>
+    private const string SecurityDescriptorFlagsOid = "1.2.840.113556.1.4.801";
+
+    /// <summary>
+    /// The BER tag of a constructed sequence.
+    /// </summary>
+    private const byte BerSequence = 0x30;
+
+    /// <summary>
+    /// The BER tag of an integer.
+    /// </summary>
+    private const byte BerInteger = 0x02;
+
     #endregion
 
     #region Fields
@@ -116,6 +131,12 @@ public sealed class NovellLdapClient : ILdapClient
         if (query.ShowDeleted)
         {
             controls.Add(new NovellLdap.LdapControl(ShowDeletedOid, true, null));
+        }
+
+        if (query.SecurityDescriptorFlags != SecurityMasks.None)
+        {
+            controls.Add(new NovellLdap.LdapControl(
+                SecurityDescriptorFlagsOid, true, EncodeSecurityDescriptorFlags(query.SecurityDescriptorFlags)));
         }
 
         if (controls.Count > 0)
@@ -321,6 +342,42 @@ public sealed class NovellLdapClient : ILdapClient
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Encodes the value of the security descriptor flags control: a BER sequence holding the
+    /// flags as one integer.
+    /// </summary>
+    /// <param name="flags">The parts of the security descriptor to return.</param>
+    /// <returns>The encoded control value.</returns>
+    public static byte[] EncodeSecurityDescriptorFlags(SecurityMasks flags)
+    {
+        List<byte> integer = new List<byte>(5);
+        int value = (int)flags;
+
+        do
+        {
+            integer.Insert(0, (byte)(value & 0xFF));
+            value >>= 8;
+        }
+        while (value != 0);
+
+        if ((integer[0] & 0x80) != 0)
+        {
+            integer.Insert(0, 0);
+        }
+
+        List<byte> encoded = new List<byte>(integer.Count + 4)
+        {
+            BerSequence,
+            (byte)(integer.Count + 2),
+            BerInteger,
+            (byte)integer.Count
+        };
+
+        encoded.AddRange(integer);
+
+        return encoded.ToArray();
     }
 
     /// <summary>

@@ -33,13 +33,18 @@ public sealed record LdapClientSettings(
 /// <param name="Attributes">The attributes to return; <c>null</c> or empty returns every user attribute.</param>
 /// <param name="PageSize">The number of entries per page; <c>0</c> requests the result in a single response.</param>
 /// <param name="ShowDeleted">Whether tombstones and recycled objects are included in the result.</param>
+/// <param name="SecurityDescriptorFlags">
+/// The parts of <c>nTSecurityDescriptor</c> the server returns, sent as the security descriptor
+/// flags control; <see cref="SecurityMasks.None"/> sends no control.
+/// </param>
 public sealed record SearchQuery(
     string BaseDn,
     string Filter,
     SearchScope Scope,
     IReadOnlyList<string>? Attributes,
     int PageSize,
-    bool ShowDeleted);
+    bool ShowDeleted,
+    SecurityMasks SecurityDescriptorFlags = SecurityMasks.None);
 
 /// <summary>
 /// One entry returned by a directory search, with every attribute value as the bytes the server sent.

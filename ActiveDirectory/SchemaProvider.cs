@@ -52,6 +52,27 @@ public class SchemaProvider
     /// <summary>The largest file time that still denotes a point in time rather than never.</summary>
     private const long FileTimeNever = 0x7FFFFFFFFFFFFFFF;
 
+    /// <summary>The RootDSE attribute naming the configuration partition.</summary>
+    private const string ConfigurationNamingContextAttribute = "configurationNamingContext";
+
+    /// <summary>The filter selecting every class and attribute definition.</summary>
+    private const string SchemaObjectFilter = "(schemaIDGUID=*)";
+
+    /// <summary>The schema attribute holding the GUID access control entries name a class or attribute by.</summary>
+    private const string SchemaIdGuidAttribute = "schemaIDGUID";
+
+    /// <summary>The pattern of the container of extended rights, property sets and validated writes below the configuration partition.</summary>
+    private const string ExtendedRightsContainerPattern = "CN=Extended-Rights,{0}";
+
+    /// <summary>The filter selecting every extended right, property set and validated write.</summary>
+    private const string ControlAccessRightFilter = "(objectClass=controlAccessRight)";
+
+    /// <summary>The attribute holding the name of an extended right, property set or validated write.</summary>
+    private const string CommonNameAttribute = "cn";
+
+    /// <summary>The attribute holding the GUID access control entries name an extended right, property set or validated write by.</summary>
+    private const string RightsGuidAttribute = "rightsGuid";
+
     #endregion
 
     #region Fields
@@ -132,6 +153,87 @@ public class SchemaProvider
         _logger.LogInformation("Loaded {Count} attribute definition(s) from the directory schema.", attributes.Count);
 
         return attributes;
+    }
+
+    /// <summary>
+    /// Asynchronously reads the names of the GUIDs an access control entry limits its rights by:
+    /// the <c>schemaIDGUID</c> of every class and attribute, by LDAP display name, and the
+    /// <c>rightsGuid</c> of every extended right, property set and validated write, by common
+    /// name. Any account that may read the directory can read both.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation of the queries.</param>
+    /// <returns>The names keyed by GUID.</returns>
+    /// <exception cref="DirectoryRequestException">Thrown when the schema or the extended rights cannot be read.</exception>
+    public async Task<Dictionary<Guid, string>> GetObjectTypeNamesAsync(CancellationToken cancellationToken = default)
+    {
+        Dictionary<Guid, string> names = new Dictionary<Guid, string>();
+        string? schemaNamingContext = null;
+        string? configurationNamingContext = null;
+
+        await foreach (SearchEntry rootDse in _connection
+            .SearchAsync(
+                string.Empty,
+                "(objectClass=*)",
+                SearchScope.Base,
+                [SchemaNamingContextAttribute, ConfigurationNamingContextAttribute],
+                false,
+                cancellationToken)
+            .ConfigureAwait(false))
+        {
+            schemaNamingContext = ReadText(rootDse, SchemaNamingContextAttribute);
+            configurationNamingContext = ReadText(rootDse, ConfigurationNamingContextAttribute);
+        }
+
+        if (!string.IsNullOrEmpty(schemaNamingContext))
+        {
+            await foreach (SearchEntry entry in _connection
+                .SearchAsync(
+                    schemaNamingContext,
+                    SchemaObjectFilter,
+                    SearchScope.OneLevel,
+                    [DisplayNameAttribute, SchemaIdGuidAttribute],
+                    false,
+                    cancellationToken)
+                .ConfigureAwait(false))
+            {
+                string? name = ReadText(entry, DisplayNameAttribute);
+
+                if (name is not null
+                    && entry.Attributes.TryGetValue(SchemaIdGuidAttribute, out byte[][]? values)
+                    && values.Length > 0
+                    && values[0].Length == 16)
+                {
+                    names.TryAdd(new Guid(values[0]), name);
+                }
+            }
+        }
+
+        if (!string.IsNullOrEmpty(configurationNamingContext))
+        {
+            string container = string.Format(CultureInfo.InvariantCulture, ExtendedRightsContainerPattern, configurationNamingContext);
+
+            await foreach (SearchEntry entry in _connection
+                .SearchAsync(
+                    container,
+                    ControlAccessRightFilter,
+                    SearchScope.OneLevel,
+                    [CommonNameAttribute, RightsGuidAttribute],
+                    false,
+                    cancellationToken)
+                .ConfigureAwait(false))
+            {
+                string? name = ReadText(entry, CommonNameAttribute);
+
+                if (name is not null && Guid.TryParse(ReadText(entry, RightsGuidAttribute), out Guid rightsGuid))
+                {
+                    names.TryAdd(rightsGuid, name);
+                }
+            }
+        }
+
+        _logger.LogInformation("Loaded {Count} schema and extended right name(s) for access control entries.", names.Count);
+
+        return names;
     }
 
     /// <summary>
@@ -509,12 +611,13 @@ public class SchemaProvider
     /// Implemented against the SID wire format rather than <c>System.Security.Principal.SecurityIdentifier</c>,
     /// which is Windows-only and would throw on Linux hosts. The layout is one revision byte, one
     /// sub-authority count byte, a 6-byte big-endian identifier authority, then that many
-    /// little-endian 32-bit sub-authorities.
+    /// little-endian 32-bit sub-authorities. An identifier authority that does not fit in 32 bits
+    /// is rendered as hexadecimal, as Windows renders it. Bytes after the SID are ignored.
     /// </remarks>
     /// <param name="bytes">The raw SID bytes.</param>
     /// <returns>The SID string (e.g., <c>S-1-5-21-...</c>).</returns>
     /// <exception cref="ArgumentException">Thrown when the buffer is not a well-formed SID.</exception>
-    private static string SidToString(byte[] bytes)
+    internal static string SidToString(ReadOnlySpan<byte> bytes)
     {
         if (bytes.Length < SidHeaderLength)
             throw new ArgumentException("A SID must be at least 8 bytes long.", nameof(bytes));
@@ -535,7 +638,6 @@ public class SchemaProvider
         StringBuilder builder = new StringBuilder();
         builder.Append("S-").Append(revision).Append('-');
 
-        // Windows renders an authority that does not fit in 32 bits as hexadecimal.
         if (identifierAuthority > uint.MaxValue)
             builder.Append("0x").Append(identifierAuthority.ToString("x12", CultureInfo.InvariantCulture));
         else
@@ -544,7 +646,7 @@ public class SchemaProvider
         for (int index = 0; index < subAuthorityCount; index++)
         {
             uint subAuthority = BinaryPrimitives.ReadUInt32LittleEndian(
-                bytes.AsSpan(SidHeaderLength + (index * SidSubAuthorityLength)));
+                bytes.Slice(SidHeaderLength + (index * SidSubAuthorityLength)));
 
             builder.Append('-').Append(subAuthority.ToString(CultureInfo.InvariantCulture));
         }
