@@ -42,6 +42,11 @@ CMDSYNTRA --configuration=config.yaml --schema
 CMDSYNTRA --configuration=config.yaml --schema --mssql --key=objectGUID
 ```
 
+A relative `--configuration` path is taken from the working directory when the file is there, and
+from the folder of `CMDSYNTRA.exe` otherwise. The `Data` and `Logs` folders are always beside the
+executable. A Windows Task Scheduler task starts in `C:\Windows\System32` unless "Start in" is set,
+so `--configuration=Configuration\ADUser-DELTA.yaml` finds the file under the installation folder.
+
 ### Windows Service
 
 ```bash

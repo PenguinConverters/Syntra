@@ -93,6 +93,8 @@ public static class Program
             return 1;
         }
 
+        configurationPath = ResolveConfigurationPath(configurationPath);
+
         IConfiguration configuration = LoadConfiguration();
         FileLoggerProvider fileLogger = new FileLoggerProvider(FileLoggerOptions.FromConfiguration(configuration.GetSection("Logging:File")));
         LogProblemCounter problems = new LogProblemCounter();
@@ -170,6 +172,28 @@ public static class Program
     }
 
     /// <summary>
+    /// Turns the configuration path given on the command line into a full path. A relative path is
+    /// taken from the working directory when the file is there, and from the folder of the executable
+    /// otherwise, where the data and log folders also are. A scheduler that starts the host in another
+    /// directory, such as Task Scheduler in the system folder, then finds the same file as a command
+    /// line started in the installation folder.
+    /// </summary>
+    /// <param name="path">The path given with <c>--configuration</c>.</param>
+    /// <returns>The full path of the configuration file; the path under the working directory when the file is in neither place.</returns>
+    internal static string ResolveConfigurationPath(string path)
+    {
+        string fromWorkingDirectory = Path.GetFullPath(path);
+
+        if (Path.IsPathFullyQualified(path) || File.Exists(fromWorkingDirectory))
+        {
+            return fromWorkingDirectory;
+        }
+
+        string fromExecutable = Path.GetFullPath(path, AppContext.BaseDirectory);
+        return File.Exists(fromExecutable) ? fromExecutable : fromWorkingDirectory;
+    }
+
+    /// <summary>
     /// Loads the configuration beside the executable: <c>appsettings.json</c>, then
     /// <c>appsettings.{DOTNET_ENVIRONMENT}.json</c> when that environment variable is set.
     /// </summary>
@@ -216,7 +240,8 @@ public static class Program
         System.Console.Error.WriteLine("Usage: CMDSYNTRA --configuration={file} [--schema [--mssql] [--key={property[,property]}] [--table={name}] [--sample={count}] [--margin={percent}]]");
         System.Console.Error.WriteLine();
         System.Console.Error.WriteLine("Arguments:");
-        System.Console.Error.WriteLine("  --configuration={file}  Path to the YAML configuration file.");
+        System.Console.Error.WriteLine("  --configuration={file}  Path to the YAML configuration file. A relative path not found in the working");
+        System.Console.Error.WriteLine("                          directory is taken from the folder of the executable.");
         System.Console.Error.WriteLine("  --schema                Run the schema designer instead of the target: read the source, write nothing,");
         System.Console.Error.WriteLine("                          and report the schema recommended for what the source delivered. The report goes");
         System.Console.Error.WriteLine("                          to standard output, the log to standard error.");
