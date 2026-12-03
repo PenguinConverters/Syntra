@@ -875,13 +875,24 @@ public class Provider : Core.Source.Provider, IAsyncDisposable
     }
 
     /// <summary>
-    /// Returns the name of a GUID an access control entry limits its rights by.
+    /// Returns the name of a GUID an access control entry limits its rights by: the name the
+    /// directory gives it, else the one <see cref="WellKnownObjectTypes"/> holds for it.
     /// </summary>
     /// <param name="objectType">The GUID.</param>
-    /// <returns>The name, or <c>null</c> for <see cref="Guid.Empty"/> and for a GUID the directory does not name.</returns>
+    /// <returns>The name, or <c>null</c> for <see cref="Guid.Empty"/> and for a GUID neither names.</returns>
     private string? GetObjectTypeName(Guid objectType)
     {
-        return objectType != Guid.Empty && _objectTypeNames.TryGetValue(objectType, out string? name) ? name : null;
+        if (objectType == Guid.Empty)
+        {
+            return null;
+        }
+
+        if (_objectTypeNames.TryGetValue(objectType, out string? name) || WellKnownObjectTypes.TryGetName(objectType, out name))
+        {
+            return name;
+        }
+
+        return null;
     }
 
     /// <summary>

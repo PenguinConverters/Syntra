@@ -63,6 +63,8 @@
     <Folder Include="Stored Procedures" />
     <Folder Include="Tables" />
     <Folder Include="Views" />
+    <Folder Include="Data" />
+    <Folder Include="Scripts" />
   </ItemGroup>
   <ItemGroup>
     <Build Include="Functions\Scalar-valued\FN_ADGroupType.sql" />
@@ -116,6 +118,42 @@
     <Build Include="Views\VX_ADDelegation.sql" />
     <Build Include="Views\VX_ADMember.sql" />
     <Build Include="Views\VX_ADPermission.sql" />
+    <Build Include="Tables\S1Node.sql" />
+    <Build Include="Views\VW_S1Node.sql" />
+    <Build Include="Views\VA_S1Node.sql" />
+    <Build Include="Tables\S1Edge.sql" />
+    <Build Include="Views\VW_S1Edge.sql" />
+    <Build Include="Views\VA_S1Edge.sql" />
+    <Build Include="Tables\S1EdgeType.sql" />
+    <Build Include="Views\VW_S1EdgeType.sql" />
+    <Build Include="Views\VA_S1EdgeType.sql" />
+    <Build Include="Tables\S1EdgeRule.sql" />
+    <Build Include="Views\VW_S1EdgeRule.sql" />
+    <Build Include="Views\VA_S1EdgeRule.sql" />
+    <Build Include="Tables\S1NodeRule.sql" />
+    <Build Include="Views\VW_S1NodeRule.sql" />
+    <Build Include="Views\VA_S1NodeRule.sql" />
+    <Build Include="Views\VX_S1Edge.sql" />
+    <Build Include="Views\VX_S1Node.sql" />
+    <Build Include="Views\VX_S1Path.sql" />
+    <Build Include="Functions\Table-Valued\FN_S1Node_Find.sql" />
+    <Build Include="Functions\Table-Valued\FN_S1Node_Reach.sql" />
+    <Build Include="Functions\Table-Valued\FN_S1Node_Path.sql" />
+    <Build Include="Stored Procedures\SP_S1Edge_contains_From_AD_MERGE.sql" />
+    <Build Include="Stored Procedures\SP_S1Edge_CREATE.sql" />
+    <Build Include="Stored Procedures\SP_S1Edge_From_ADDelegation_MERGE.sql" />
+    <Build Include="Stored Procedures\SP_S1Edge_From_ADPermission_MERGE.sql" />
+    <Build Include="Stored Procedures\SP_S1Edge_isMemberOf_From_ADMember_MERGE.sql" />
+    <Build Include="Stored Procedures\SP_S1Graph_From_AD_MERGE.sql" />
+    <Build Include="Stored Procedures\SP_S1Node_FactorInherited_UPDATE.sql" />
+    <Build Include="Stored Procedures\SP_S1Node_Factor_UPDATE.sql" />
+    <Build Include="Stored Procedures\SP_S1Node_From_AD_MERGE.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <PostDeploy Include="Scripts\Script.PostDeployment.sql" />
+    <None Include="Data\S1EdgeType.Data.sql" />
+    <None Include="Data\S1EdgeRule.Data.sql" />
+    <None Include="Data\S1NodeRule.Data.sql" />
     <Build Include="Views\VX_ADSecurityPrincipal.sql" />
   </ItemGroup>
   <ItemGroup>

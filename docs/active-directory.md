@@ -240,7 +240,12 @@ requested. The other attributes of security descriptor syntax need no control.
 
 The descriptor is read with the object in the paged search, not with a request per object. The
 names of the GUIDs come from the `schemaIDGUID` of the schema and the `rightsGuid` of
-`CN=Extended-Rights` in the configuration partition, read once per run. A descriptor keeps no
+`CN=Extended-Rights` in the configuration partition, read once per run. A GUID the directory
+does not name - when the account may not read the schema or the configuration partition - takes
+its name from `WellKnownObjectTypes`, which holds the GUIDs Microsoft fixes in every forest: the
+classes and attributes of the base schema an access control list commonly names, and every
+extended right, property set and validated write of Windows Server. Schema extensions whose GUIDs
+differ per forest, such as the attributes of legacy LAPS, are named by the directory only. A descriptor keeps no
 history of the rights removed from it, so such a job runs with `Delta: false` and reconciles; a
 delta pass returns the current rights of the changed objects and logs that removals wait for a full
 pass. The parser reads the binary form itself rather than through `RawSecurityDescriptor`, which
@@ -248,7 +253,8 @@ needs the Windows-only `SecurityIdentifier`.
 
 The samples write `ADPermission`, one table for every attribute of this syntax, kept apart by
 `securityAttribute` in the anchor and in `DeletionConstraints`. `VX_ADPermission` resolves the
-trustee to its security principal.
+trustee to its security principal. The [security graph](security-graph.md) turns these rows, the
+memberships and the delegations into attack paths and scores them.
 
 | Sample | Attribute | What the rows say |
 |---|---|---|
