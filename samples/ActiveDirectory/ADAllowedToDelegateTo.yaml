@@ -47,6 +47,7 @@ Target:
   HasDeletedColumn: true
   DeletedColumnName: "ADAllowedToDelegateToDeleted"
   ReconcileDeletions: true
-  Threshold: 10
+  Thresholds:
+    DeletePercent: 10
   DeletionConstraints:
     ADAllowedToDelegateToDomainFQDN: "corp.example.com"   # CHANGE: the same value as ServerName

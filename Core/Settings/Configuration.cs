@@ -57,12 +57,5 @@ public class Configuration
     /// </summary>
     public KeyraSettings? Keyra { get; set; }
 
-    /// <summary>
-    /// Gets or sets threshold values used for synchronization safety checks.
-    /// Keys are threshold names (e.g., <c>MaxDeletes</c>, <c>MaxErrors</c>)
-    /// and values are the numeric limits.
-    /// </summary>
-    public Dictionary<string, int> Thresholds { get; set; } = [];
-
     #endregion
 }

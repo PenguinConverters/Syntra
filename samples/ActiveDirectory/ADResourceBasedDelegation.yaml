@@ -51,7 +51,8 @@ Target:
   DeletedColumnName: "ADPermissionDeleted"
   # Only the rows of this attribute are reconciled, so this job and ADPermission.yaml share the table.
   ReconcileDeletions: true
-  Threshold: 10
+  Thresholds:
+    DeletePercent: 10
   DeletionConstraints:
     ADPermissionDomainFQDN: "corp.example.com"       # CHANGE: the same value as ServerName
     securityAttribute: "msDS-AllowedToActOnBehalfOfOtherIdentity"

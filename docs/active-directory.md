@@ -280,7 +280,8 @@ Target:
   Create: true
   Update: true
   DeleteObjects: false
-  Threshold: 10
+  Thresholds:
+    DeletePercent: 10
   Properties:
     sAMAccountName: { Value: "<%mailNickname%>", PrimaryKey: true }
     objectClass:    { Value: "group", Immutable: true }
@@ -331,9 +332,10 @@ membership.
 ### Reconciliation safeguards
 
 - Nothing is reconciled unless the source stream ended without an error and no write failed.
-- Removals are refused as a whole when they exceed `Threshold` percent of what is in scope
-  (default 10). An entry for `Delete` under `Thresholds` takes precedence. The run is then
-  recorded as failed; additions have already been applied.
+- Removals are refused as a whole when they exceed `Thresholds`: `DeletePercent` is the largest
+  share of what is in scope (default 10), and `DeleteCount` an optional largest number. When
+  both are set the stricter one decides. The run is then recorded as failed; additions have
+  already been applied.
 - With `DeleteObjects: true` a full synchronization deletes the objects in scope the source did
   not deliver, under the same threshold. It is off by default.
 

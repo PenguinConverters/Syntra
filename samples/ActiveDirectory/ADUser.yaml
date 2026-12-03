@@ -37,9 +37,10 @@ Target:
   # Every other column is filled from the attribute of its name.
   HasDeletedColumn: true
   DeletedColumnName: "ADUserDeleted"
-  # A row whose object the run no longer finds is marked deleted - never more than Threshold
-  # percent of the rows in scope in one run, and only rows of this domain.
+  # A row whose object the run no longer finds is marked deleted - never more than DeletePercent
+  # of the rows in scope in one run, and only rows of this domain.
   ReconcileDeletions: true
-  Threshold: 10
+  Thresholds:
+    DeletePercent: 10
   DeletionConstraints:
     ADUserDomainFQDN: "corp.example.com"               # CHANGE: the same value as ServerName
