@@ -19,7 +19,7 @@ public class DataStoreOptionsTests
 
         //Assert
         Assert.That(provider, Is.TypeOf<FileDataLeaseProvider>());
-        Assert.That(provider.Describe("ADUser"), Is.EqualTo(Path.Combine(AppContext.BaseDirectory, "Data", "ADUser.data")));
+        Assert.That(provider.Describe(new DataKey("ADUser", "ActiveDirectory.ADUser")), Is.EqualTo(Path.Combine(AppContext.BaseDirectory, "Data", "ADUser.data")));
     }
 
     [Test]
@@ -37,7 +37,7 @@ public class DataStoreOptionsTests
 
         //Assert
         Assert.That(provider, Is.TypeOf<BlobDataLeaseProvider>());
-        Assert.That(provider.Describe("ADUser"), Is.EqualTo("https://account.blob.core.windows.net/syntra-data/ADUser.data"));
+        Assert.That(provider.Describe(new DataKey("ADUser", "ActiveDirectory.ADUser")), Is.EqualTo("https://account.blob.core.windows.net/syntra-data/ActiveDirectory.ADUser"));
     }
 
     [TestCase("AzureBlob", null, 60, "ContainerUri")]

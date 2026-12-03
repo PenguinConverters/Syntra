@@ -149,7 +149,7 @@ public class Worker
             _logger.LogInformation("Running in SchemaDesigner mode");
         }
 
-        string dataKey = ToFileName(Path.GetFileNameWithoutExtension(_configurationPath));
+        DataKey dataKey = new DataKey(ToFileName(Path.GetFileNameWithoutExtension(_configurationPath)), objectNamespace);
         await using IDataLease? lease = _schemaMode ? null : await AcquireDataAsync(dataKey, cancellationToken).ConfigureAwait(false);
         byte[]? previousMetadata = ResumeFrom(lease, configuration?.Delta == true);
 
@@ -197,18 +197,18 @@ public class Worker
     /// <summary>
     /// Takes the exclusive hold on the data of this configuration for the length of the run.
     /// </summary>
-    /// <param name="key">The key the data is stored under: the name of the configuration file.</param>
+    /// <param name="key">The names of the data: the configuration file name, and the object namespace.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns>The lease on the data.</returns>
     /// <exception cref="InvalidOperationException">Thrown when another run holds the data.</exception>
-    private async Task<IDataLease> AcquireDataAsync(string key, CancellationToken cancellationToken)
+    private async Task<IDataLease> AcquireDataAsync(DataKey key, CancellationToken cancellationToken)
     {
         IDataLease? lease = await _dataLeases.TryAcquireAsync(key, cancellationToken).ConfigureAwait(false);
 
         if (lease is null)
         {
             throw new InvalidOperationException(
-                $"Another run holds the data of '{key}' at {_dataLeases.Describe(key)}; this run did not start.");
+                $"Another run holds the data of '{key.ObjectNamespace}' at {_dataLeases.Describe(key)}; this run did not start.");
         }
 
         _logger.LogInformation("Holding the data at {Location} for this run", lease.Location);

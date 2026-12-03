@@ -7,7 +7,8 @@ using Azure.Storage.Blobs.Specialized;
 namespace PenguinConverters.Syntra.Lease;
 
 /// <summary>
-/// Holds the data of a synchronization in a blob of an Azure Storage container, <c>&lt;key&gt;.data</c>. A
+/// Holds the data of a synchronization in a blob of an Azure Storage container, named by the object namespace
+/// of the configuration, which falls back to the name of the configuration file. A
 /// blob lease is taken for the length of the run and renewed in the background, so the blob itself is the lock
 /// across every machine that reaches the container; writes carry the lease, so a run that lost it cannot write.
 /// </summary>
@@ -60,15 +61,15 @@ public sealed class BlobDataLeaseProvider : IDataLeaseProvider
     /// Takes a lease on the data blob, creating the container and an empty blob when they do not exist, and reads
     /// what the blob holds.
     /// </summary>
-    /// <param name="key">The key the data is stored under.</param>
+    /// <param name="key">The names of the data; the blob store uses the object namespace.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns>The lease, or <c>null</c> when another run holds the blob.</returns>
-    public async Task<IDataLease?> TryAcquireAsync(string key, CancellationToken cancellationToken)
+    public async Task<IDataLease?> TryAcquireAsync(DataKey key, CancellationToken cancellationToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(key);
+        ArgumentException.ThrowIfNullOrWhiteSpace(key.ObjectNamespace);
 
         await _container.CreateIfNotExistsAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-        BlobClient blob = _container.GetBlobClient(key + FileDataLeaseProvider.DataExtension);
+        BlobClient blob = _container.GetBlobClient(key.ObjectNamespace);
 
         try
         {
@@ -99,7 +100,7 @@ public sealed class BlobDataLeaseProvider : IDataLeaseProvider
                 cancellationToken).ConfigureAwait(false)).Value;
 
             byte[]? content = result.Content.ToMemory().Length == 0 ? null : result.Content.ToArray();
-            return new BlobDataLease(key, blob, leaseClient, content, _leaseDuration / 3);
+            return new BlobDataLease(key.ObjectNamespace, blob, leaseClient, content, _leaseDuration / 3);
         }
         catch
         {
@@ -109,13 +110,13 @@ public sealed class BlobDataLeaseProvider : IDataLeaseProvider
     }
 
     /// <summary>
-    /// Gets the URI of the data blob of a key.
+    /// Gets the URI of the data blob of a synchronization.
     /// </summary>
-    /// <param name="key">The key the data is stored under.</param>
+    /// <param name="key">The names of the data; the blob store uses the object namespace.</param>
     /// <returns>The URI of the data blob.</returns>
-    public string Describe(string key)
+    public string Describe(DataKey key)
     {
-        return _container.GetBlobClient(key + FileDataLeaseProvider.DataExtension).Uri.ToString();
+        return _container.GetBlobClient(key.ObjectNamespace).Uri.ToString();
     }
 
     #endregion

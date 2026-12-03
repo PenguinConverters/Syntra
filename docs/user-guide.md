@@ -131,14 +131,14 @@ The `Data` section of `appsettings.json` chooses where the data is kept and how 
 }
 ```
 
-- `Store: File`, the default, keeps `<name>.data` in `Folder` (relative to the executable). The file is
+- `Store: File`, the default, keeps `<configuration-file-name>.data` in `Folder` (relative to the executable). The file is
   opened exclusively for the run, so the file itself is the lock. This is the store for a host on one
   machine.
-- `Store: AzureBlob` keeps `<name>.data` as a blob in the container at `ContainerUri`, reached with the
+- `Store: AzureBlob` keeps the data as a blob named by the `ObjectNamespace` of the job (the configuration file name when it sets none) in the container at `ContainerUri`, reached with the
   Azure identity of the host (a managed identity in Azure; no secret is configured). A blob lease of
   `LeaseSeconds` (15 to 60) is taken for the run and renewed in the background, and every write carries
-  it, so hosts on different machines that share the container never run the same configuration twice
-  at once. A run whose lease could not be renewed does not write its data.
+  it, so hosts on different machines that share the container never run two jobs of the same `ObjectNamespace`
+  at once, and those jobs share one stored state. A run whose lease could not be renewed does not write its data.
 
 ## Configuration
 

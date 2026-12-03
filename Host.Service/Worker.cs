@@ -237,7 +237,7 @@ public class Worker : IHostedService, IDisposable
             return;
         }
 
-        string dataKey = ToFileName(Path.GetFileNameWithoutExtension(job.ConfigurationPath));
+        DataKey dataKey = new DataKey(ToFileName(Path.GetFileNameWithoutExtension(job.ConfigurationPath)), job.Name);
         await using IDataLease? lease = await _dataLeases.TryAcquireAsync(dataKey, cancellationToken).ConfigureAwait(false);
 
         if (lease is null)
