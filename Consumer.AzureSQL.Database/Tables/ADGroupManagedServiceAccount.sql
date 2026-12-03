@@ -23,6 +23,7 @@ CREATE TABLE [dbo].[ADGroupManagedServiceAccount]
 	[displayName] VARCHAR(256) NULL,
 	[msDS-PrincipalName] VARCHAR(128) NULL,
 	[objectClass] VARCHAR(500),
+	[userAccountControl] INT NULL,
 	CONSTRAINT [PK_ADGroupManagedServiceAccount] PRIMARY KEY CLUSTERED ([ADGroupManagedServiceAccountId] ASC),
 	CONSTRAINT [UQ_ADGroupManagedServiceAccount_objectGUID] UNIQUE NONCLUSTERED ([objectGUID] ASC)
 )

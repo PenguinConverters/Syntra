@@ -1,7 +1,9 @@
+﻿using System.DirectoryServices.Protocols;
 using System.Text;
 using System.Text.Json;
 using PenguinConverters.Syntra.ActiveDirectory;
 using PenguinConverters.Syntra.ActiveDirectory.Ldap;
+using PenguinConverters.Syntra.ActiveDirectory.Security;
 using PenguinConverters.Syntra.ActiveDirectory.Tests.Fakes;
 using PenguinConverters.Syntra.Core.Entities;
 using PenguinConverters.Syntra.Provider.ActiveDirectory.Settings;
@@ -368,6 +370,136 @@ public class ProviderTests
         }));
         Assert.That(links[0].Identifier, Is.EqualTo($"CN=staff,OU=Groups,{BaseDn}/CN=alice,OU=People,{BaseDn}"));
         Assert.That(links.Select(link => link.State), Is.All.EqualTo(EntityState.Created));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_SecurityDescriptorChild_ReturnsOneEntityPerRightWithNamesAndFlags()
+    {
+        //Arrange
+        Guid resetPassword = Guid.Parse("00299570-246d-11d0-a768-00aa006e0529");
+        Guid userClass = Guid.Parse("bf967aba-0de6-11d0-a285-00aa003049e2");
+        Guid ouGuid = Guid.Parse("6f1c2a54-3b1e-4c47-9d4e-1a2b3c4d5e6f");
+        string ou = $"OU=Staff,{BaseDn}";
+
+        FakeDirectory directory = CreateDirectory()
+            .AddSchemaAttribute("nTSecurityDescriptor", "2.5.5.15", 66, true)
+            .AddSchemaClass("user", userClass)
+            .AddExtendedRight("User-Force-Change-Password", resetPassword)
+            .Add(ou, ("objectClass", ["organizationalUnit"]), ("uSNCreated", ["10"]), ("uSNChanged", ["20"]))
+            .SetBytes(ou, "objectGUID", ouGuid.ToByteArray())
+            .SetBytes(ou, "nTSecurityDescriptor", new SecurityDescriptorBuilder()
+                .Owner("S-1-5-21-1000-2000-3000-512")
+                .AddObject(
+                    AccessControlType.Allow, DirectoryRights.ExtendedRight, "S-1-5-21-1000-2000-3000-1105",
+                    resetPassword, userClass, AccessControlEntry.ContainerInheritFlag | AccessControlEntry.InheritOnlyFlag)
+                .Add(AccessControlType.Allow, DirectoryRights.ReadControl, "S-1-5-11", AccessControlEntry.InheritedFlag)
+                .Build());
+
+        Configuration configuration = new Configuration
+        {
+            BaseDN = BaseDn,
+            ServerName = "example.com",
+            LdapFilter = "(objectClass=organizationalUnit)",
+            Properties = new SortedList<string, object> { { "objectGUID", "<%objectGUID%>" } },
+            Children = [new Child { Property = "nTSecurityDescriptor" }]
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration);
+
+        //Act
+        List<IEntity> rights = await RetrieveAsync(provider, "objectGUID", "trusteeSid", "accessRight");
+
+        //Assert
+        Assert.That(rights, Has.Count.EqualTo(2));
+        Assert.That(rights.Select(right => right["objectGUID"]), Is.All.EqualTo(ouGuid.ToString()));
+        Assert.That(rights.Select(right => right["securityAttribute"]), Is.All.EqualTo("nTSecurityDescriptor"));
+        Assert.That(rights[0]["accessRight"], Is.EqualTo("Owner"));
+        Assert.That(rights[0]["trusteeSid"], Is.EqualTo("S-1-5-21-1000-2000-3000-512"));
+        Assert.That(rights[0]["objectType"], Is.EqualTo(Guid.Empty.ToString()));
+        Assert.That(rights[0]["objectTypeName"], Is.Null);
+        Assert.That(rights[1]["trusteeSid"], Is.EqualTo("S-1-5-21-1000-2000-3000-1105"));
+        Assert.That(rights[1]["accessControlType"], Is.EqualTo("Allow"));
+        Assert.That(rights[1]["accessRight"], Is.EqualTo("ExtendedRight"));
+        Assert.That(rights[1]["objectType"], Is.EqualTo(resetPassword.ToString()));
+        Assert.That(rights[1]["objectTypeName"], Is.EqualTo("User-Force-Change-Password"));
+        Assert.That(rights[1]["inheritedObjectTypeName"], Is.EqualTo("user"));
+        Assert.That(rights[1]["inheritanceType"], Is.EqualTo("Descendents"));
+        Assert.That(rights[1]["isInherited"], Is.False);
+        Assert.That(rights[1].Identifier, Does.StartWith($"{ou}/nTSecurityDescriptor/S-1-5-21-1000-2000-3000-1105/Allow/ExtendedRight/"));
+        Assert.That(rights.Select(right => right.State), Is.All.EqualTo(EntityState.Created));
+        Assert.That(
+            directory.Searches.Single(search => search.Filter == "(objectClass=organizationalUnit)").SecurityDescriptorFlags,
+            Is.EqualTo(SecurityDescriptor.ReadableParts));
+    }
+
+    [Test]
+    public async Task RetrieveAsync_SecurityDescriptorChildInherited_AddsTheInheritedRights()
+    {
+        //Arrange
+        string ou = $"OU=Staff,{BaseDn}";
+
+        FakeDirectory directory = CreateDirectory()
+            .Add(ou, ("objectClass", ["organizationalUnit"]), ("uSNCreated", ["10"]), ("uSNChanged", ["20"]))
+            .SetBytes(ou, "nTSecurityDescriptor", new SecurityDescriptorBuilder()
+                .Add(AccessControlType.Allow, DirectoryRights.ReadControl, "S-1-5-11", AccessControlEntry.InheritedFlag)
+                .Build());
+
+        Configuration configuration = new Configuration
+        {
+            BaseDN = BaseDn,
+            ServerName = "example.com",
+            LdapFilter = "(objectClass=organizationalUnit)",
+            Children = [new Child { Property = "nTSecurityDescriptor", Inherited = true }]
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration);
+
+        //Act
+        List<IEntity> rights = await RetrieveAsync(provider, "trusteeSid");
+
+        //Assert
+        Assert.That(rights, Has.Count.EqualTo(1));
+        Assert.That(rights[0]["trusteeSid"], Is.EqualTo("S-1-5-11"));
+        Assert.That(rights[0]["isInherited"], Is.True);
+    }
+
+    [Test]
+    public async Task RetrieveAsync_ResourceBasedDelegation_ReadsTheDescriptorWithoutFlags()
+    {
+        //Arrange
+        string server = $"CN=APP01,OU=Servers,{BaseDn}";
+
+        FakeDirectory directory = CreateDirectory()
+            .AddSchemaAttribute("msDS-AllowedToActOnBehalfOfOtherIdentity", "2.5.5.15", 66, true)
+            .Add(server, ("objectClass", ["computer"]), ("uSNCreated", ["10"]), ("uSNChanged", ["20"]))
+            .SetBytes(server, "msDS-AllowedToActOnBehalfOfOtherIdentity", new SecurityDescriptorBuilder()
+                .Owner("S-1-5-32-544")
+                .Add(AccessControlType.Allow, DirectoryRights.GenericAll, "S-1-5-21-1000-2000-3000-2201")
+                .Build());
+
+        Configuration configuration = new Configuration
+        {
+            BaseDN = BaseDn,
+            ServerName = "example.com",
+            LdapFilter = "(objectClass=computer)",
+            Children = [new Child { Property = "msDS-AllowedToActOnBehalfOfOtherIdentity" }]
+        };
+
+        await using Provider provider = CreateProvider(directory, configuration);
+
+        //Act
+        List<IEntity> rights = await RetrieveAsync(provider, "trusteeSid");
+
+        //Assert
+        Assert.That(rights.Select(right => (right["trusteeSid"], right["accessRight"])), Is.EqualTo(new (object?, object?)[]
+        {
+            ("S-1-5-32-544", "Owner"),
+            ("S-1-5-21-1000-2000-3000-2201", "GenericAll")
+        }));
+        Assert.That(rights.Select(right => right["securityAttribute"]), Is.All.EqualTo("msDS-AllowedToActOnBehalfOfOtherIdentity"));
+        Assert.That(
+            directory.Searches.Single(search => search.Filter == "(objectClass=computer)").SecurityDescriptorFlags,
+            Is.EqualTo(SecurityMasks.None));
     }
 
     [Test]

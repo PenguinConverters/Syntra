@@ -1,0 +1,67 @@
+# Active Directory access control lists -> [dbo].[ADPermission]
+#
+# One row per right the nTSecurityDescriptor of an object gives: who (trusteeSid), what
+# (accessControlType, accessRight, objectType, inheritedObjectType, inheritanceType) and on which
+# object (objectGUID). The owner of each object is one row with accessRight Owner.
+# Requesting nTSecurityDescriptor makes the connector send the security descriptor flags control
+# for owner, group and DACL, so any account that may read the objects can run it; no
+# administrative right is needed. Copy it to samples/local/, set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/ADPermission.yaml --schema   what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/ADPermission.yaml            the synchronization
+# The table is part of Consumer.AzureSQL.Database; VX_ADPermission resolves the trustees. See
+# docs/active-directory.md for every setting.
+
+ObjectNamespace: "ActiveDirectory.ADPermission"
+# Schedule: "0 4 * * *"                              # read by the service host; the console runs once
+# A security descriptor keeps no history of the rights removed from it, so this job runs as a full
+# pass and reconciles: keep Delta off.
+Delta: false
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.ActiveDirectory"
+  ServerName: "corp.example.com"                     # CHANGE: the domain, or one domain controller
+  BaseDN: "DC=corp,DC=example,DC=com"                # CHANGE: where the search starts
+  Port: 636
+  SecureSocketLayer: true                            # a lab without an LDAPS certificate: Port 389, false
+  LdapFilter: "(objectClass=*)"                      # every object; narrow it to (objectCategory=organizationalUnit) and the like
+  # Without a user name the run binds as the account it runs under (Windows, Negotiate).
+  # Username: { Value: "svc-syntra@corp.example.com" }
+  # Password: { Value: "<ciphertext>", Protected: true }
+  PageSize: 1000
+  Properties:
+    objectGUID: "<%objectGUID%>"
+    distinguishedName: "<%distinguishedName%>"
+  Children:
+    - Property: nTSecurityDescriptor
+      # true adds the rights inherited from the objects above; false keeps the rights set on
+      # the object itself, which is where a delegation is made.
+      Inherited: false
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "ADPermission"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  # The anchor of a right: object, attribute, trustee, the right with what limits it, and the
+  # domain - unique on the table (UQ_ADPermission_Anchor).
+  PrimaryKeys:
+    objectGUID:
+    securityAttribute:
+    trusteeSid:
+    accessControlType:
+    accessRight:
+    objectType:
+    inheritedObjectType:
+    inheritanceType:
+    ADPermissionDomainFQDN: "<%Source:ServerName%>"
+  # Every other column is filled from the property of its name.
+  HasDeletedColumn: true
+  DeletedColumnName: "ADPermissionDeleted"
+  # A right the run no longer finds is marked deleted - never more than Threshold percent of the
+  # rows in scope in one run, and only rows of this domain and attribute.
+  ReconcileDeletions: true
+  Threshold: 10
+  DeletionConstraints:
+    ADPermissionDomainFQDN: "corp.example.com"       # CHANGE: the same value as ServerName
+    securityAttribute: "nTSecurityDescriptor"

@@ -1,0 +1,52 @@
+# Kerberos constrained delegation -> [dbo].[ADAllowedToDelegateTo]
+#
+# msDS-AllowedToDelegateTo lists the services (service principal names) an account may present
+# delegated credentials to. One row per account and service, read like the members of a group.
+# Whether the account may also use protocol transition (TRUSTED_TO_AUTH_FOR_DELEGATION) is a flag
+# of its userAccountControl, held by ADUser, ADComputer and ADGroupManagedServiceAccount;
+# VX_ADDelegation joins both and reports Constrained or ConstrainedProtocolTransition, next to
+# Unconstrained (userAccountControl TRUSTED_FOR_DELEGATION) and ResourceBased
+# (ADResourceBasedDelegation.yaml). Copy it to samples/local/, set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/ADAllowedToDelegateTo.yaml --schema   what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/ADAllowedToDelegateTo.yaml            the synchronization
+# See docs/active-directory.md for every setting.
+
+ObjectNamespace: "ActiveDirectory.ADAllowedToDelegateTo"
+# Schedule: "0 4 * * *"                              # read by the service host; the console runs once
+# msDS-AllowedToDelegateTo is not a linked attribute and keeps no value metadata, so a delta pass
+# cannot report a removed service: this job runs as a full pass and reconciles.
+Delta: false
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.ActiveDirectory"
+  ServerName: "corp.example.com"                     # CHANGE: the domain, or one domain controller
+  BaseDN: "DC=corp,DC=example,DC=com"                # CHANGE: where the search starts
+  Port: 636
+  SecureSocketLayer: true                            # a lab without an LDAPS certificate: Port 389, false
+  LdapFilter: "(msDS-AllowedToDelegateTo=*)"
+  # Without a user name the run binds as the account it runs under (Windows, Negotiate).
+  # Username: { Value: "svc-syntra@corp.example.com" }
+  # Password: { Value: "<ciphertext>", Protected: true }
+  Properties:
+    objectGUID: "<%objectGUID%>"
+    distinguishedName: "<%distinguishedName%>"
+  Children:
+    - Property: msDS-AllowedToDelegateTo
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "ADAllowedToDelegateTo"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  # The anchor of a delegation: the account, the service and the domain, unique on the table.
+  PrimaryKeys:
+    objectGUID:
+    service: "<%msDS-AllowedToDelegateTo%>"
+    ADAllowedToDelegateToDomainFQDN: "<%Source:ServerName%>"
+  HasDeletedColumn: true
+  DeletedColumnName: "ADAllowedToDelegateToDeleted"
+  ReconcileDeletions: true
+  Threshold: 10
+  DeletionConstraints:
+    ADAllowedToDelegateToDomainFQDN: "corp.example.com"   # CHANGE: the same value as ServerName

@@ -193,7 +193,80 @@ The configuration is the same for a full and a delta run. A full pass reads the 
 through range retrieval, however many values a server returns per request. With `Delta: true` it
 reads `msDS-ReplValueMetaData` instead, which keeps one entry per value ever written: a value
 changed since the watermark is returned `Created` when its version is odd and `Deleted` when it
-is even.
+is even. That metadata exists for linked attributes such as `member` only; a level over any other
+attribute, such as `msDS-AllowedToDelegateTo`, runs with `Delta: false` and reconciles.
+
+### Security descriptors: access control lists and delegations
+
+A child naming an attribute of security descriptor syntax (`2.5.5.15`) returns one entity per
+right the descriptor gives instead of one per value: the subject, the predicate and the object of
+a statement such as "the help desk may reset the password of the users below `OU=Staff`".
+
+```yaml
+Source:
+  LdapFilter: "(objectCategory=organizationalUnit)"
+  Properties:
+    objectGUID: "<%objectGUID%>"
+    distinguishedName: "<%distinguishedName%>"
+  Children:
+    - Property: nTSecurityDescriptor
+      Inherited: false
+```
+
+| Property | Holds |
+|---|---|
+| `securityAttribute` | The attribute the right was read from |
+| `trusteeSid` | Who the right is given to, as `S-1-…` text |
+| `accessControlType` | `Allow` or `Deny` |
+| `accessRight` | One access right (`WriteProperty`, `ExtendedRight`, `WriteDacl`, …), `GenericAll` for full control, or `Owner` for the owner of the object |
+| `objectType`, `objectTypeName` | The property, property set, extended right, validated write or child class the right is limited to, with its name (`member`, `User-Force-Change-Password`); all zeros and `null` when it is not limited |
+| `inheritedObjectType`, `inheritedObjectTypeName` | The class of the objects below the right applies to; all zeros and `null` for every class |
+| `inheritanceType` | `None`, `All`, `Descendents`, `SelfAndChildren` or `Children` |
+| `isInherited` | Whether the right was inherited from an object above |
+
+An access mask is split into one entity per right, so "who may change the access list of X" is
+`accessRight = 'WriteDacl'` rather than bit arithmetic. A mask holding every right is one
+`GenericAll` entity. Two entries giving the same right become one entity. `Inherited: false`, the
+default, returns the rights set on the object itself, which is where a delegation is made; the
+rights below are copies of them. `true` returns the inherited rights as well.
+
+**No privilege needed.** When a search asks for `nTSecurityDescriptor`, the connection adds the
+security descriptor flags control (`1.2.840.113556.1.4.801`) requesting owner, group and
+discretionary access list - for every search and range retrieval, with either LDAP client. Without
+the control the directory also tries to return the system access list, which needs the security
+privilege, and leaves the whole attribute out for any other account. With it, every account that
+may read an object reads its descriptor. `Connection.SecurityDescriptorParts` changes the parts
+requested. The other attributes of security descriptor syntax need no control.
+
+The descriptor is read with the object in the paged search, not with a request per object. The
+names of the GUIDs come from the `schemaIDGUID` of the schema and the `rightsGuid` of
+`CN=Extended-Rights` in the configuration partition, read once per run. A descriptor keeps no
+history of the rights removed from it, so such a job runs with `Delta: false` and reconciles; a
+delta pass returns the current rights of the changed objects and logs that removals wait for a full
+pass. The parser reads the binary form itself rather than through `RawSecurityDescriptor`, which
+needs the Windows-only `SecurityIdentifier`.
+
+The samples write `ADPermission`, one table for every attribute of this syntax, kept apart by
+`securityAttribute` in the anchor and in `DeletionConstraints`. `VX_ADPermission` resolves the
+trustee to its security principal.
+
+| Sample | Attribute | What the rows say |
+|---|---|---|
+| `ADPermission.yaml` | `nTSecurityDescriptor` | Who holds which right on an object: the access control list and its delegations |
+| `ADResourceBasedDelegation.yaml` | `msDS-AllowedToActOnBehalfOfOtherIdentity` | Which accounts may act on behalf of any user towards the resource (resource-based constrained delegation) |
+| `ADGroupManagedServiceAccountPasswordReader.yaml` | `msDS-GroupMSAMembership` | Who may retrieve the password of a group managed service account, and so act as it |
+
+### Kerberos delegation
+
+`VX_ADDelegation` reports every Kerberos delegation of the synchronized domains, one row per
+account and what it may delegate to:
+
+| `delegationType` | Source | Sample |
+|---|---|---|
+| `Unconstrained` | `userAccountControl` holds `TRUSTED_FOR_DELEGATION` (`0x80000`); `isDomainController` marks the domain controllers, which hold it by design | `ADUser.yaml`, `ADComputer.yaml`, `ADGroupManagedServiceAccount.yaml` |
+| `Constrained` | `msDS-AllowedToDelegateTo` lists the services, Kerberos only | `ADAllowedToDelegateTo.yaml` |
+| `ConstrainedProtocolTransition` | As `Constrained`, with `TRUSTED_TO_AUTH_FOR_DELEGATION` (`0x1000000`): any protocol | `ADAllowedToDelegateTo.yaml` and the account samples |
+| `ResourceBased` | `msDS-AllowedToActOnBehalfOfOtherIdentity` of the target names the account | `ADResourceBasedDelegation.yaml` |
 
 ## Consumer
 
@@ -287,7 +360,11 @@ Microsoft client.
 
 ## Not covered
 
-- `nTSecurityDescriptor` is surfaced as Base64. It is not decoded into access control entries.
+- An attribute of security descriptor syntax read as a property of the object, not as a child, is
+  surfaced as Base64.
+- The system access control list (auditing) is not read: it needs the security privilege.
+- The rights a security descriptor inherits are reported per object when asked for; the effective
+  rights of a trustee through group membership are left to the views.
 - Site selection outside the domain controller locator of Windows does not follow site links to
   the next closest site: when no domain controller of the own site answers, any other is used.
 - Renaming or moving an existing object is not done: `distinguishedName` is used at creation only.

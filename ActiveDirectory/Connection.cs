@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using PenguinConverters.Keyra;
 using PenguinConverters.Keyra.Settings;
 using PenguinConverters.Syntra.ActiveDirectory.Ldap;
+using PenguinConverters.Syntra.ActiveDirectory.Security;
 using PenguinConverters.Syntra.Core.Types;
 
 namespace PenguinConverters.Syntra.ActiveDirectory;
@@ -165,6 +166,13 @@ public class Connection : IAsyncDisposable, IDisposable
     /// </summary>
     public Func<byte[][], object?> DefaultDecoder { get; set; } = SchemaProvider.DecodeDefault;
 
+    /// <summary>
+    /// Gets or sets the parts of <c>nTSecurityDescriptor</c> requested whenever a search asks for
+    /// that attribute. Defaults to <see cref="SecurityDescriptor.ReadableParts"/>, which any
+    /// account that may read an object is given.
+    /// </summary>
+    public SecurityMasks SecurityDescriptorParts { get; set; } = SecurityDescriptor.ReadableParts;
+
     #endregion
 
     #region Methods
@@ -221,7 +229,9 @@ public class Connection : IAsyncDisposable, IDisposable
     /// <summary>
     /// Asynchronously streams the entries matching a search exactly as the server returned them,
     /// with every attribute value as bytes. The search is paged by <see cref="PageSize"/>; each
-    /// page is requested when the previous one has been consumed.
+    /// page is requested when the previous one has been consumed. When
+    /// <paramref name="attributesToLoad"/> names <c>nTSecurityDescriptor</c>, the search carries the
+    /// security descriptor flags control requesting <see cref="SecurityDescriptorParts"/>.
     /// </summary>
     /// <param name="baseDn">The distinguished name the search starts at; empty addresses the RootDSE.</param>
     /// <param name="ldapFilter">The LDAP search filter.</param>
@@ -242,7 +252,14 @@ public class Connection : IAsyncDisposable, IDisposable
         ILdapClient client = await GetClientAsync(cancellationToken).ConfigureAwait(false);
 
         int pageSize = scope == SearchScope.Base ? 0 : PageSize;
-        SearchQuery query = new SearchQuery(baseDn ?? string.Empty, ldapFilter, scope, attributesToLoad, pageSize, showDeleted);
+        SearchQuery query = new SearchQuery(
+            baseDn ?? string.Empty,
+            ldapFilter,
+            scope,
+            attributesToLoad,
+            pageSize,
+            showDeleted,
+            SecurityDescriptor.GetSearchFlags(attributesToLoad, SecurityDescriptorParts));
 
         byte[]? cookie = null;
 
@@ -400,7 +417,14 @@ public class Connection : IAsyncDisposable, IDisposable
             string rangeAttribute = string.Create(
                 CultureInfo.InvariantCulture, $"{attribute}{RangeOption}{results.Count}-*");
 
-            SearchQuery query = new SearchQuery(baseDn, AnyObjectFilter, SearchScope.Base, [rangeAttribute], 0, false);
+            SearchQuery query = new SearchQuery(
+                baseDn,
+                AnyObjectFilter,
+                SearchScope.Base,
+                [rangeAttribute],
+                0,
+                false,
+                SecurityDescriptor.GetSearchFlags([attribute], SecurityDescriptorParts));
             SearchPage page = await client.SearchAsync(query, null, cancellationToken).ConfigureAwait(false);
 
             moreData = false;
@@ -630,7 +654,8 @@ public class Connection : IAsyncDisposable, IDisposable
             Username = Username,
             Password = Password,
             Decryptor = Decryptor,
-            DefaultDecoder = DefaultDecoder
+            DefaultDecoder = DefaultDecoder,
+            SecurityDescriptorParts = SecurityDescriptorParts
         };
 
         clone.DomainControllers.AddRange(DomainControllers);
