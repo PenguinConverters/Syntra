@@ -1,4 +1,6 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using PenguinConverters.Syntra.Lease;
 using PenguinConverters.Syntra.Logging.File;
 
 namespace PenguinConverters.Syntra.Host.Service;
@@ -26,6 +28,8 @@ public static class Program
             .UseSystemd()
             .ConfigureServices((context, services) =>
             {
+                services.AddSingleton<IDataLeaseProvider>(
+                    DataStoreOptions.FromConfiguration(context.Configuration.GetSection("Data")).CreateProvider());
                 services.AddHostedService<Worker>();
             });
 

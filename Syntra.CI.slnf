@@ -16,6 +16,8 @@
       "Core/Core.csproj",
       "Host.Console/Host.Console.csproj",
       "Host.Service/Host.Service.csproj",
+      "Lease.Tests/Lease.Tests.csproj",
+      "Lease/Lease.csproj",
       "Logging.File.Tests/Logging.File.Tests.csproj",
       "Logging.File/Logging.File.csproj",
       "Provider.ActiveDirectory.Tests/Provider.ActiveDirectory.Tests.csproj",

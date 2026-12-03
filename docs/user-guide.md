@@ -107,6 +107,34 @@ The root `Delta` setting decides whether the stored data is used:
 
 Schema mode writes nothing and neither reads nor stores data.
 
+### The data is locked for the whole run
+
+A run holds the data of its configuration exclusively from before it reads the source until after it
+has stored the result. Nothing else can read or change the data in that time, and a second run of the
+same configuration does not start: the console host stops with
+`Another run holds the data of '<name>'` and exit code 1, the service host logs a warning and skips
+that run. The hold is released when the run ends, also when it fails or is cancelled.
+
+The `Data` section of `appsettings.json` chooses where the data is kept and how it is locked:
+
+```json
+"Data": {
+  "Store": "File",
+  "Folder": "Data",
+  "ContainerUri": "",
+  "LeaseSeconds": 60
+}
+```
+
+- `Store: File`, the default, keeps `<name>.data` in `Folder` (relative to the executable). The file is
+  opened exclusively for the run, so the file itself is the lock. This is the store for a host on one
+  machine.
+- `Store: AzureBlob` keeps `<name>.data` as a blob in the container at `ContainerUri`, reached with the
+  Azure identity of the host (a managed identity in Azure; no secret is configured). A blob lease of
+  `LeaseSeconds` (15 to 60) is taken for the run and renewed in the background, and every write carries
+  it, so hosts on different machines that share the container never run the same configuration twice
+  at once. A run whose lease could not be renewed does not write its data.
+
 ## Configuration
 
 ### YAML Configuration File

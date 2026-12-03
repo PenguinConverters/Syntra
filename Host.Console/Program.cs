@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using PenguinConverters.Syntra.Lease;
 using PenguinConverters.Syntra.Logging.File;
 
 namespace PenguinConverters.Syntra.Host.Console;
@@ -117,7 +118,13 @@ public static class Program
             cancellationTokenSource.Cancel();
         };
 
-        int exitCode = await RunWorkerAsync(configurationPath, schemaMode, schemaSettings, logger, cancellationTokenSource.Token).ConfigureAwait(false);
+        int exitCode = await RunWorkerAsync(
+            configurationPath,
+            schemaMode,
+            schemaSettings,
+            logger,
+            configuration.GetSection("Data"),
+            cancellationTokenSource.Token).ConfigureAwait(false);
 
         fileLogger.Dispose();
         ReportProblems(problems, fileLogger);
@@ -132,6 +139,7 @@ public static class Program
     /// <param name="schemaMode">Whether to run in SchemaDesigner mode.</param>
     /// <param name="schemaSettings">The settings the command line gives the schema designer.</param>
     /// <param name="logger">The logger of the run.</param>
+    /// <param name="dataStore">The <c>Data</c> section of the host configuration, which selects the data store.</param>
     /// <param name="cancellationToken">A token that stops the run.</param>
     /// <returns>0 when the run completed, 1 when it was cancelled or failed with an exception.</returns>
     private static async Task<int> RunWorkerAsync(
@@ -139,11 +147,13 @@ public static class Program
         bool schemaMode,
         Dictionary<string, string?> schemaSettings,
         ILogger logger,
+        IConfiguration dataStore,
         CancellationToken cancellationToken)
     {
         try
         {
-            Worker worker = new Worker(configurationPath, schemaMode, logger, schemaSettings);
+            IDataLeaseProvider dataLeases = DataStoreOptions.FromConfiguration(dataStore).CreateProvider();
+            Worker worker = new Worker(configurationPath, schemaMode, logger, dataLeases, schemaSettings);
             await worker.RunAsync(cancellationToken).ConfigureAwait(false);
             return 0;
         }
