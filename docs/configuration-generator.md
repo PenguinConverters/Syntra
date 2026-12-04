@@ -13,7 +13,10 @@ editor completion and validation for job files.
 The page is one self-contained file, `index.html`. It needs no server and no network: open it from
 disk in any current browser.
 
-- **Get it** from the `ConfigurationGenerator` artifact of the *Build* workflow, or build it (below).
+- **Get it** from a [release](https://github.com/PenguinConverters/Syntra/releases):
+  `syntra-configuration-generator-<version>.html`, or `ConfigurationGenerator.html` inside any
+  host archive. Between releases, take the `ConfigurationGenerator` artifact of the *Build*
+  workflow, or build it (below).
 - **Job** - the settings of the job itself: `ObjectNamespace`, `Schedule` (service host only),
   `Delta` and the `Keyra` key location.
 - **Source** / **Target** - choose the connector; its `Type` is written for you and its properties

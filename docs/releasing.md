@@ -49,16 +49,24 @@ bytes behind a name somebody may already have downloaded. Cut a new version inst
 
 ## What a release contains
 
-Two archives per runtime identifier - the console host and the service host - plus
-`SHA256SUMS.txt`:
+Two archives per runtime identifier - the console host and the service host - the
+configuration generator and the job-file schema, plus `SHA256SUMS.txt`:
 
 ```
-syntra-console-1.0.0.34-win-x64.zip        signed
-syntra-service-1.0.0.34-win-x64.zip        signed
-syntra-console-1.0.0.34-linux-x64.tar.gz
-syntra-service-1.0.0.34-linux-x64.tar.gz
+syntra-console-1.0.10.0-win-x64.zip               signed
+syntra-service-1.0.10.0-win-x64.zip               signed
+syntra-console-1.0.10.0-linux-x64.tar.gz
+syntra-service-1.0.10.0-linux-x64.tar.gz
+syntra-configuration-generator-1.0.10.0.html
+syntra-1.0.10.0.schema.json
 SHA256SUMS.txt
 ```
+
+The generator page writes a job file in any browser, offline, and the schema gives an editor
+completion and validation for the same files - see
+[configuration-generator.md](configuration-generator.md). Both are built from the tagged
+commit like everything else. They are not code-signed: neither is a program, and
+Authenticode applies to programs. `SHA256SUMS.txt` covers them.
 
 Inside an archive, at its root:
 
@@ -71,6 +79,10 @@ Inside an archive, at its root:
 - **`Configuration/`**, where your `.yaml`, `.yml` or `.json` files belong. The service host
   loads every file it finds there when it starts, and each needs a cron schedule of its own;
   the console host runs the single file you name on the command line.
+- **`ConfigurationGenerator.html`** and **`syntra.schema.json`**, the same generator and schema
+  as the separate downloads, so a server that has the host also has the way to write its
+  configuration. They sit beside `README.txt` rather than in `Configuration/`, where the
+  service host would read the schema as a job.
 
 No archive carries `.pdb` or `.xml` files. Debug symbols and API documentation are build
 output rather than product, and a deployed host has no use for either.
