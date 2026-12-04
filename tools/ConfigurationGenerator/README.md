@@ -8,6 +8,9 @@ npm install
 npm run build          # dist/index.html, self-contained: open it from disk
 ```
 
+In Visual Studio, `ConfigurationGenerator.esproj` is part of `Syntra.slnx`: *Build Solution* runs
+both commands, with the Node.js of Visual Studio when none is on `PATH`.
+
 | Path | What it is |
 |---|---|
 | `src/schema.ts` | Reads the schema: references, connectors, the input a property takes |
