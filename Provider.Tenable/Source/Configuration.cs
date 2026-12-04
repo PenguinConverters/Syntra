@@ -64,49 +64,55 @@ public class Configuration : RESTful.Source.Configuration
     #region Properties
 
     /// <summary>
-    /// Gets or sets what is made of each row of an export. Defaults to
-    /// <see cref="Source.Plugin.None"/>, which stores the row as it stands;
-    /// <see cref="Source.Plugin.Nessus"/> expands it into the observations its plugin output
-    /// describes.
+    /// Gets or sets what is made of each row of an export. Defaults to <c>None</c>, which stores
+    /// the row as it stands; <see cref="Source.Plugin.Nessus"/> expands it into the observations
+    /// its plugin output describes.
     /// </summary>
+    /// <example>Nessus</example>
     public Plugin Plugin { get; set; } = Plugin.None;
 
     /// <summary>
     /// Gets or sets the character separating the fields of an export.
-    /// Defaults to <see cref="DefaultDelimiter"/>.
+    /// Defaults to <c>,</c>.
     /// </summary>
+    /// <example>";"</example>
     public char Delimiter { get; set; } = DefaultDelimiter;
 
     /// <summary>
     /// Gets or sets the web name of the encoding an export is read with, such as <c>utf-8</c>,
-    /// <c>windows-1252</c> or <c>iso-8859-1</c>. Defaults to <see cref="DefaultEncoding"/>.
+    /// <c>windows-1252</c> or <c>iso-8859-1</c>. Defaults to <c>utf-8</c>.
     /// </summary>
+    /// <example>windows-1252</example>
     public string Encoding { get; set; } = DefaultEncoding;
 
     /// <summary>
     /// Gets or sets the endpoint the reports available to the caller are listed at, which is read
     /// to resolve a <c>&lt;%ReportId(name)%&gt;</c> written into
     /// <see cref="RESTful.Source.Configuration.EndPoint"/>.
-    /// Defaults to <see cref="DefaultReportEndPoint"/>.
+    /// Defaults to <c>rest/report</c>.
     /// </summary>
+    /// <example>rest/report</example>
     public string ReportEndPoint { get; set; } = DefaultReportEndPoint;
 
     /// <summary>
     /// Gets or sets the path to the report list within the listing response.
-    /// Defaults to <see cref="DefaultReportResultPath"/>.
+    /// Defaults to <c>response.usable</c>.
     /// </summary>
+    /// <example>response.manageable</example>
     public string ReportResultPath { get; set; } = DefaultReportResultPath;
 
     /// <summary>
     /// Gets or sets the property carrying a report's name in the listing.
-    /// Defaults to <see cref="DefaultReportNameProperty"/>.
+    /// Defaults to <c>name</c>.
     /// </summary>
+    /// <example>name</example>
     public string ReportNameProperty { get; set; } = DefaultReportNameProperty;
 
     /// <summary>
     /// Gets or sets the property carrying a report's identifier in the listing.
-    /// Defaults to <see cref="DefaultReportIdentityProperty"/>.
+    /// Defaults to <c>id</c>.
     /// </summary>
+    /// <example>id</example>
     public string ReportIdentityProperty { get; set; } = DefaultReportIdentityProperty;
 
     #endregion

@@ -36,21 +36,24 @@ public class KeyraSettings
     /// share, a key document, or a vault directory. Keyra decides which it is by content, so the
     /// file name and extension carry no meaning.
     /// </summary>
+    /// <example>/etc/syntra/syntra.keyra</example>
     public string? KeyFile { get; set; }
 
     /// <summary>
     /// Gets or sets the name of the environment variable holding an armored vault share
     /// (<c>KEYRA:</c> … <c>:ARYEK</c>). Consulted only when <see cref="KeyFile"/> is unset, which is
     /// the usual arrangement for a container or CI runner with no key file on disk.
-    /// Defaults to <see cref="DefaultShareVariable"/>.
+    /// Defaults to <c>SYNTRA_KEYRA_SHARE</c>.
     /// </summary>
+    /// <example>CONTOSO_KEYRA_SHARE</example>
     public string? ShareVariable { get; set; }
 
     /// <summary>
     /// Gets or sets the name of the environment variable holding the key password.
-    /// Defaults to <see cref="DefaultPasswordVariable"/>. An absent password is not an error:
+    /// Defaults to <c>SYNTRA_KEYRA_PASSWORD</c>. An absent password is not an error:
     /// a Windows-identity key opens without one.
     /// </summary>
+    /// <example>CONTOSO_KEYRA_PASSWORD</example>
     public string? PasswordVariable { get; set; }
 
     #endregion

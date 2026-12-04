@@ -1,0 +1,14 @@
+{
+  "name": "syntra-configuration-generator",
+  "version": "1.0.10",
+  "private": true,
+  "description": "Writes Syntra job files (YAML) from the configuration schema of the connectors, in any browser.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && tsc -p build/tsconfig.json && node out/build/bundle.js",
+    "bundle": "node out/build/bundle.js"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -58,7 +58,10 @@ Host.Service/               # Windows Service / Linux Daemon
 Provider.*/                 # Source connectors
 Consumer.*/                 # Destination connectors
 Consumer.AzureSQL.Database/ # SSDT database project (builds with MSBuild.exe)
+ConfigurationSchema/        # Exports the job-file schema from the connectors' XML documentation
 *.Tests/                    # Test project, next to its subject
+schemas/                    # syntra.schema.json: the schema of a job file
+tools/                      # Tools that are not .NET projects (configuration generator, lab directory)
 ```
 
 `Syntra.CI.slnf` is a solution filter over the C# projects. It exists because the database
@@ -93,6 +96,7 @@ dotnet run --project Host.Console/ -- --configuration=config.yaml --schema
 - [Database Objects for the API](docs/api-database-objects.md) - Writing views, functions and procedures the API serves
 - [Schema Designer](docs/schema-designer.md) - Finding out what a source delivers and which table fits it
 - [Sample Jobs](samples/README.md) - Complete job configurations to test with and to start a production job from
+- [Configuration Generator](docs/configuration-generator.md) - Writing a job file in the browser, and editor completion from the job-file schema
 - [Connector Development](docs/connector-development.md) - Building new connectors
 
 - [Contributing](.github/CONTRIBUTING.md) - Build instructions, coding standards, pull request process

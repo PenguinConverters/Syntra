@@ -305,3 +305,11 @@ Each component is an independent Solution that can be published as a NuGet packa
 | PenguinConverters.Syntra.Provider.* | Library | Source connectors (one per system) |
 | PenguinConverters.Syntra.Consumer.* | Library | Destination connectors |
 | Consumer.AzureSQL.Database | SSDT | Database project (DSP Sql170) - tables, views, functions; builds to .dacpac with MSBuild.exe |
+| PenguinConverters.Syntra.ConfigurationSchema | Console App (not packed) | Exports `schemas/syntra.schema.json`, the schema of a job file, from the connectors' configuration classes and XML documentation |
+| tools/ConfigurationGenerator | TypeScript (static page) | Writes a job file in any browser from that schema; see [docs/configuration-generator.md](docs/configuration-generator.md) |
+
+The job-file schema is generated, not written: `JsonSchemaExporter` supplies the shape of each
+connector's `Configuration`, and the XML documentation supplies the description, example
+(`<example>`) and default (`Defaults to <c>…</c>`) of every property. `ConfigurationSchema.Tests`
+fails when a property is undocumented or the committed schema is out of date, so the generator,
+editor completion and the code cannot drift apart.

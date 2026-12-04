@@ -142,6 +142,16 @@ The `Data` section of `appsettings.json` chooses where the data is kept and how 
 
 ## Configuration
 
+A job file can be written without looking anything up. The
+[configuration generator](configuration-generator.md) is a page that opens in any browser: choose
+the provider and the consumer, and every setting is shown with its description, an example and
+its default. `schemas/syntra.schema.json` gives the same help in an editor (completion,
+descriptions on hover, validation) when the first line of the file names it:
+
+```yaml
+# yaml-language-server: $schema=https://raw.githubusercontent.com/PenguinConverters/Syntra/main/schemas/syntra.schema.json
+```
+
 ### YAML Configuration File
 
 ```yaml

@@ -48,14 +48,16 @@ public class Configuration
 
     /// <summary>
     /// Gets or sets the Microsoft Graph service root, which selects the API version.
-    /// Defaults to <see cref="DefaultBaseUrl"/>; set it to the <c>/beta</c> root to reach
-    /// endpoints that have not reached general availability.
+    /// Defaults to <c>https://graph.microsoft.com/v1.0</c>; set it to the <c>/beta</c> root to
+    /// reach endpoints that have not reached general availability.
     /// </summary>
+    /// <example>https://graph.microsoft.com/beta</example>
     public string BaseUrl { get; set; } = DefaultBaseUrl;
 
     /// <summary>
     /// Gets or sets the Azure AD tenant identifier.
     /// </summary>
+    /// <example>"00000000-0000-0000-0000-000000000000"</example>
     public string? TenantId { get; set; }
 
     /// <summary>
@@ -63,26 +65,31 @@ public class Configuration
     /// Leaving it unset falls back to the ambient identity of the host, which is the managed
     /// identity when running in Azure.
     /// </summary>
+    /// <example>"00000000-0000-0000-0000-000000000000"</example>
     public string? ClientId { get; set; }
 
     /// <summary>
     /// Gets or sets the client secret credential for the Graph API service principal.
     /// Uses <see cref="Secret"/> for optional Keyra encryption support.
     /// </summary>
+    /// <example>{ Value: "&lt;ciphertext&gt;", Protected: true }</example>
     public Secret? ClientSecret { get; set; }
 
     /// <summary>
     /// Gets or sets the Microsoft Graph API endpoint path relative to <see cref="BaseUrl"/>
     /// (for example <c>users</c>, <c>groups</c>, <c>auditLogs/directoryAudits</c>).
-    /// Defaults to <see cref="DefaultEndPoint"/>.
+    /// Defaults to <c>directoryObjects</c> on a level that names no <see cref="Property"/>.
     /// </summary>
+    /// <example>users</example>
     public string? EndPoint { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether delta synchronization is enabled.
     /// When <c>true</c> the <c>delta</c> segment is appended to <see cref="EndPoint"/> and the
     /// delta token of the previous run, if any, scopes the query to what has changed since.
+    /// Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool Delta { get; set; }
 
     /// <summary>
@@ -95,6 +102,7 @@ public class Configuration
     /// <c>&lt;%Source:Name%&gt;</c>, such as <c>&lt;%Source:TenantId%&gt;</c>. A text with
     /// placeholders in it is composed from them. Any other value is a constant.
     /// </remarks>
+    /// <example>{ EntraUserTenantId: "&lt;%Source:TenantId%&gt;", groupId: "&lt;%id%&gt;" }</example>
     public SortedList<string, object>? Properties { get; set; }
 
     /// <summary>
@@ -107,6 +115,7 @@ public class Configuration
     /// object above it, when <see cref="Property"/> names the property carrying it. Only the
     /// second form reports single additions and removals on a delta pass.
     /// </remarks>
+    /// <example>[ { EndPoint: "groups/&lt;%id%&gt;/members", Property: members } ]</example>
     public Configuration[]? Children { get; set; }
 
     /// <summary>
@@ -114,6 +123,7 @@ public class Configuration
     /// this level, such as <c>members@delta</c> on a delta response. No request is made.
     /// Consulted on a child, and takes the place of <see cref="EndPoint"/> there.
     /// </summary>
+    /// <example>members@delta</example>
     public string? Property { get; set; }
 
     /// <summary>
@@ -123,6 +133,7 @@ public class Configuration
     /// the children are made from on the level above - less
     /// <see cref="PropertiesToIgnore"/>.
     /// </summary>
+    /// <example>[ id, displayName, mail ]</example>
     public string[]? PropertiesToLoad { get; set; }
 
     /// <summary>
@@ -130,38 +141,44 @@ public class Configuration
     /// derived from the properties the consumer requested. Ignored when
     /// <see cref="PropertiesToLoad"/> is set.
     /// </summary>
+    /// <example>[ signInActivity, onPremisesExtensionAttributes ]</example>
     public string[]? PropertiesToIgnore { get; set; }
 
     /// <summary>
     /// Gets or sets the OData query parameters sent with the request, such as <c>$filter</c>
     /// or <c>$count</c>. <c>$select</c> and <c>$deltatoken</c> are added by the provider.
     /// </summary>
+    /// <example>{ $filter: "accountEnabled eq true", $count: true }</example>
     public SortedList<string, object>? Parameters { get; set; }
 
     /// <summary>
     /// Gets or sets additional HTTP request headers. Advanced queries need
     /// <c>ConsistencyLevel: eventual</c> here.
     /// </summary>
+    /// <example>{ ConsistencyLevel: eventual }</example>
     public SortedList<string, string>? HttpHeaders { get; set; }
 
     /// <summary>
     /// Gets or sets the number of retries a throttled or failed read is given.
     /// Projected onto the Kiota retry handler, which honours the <c>Retry-After</c> header
-    /// Graph sends with an HTTP 429. Defaults to <see cref="DefaultReadRetryMaxCount"/>.
+    /// Graph sends with an HTTP 429. Defaults to <c>1</c>.
     /// </summary>
+    /// <example>3</example>
     public int ReadRetryMaxCount { get; set; } = DefaultReadRetryMaxCount;
 
     /// <summary>
     /// Gets or sets the base delay in seconds between retries. The retry handler backs off
     /// exponentially from it, and a <c>Retry-After</c> header overrides it.
-    /// Defaults to <see cref="DefaultReadRetryDelaySeconds"/>.
+    /// Defaults to <c>5</c>.
     /// </summary>
+    /// <example>10</example>
     public int ReadRetryDelaySeconds { get; set; } = DefaultReadRetryDelaySeconds;
 
     /// <summary>
     /// Gets or sets the number of relationship endpoints read concurrently during a full pass.
-    /// Defaults to <see cref="DefaultMaxDegreeOfParallelism"/>.
+    /// Defaults to <c>5</c>.
     /// </summary>
+    /// <example>8</example>
     public int MaxDegreeOfParallelism { get; set; } = DefaultMaxDegreeOfParallelism;
 
     #endregion

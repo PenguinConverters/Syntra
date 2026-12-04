@@ -8,6 +8,10 @@ each setting that has to change.
 |---|---|---|
 | `ActiveDirectory/` | `ADUser`, `ADGroup`, `ADComputer`, `ADOrganizationalUnit`, `ADGroupManagedServiceAccount`, `ADForeignSecurityPrincipals`, `ADMember`, `ADPermission`, `ADAllowedToDelegateTo` | The tables of the same names in `Consumer.AzureSQL.Database`; `ADResourceBasedDelegation` and `ADGroupManagedServiceAccountPasswordReader` also write `ADPermission` |
 
+To write a job that has no sample, use the
+[configuration generator](../docs/configuration-generator.md): it lists every setting of every
+connector with its description, example and default.
+
 ## Using one
 
 The samples name `corp.example.com` and `sql.example.com`. A job for a real environment names

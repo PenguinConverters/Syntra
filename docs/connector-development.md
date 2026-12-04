@@ -57,22 +57,64 @@ using PenguinConverters.Syntra.Core.Settings;
 
 public class Configuration
 {
-    /// <summary>Host URL or server name.</summary>
-    public string Host { get; set; } = string.Empty;
+    /// <summary>Gets or sets the host name of the API.</summary>
+    /// <example>api.contoso.com</example>
+    public string? Host { get; set; }
 
-    /// <summary>API endpoint or base path.</summary>
-    public string Endpoint { get; set; } = string.Empty;
+    /// <summary>Gets or sets the endpoint read, relative to the host.</summary>
+    /// <example>v2/users</example>
+    public string? Endpoint { get; set; }
 
-    /// <summary>Authentication credentials, plaintext or Keyra-protected.</summary>
+    /// <summary>Gets or sets the client identifier, plaintext or Keyra-protected.</summary>
+    /// <example>{ Value: "00000000-0000-0000-0000-000000000000", Protected: false }</example>
     public Secret? ClientId { get; set; }
+
+    /// <summary>Gets or sets the client secret, plaintext or Keyra-protected.</summary>
+    /// <example>{ Value: "&lt;ciphertext&gt;", Protected: true }</example>
     public Secret? ClientSecret { get; set; }
 
-    /// <summary>Enable delta synchronization.</summary>
+    /// <summary>Gets or sets whether a run reads only what changed since the previous one. Defaults to <c>false</c>.</summary>
+    /// <example>true</example>
     public bool Delta { get; set; }
 
-    /// <summary>Maximum parallel processing degree.</summary>
+    /// <summary>Gets or sets how many requests run at once. Defaults to <c>1</c>.</summary>
+    /// <example>4</example>
     public int MaxDegreeOfParallelism { get; set; } = 1;
 }
+```
+
+#### Documenting the configuration
+
+The XML documentation of the configuration class is what users see: the
+[configuration generator](configuration-generator.md) and the YAML IntelliSense of
+`schemas/syntra.schema.json` show it for every property. Every public settable property of the
+configuration class, and of every settings class it nests, carries:
+
+- **`<summary>`** - what the setting does.
+- **`<example>`** - the value exactly as a job file writes it after the key, in YAML:
+  - a scalar: `<example>contoso.com</example>`, `<example>636</example>`, `<example>true</example>`;
+    quoted where YAML would read it as something else: `<example>"34"</example>`
+  - a Keyra secret: `<example>{ Value: "&lt;ciphertext&gt;", Protected: true }</example>`
+  - a list or a map in flow style: `<example>[ id, displayName ]</example>`,
+    `<example>{ DeletePercent: 10 }</example>`
+  - `<`, `>` and `&` escaped as `&lt;`, `&gt;` and `&amp;`, and only `contoso.com` or
+    `example.com` style names.
+- **`Defaults to <c>value</c>.`** - once in the summary, the literal value, when the property has
+  one while unset: an initializer, a constant it is initialized from, or the natural default of a
+  value type (`false`, `0`, the first enumeration member). A property the connector fills at run
+  time may state that value too. Collections and nested objects state none.
+
+A connector that derives its configuration from another (the RESTful connectors) documents only
+the properties it adds. A different value it sets for an inherited property appears in the schema
+by itself.
+
+`ConfigurationSchema.Tests` enforces all of it: a missing summary or example, an example that is
+not YAML, a stated default that differs from the value the class holds, or a
+`schemas/syntra.schema.json` that is not current fails the build. After changing a configuration,
+regenerate the schema:
+
+```bash
+dotnet run --project ConfigurationSchema -- schemas/syntra.schema.json
 ```
 
 ### Step 4: Provider Implementation

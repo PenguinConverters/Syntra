@@ -84,12 +84,14 @@ public class AttributeOverride
     /// value of an attribute the schema declares multi-valued as a scalar; <c>true</c> surfaces a
     /// single-valued attribute as an array. <c>null</c> keeps what the schema declares.
     /// </summary>
+    /// <example>false</example>
     public bool? MultiValue { get; set; }
 
     /// <summary>
     /// Gets or sets the name of the <see cref="AttributeType"/> the values are cast to.
     /// <c>null</c> keeps the type the schema declares.
     /// </summary>
+    /// <example>String</example>
     public string? Type { get; set; }
 
     #endregion

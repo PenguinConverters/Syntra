@@ -40,11 +40,13 @@ public class Configuration
     /// Gets or sets the SQL Server connection string.
     /// Uses <see cref="Secret"/> for optional Keyra encryption support.
     /// </summary>
+    /// <example>{ Value: "Server=sql.contoso.com;Database=Syntra;Integrated Security=true;Encrypt=true", Protected: false }</example>
     public Secret? ConnectionString { get; set; }
 
     /// <summary>
     /// Gets or sets the destination table name.
     /// </summary>
+    /// <example>ADUser</example>
     public string? TableName { get; set; }
 
     /// <summary>
@@ -56,6 +58,7 @@ public class Configuration
     /// one run carrying a given name is active at a time. When it is empty the staging table is
     /// named after <see cref="TableName"/>.
     /// </remarks>
+    /// <example>ActiveDirectory.ADUser</example>
     public string? ObjectNamespace { get; set; }
 
     /// <summary>
@@ -69,6 +72,7 @@ public class Configuration
     /// other text is a constant, and a constant marks the rows this synchronization owns: only
     /// rows carrying it are considered by reconciliation.
     /// </remarks>
+    /// <example>{ objectGUID: , ADUserDomainFQDN: "&lt;%Source:ServerName%&gt;" }</example>
     public Dictionary<string, string?>? PrimaryKeys { get; set; }
 
     /// <summary>
@@ -76,6 +80,7 @@ public class Configuration
     /// keyed by column name. Every other writable column of the table is filled from the source
     /// property named like it and needs no entry.
     /// </summary>
+    /// <example>{ mail: { Value: "&lt;%proxyMail%&gt;" } }</example>
     public Dictionary<string, PropertyDefinition?>? Properties { get; set; }
 
     /// <summary>
@@ -84,11 +89,12 @@ public class Configuration
     /// itself, needs no entry: it is left alone unless it is stated under
     /// <see cref="PrimaryKeys"/> or <see cref="Properties"/>.
     /// </summary>
+    /// <example>[ thumbnailPhoto, userCertificate ]</example>
     public List<string>? ColumnsToIgnore { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether a full synchronization removes the target rows
-    /// whose key the source no longer returns.
+    /// whose key the source no longer returns. Defaults to <c>false</c>.
     /// </summary>
     /// <remarks>
     /// Applies only when <see cref="Delta"/> is <c>false</c>, the source stream was read to its
@@ -96,16 +102,18 @@ public class Configuration
     /// when <see cref="HasDeletedColumn"/> is set. <see cref="DeletionConstraints"/> limits which
     /// rows are considered and <see cref="Thresholds"/> limits how many may be removed.
     /// </remarks>
+    /// <example>true</example>
     public bool ReconcileDeletions { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the run is a delta synchronization, as given by
-    /// <c>Delta</c> at the root of the job configuration.
+    /// <c>Delta</c> at the root of the job configuration. Defaults to <c>false</c>.
     /// </summary>
     /// <remarks>
     /// A delta synchronization returns only what changed, so the keys it does not return say
     /// nothing about what was deleted and no reconciliation takes place.
     /// </remarks>
+    /// <example>true</example>
     public bool Delta { get; set; }
 
     /// <summary>
@@ -116,6 +124,7 @@ public class Configuration
     /// Required when several synchronizations write the same table: each one names the values
     /// that mark its own rows, so that it never removes the rows of another.
     /// </remarks>
+    /// <example>{ ADUserDomainFQDN: contoso.com }</example>
     public Dictionary<string, string?>? DeletionConstraints { get; set; }
 
     /// <summary>
@@ -126,6 +135,7 @@ public class Configuration
     /// <remarks>
     /// When a reconciliation would remove more, none is removed and the run is recorded as failed.
     /// </remarks>
+    /// <example>{ DeletePercent: 10 }</example>
     public Dictionary<string, int>? Thresholds { get; set; }
 
     /// <summary>
@@ -140,6 +150,7 @@ public class Configuration
     /// left to hide. Retained so existing configuration files continue to bind.
     /// Use <see cref="BatchSize"/> to tune throughput.
     /// </remarks>
+    /// <example>4</example>
     [Obsolete("Not used by the bulk write path. Tune throughput with BatchSize instead.")]
     public int MaxDegreeOfParallelism { get; set; } = DefaultMaxDegreeOfParallelism;
 
@@ -155,34 +166,41 @@ public class Configuration
     /// only the rows they write. A larger value suits a table with a single writer and
     /// readers on row versioning, or a table whose lock escalation is disabled.
     /// </remarks>
+    /// <example>2000</example>
     public int BatchSize { get; set; } = DefaultBatchSize;
 
     /// <summary>
     /// Gets or sets the SQL command timeout in seconds. Defaults to <c>300</c>.
     /// </summary>
+    /// <example>600</example>
     public int CommandTimeoutSeconds { get; set; } = DefaultCommandTimeoutSeconds;
 
     /// <summary>
-    /// Gets or sets a value indicating whether the target table has a <c>Deleted</c> column
-    /// for soft-delete tracking instead of physical row deletion.
+    /// Gets or sets a value indicating whether the target table has a soft-delete column, named
+    /// by <see cref="DeletedColumnName"/>, instead of physical row deletion.
+    /// Defaults to <c>false</c>.
     /// </summary>
     /// <remarks>
     /// When set, an entity the source reports as deleted is staged like any other row with
     /// <see cref="DeletedColumnName"/> stamped, and the MERGE applies it as an UPDATE. No
     /// separate delete staging table is created.
     /// </remarks>
+    /// <example>true</example>
     public bool HasDeletedColumn { get; set; }
 
     /// <summary>
     /// Gets or sets the name of the soft-delete column used when <see cref="HasDeletedColumn"/>
     /// is set. Defaults to <c>Deleted</c>.
     /// </summary>
+    /// <example>ADUserDeleted</example>
     public string DeletedColumnName { get; set; } = DefaultDeletedColumnName;
 
     /// <summary>
     /// Gets or sets a value indicating whether a shadow column is used
     /// to store a JSON snapshot of the source entity for audit purposes.
+    /// Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool ShadowColumn { get; set; }
 
     #endregion
@@ -200,11 +218,14 @@ public class PropertyDefinition
     /// column, <c>&lt;%name%&gt;</c> for another property or a setting, a text with placeholders
     /// to compose one, or any other text as a constant.
     /// </summary>
+    /// <example>"&lt;%proxyMail%&gt;"</example>
     public string? Value { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the column is part of the primary key.
+    /// Defaults to <c>false</c>.
     /// </summary>
+    /// <example>true</example>
     public bool PrimaryKey { get; set; }
 
     #endregion

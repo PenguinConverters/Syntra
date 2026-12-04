@@ -94,3 +94,35 @@ jobs:
           path: TestResults/
           if-no-files-found: ignore
           retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # The configuration generator is a static page written in TypeScript. It embeds
+  # schemas/syntra.schema.json, which the .NET tests keep current, and is built
+  # into one self-contained index.html that opens offline in any browser.
+  # ---------------------------------------------------------------------------
+  configuration-generator:
+    name: Configuration generator (TypeScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/ConfigurationGenerator
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install TypeScript
+        run: npm install --no-audit --no-fund
+
+      - name: Build page
+        run: npm run build
+
+      - name: Upload page
+        uses: actions/upload-artifact@v7
+        with:
+          name: ConfigurationGenerator
+          path: tools/ConfigurationGenerator/dist/index.html
+          if-no-files-found: error
+          retention-days: 30
