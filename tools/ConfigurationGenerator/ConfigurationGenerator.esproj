@@ -1,0 +1,93 @@
+<!--
+  The configuration generator page as a Visual Studio project: Build Solution compiles the
+  TypeScript, reports its errors in the Error List and writes dist/index.html with
+  schemas/syntra.schema.json embedded. It is not part of Syntra.CI.slnf; the Build workflow builds
+  the page with npm directly.
+
+  The repository's Directory.Build.props and Directory.Build.targets describe .NET assemblies -
+  framework, strong name, lock file, assembly name - and none of that applies to a page, so this
+  project does not import them. That is decided before the SDK is imported, which is why the SDK
+  is imported explicitly rather than named on the Project element.
+
+  The SDK's own npm steps are switched off. They require node on PATH, fail the build without it
+  and run npm audit on every build. The targets below look for Node.js on PATH and then for the
+  copy Visual Studio installs with its Node.js workload, and skip the page with warning SYNTRA0003
+  when there is neither, so the solution still builds on a machine without Node.js.
+-->
+<Project>
+
+  <PropertyGroup>
+    <ImportDirectoryBuildProps>false</ImportDirectoryBuildProps>
+    <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+  </PropertyGroup>
+
+  <Import Project="Sdk.props" Sdk="Microsoft.VisualStudio.JavaScript.Sdk" Version="1.0.7204101" />
+
+  <PropertyGroup>
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <ShouldRunNpmAudit>false</ShouldRunNpmAudit>
+    <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
+    <DefaultItemExcludes>$(DefaultItemExcludes);out/**;dist/**</DefaultItemExcludes>
+    <GeneratorSchemaFile>$(MSBuildProjectDirectory)\..\..\schemas\syntra.schema.json</GeneratorSchemaFile>
+    <GeneratorInstallStamp>$(MSBuildProjectDirectory)\node_modules\.syntra-install</GeneratorInstallStamp>
+    <VisualStudioNodeDirectory>$(MSBuildExtensionsPath)\Microsoft\VisualStudio\NodeJs</VisualStudioNodeDirectory>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GeneratorInput Include="src\**;build\**;package.json;package-lock.json;tsconfig.json;$(GeneratorSchemaFile)" />
+  </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Microsoft.VisualStudio.JavaScript.Sdk" Version="1.0.7204101" />
+
+  <Target Name="FindNode">
+    <Exec Command="node --version"
+          ContinueOnError="true"
+          IgnoreExitCode="true"
+          EchoOff="true"
+          StandardOutputImportance="low"
+          StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="_NodeOnPathExitCode" />
+    </Exec>
+
+    <PropertyGroup>
+      <NodeDirectory Condition=" '$(_NodeOnPathExitCode)' != '0' And Exists('$(VisualStudioNodeDirectory)\node.exe') ">$(VisualStudioNodeDirectory)</NodeDirectory>
+      <NodeFound Condition=" '$(_NodeOnPathExitCode)' == '0' Or '$(NodeDirectory)' != '' ">true</NodeFound>
+      <_NodeEnvironment Condition=" '$(NodeDirectory)' != '' ">$([MSBuild]::Escape('PATH=$(NodeDirectory)$([System.IO.Path]::PathSeparator)$(PATH)'))</_NodeEnvironment>
+    </PropertyGroup>
+
+    <Message Importance="normal" Condition=" '$(NodeDirectory)' != '' " Text="Using the Node.js installed with Visual Studio: $(NodeDirectory)" />
+    <Warning Condition=" '$(NodeFound)' != 'true' "
+             Code="SYNTRA0003"
+             Text="Node.js was not found, so the configuration generator page was not built. Install Node.js 18 or later, or the Node.js development workload of Visual Studio, and build again." />
+  </Target>
+
+  <Target Name="InstallGeneratorPackages"
+          Condition=" '$(NodeFound)' == 'true' "
+          Inputs="package.json;package-lock.json"
+          Outputs="$(GeneratorInstallStamp)">
+    <Exec Command="npm install --no-audit --no-fund"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          EnvironmentVariables="$(_NodeEnvironment)" />
+    <Touch Files="$(GeneratorInstallStamp)" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="BuildGeneratorPage"
+          Condition=" '$(NodeFound)' == 'true' "
+          Inputs="@(GeneratorInput)"
+          Outputs="$(BuildOutputFolder)\index.html">
+    <Exec Command="npm run build"
+          WorkingDirectory="$(MSBuildProjectDirectory)"
+          EnvironmentVariables="$(_NodeEnvironment)" />
+    <Message Importance="high" Text="ConfigurationGenerator -> $(BuildOutputFolder)\index.html" />
+  </Target>
+
+  <Target Name="BuildConfigurationGenerator"
+          AfterTargets="CoreCompile"
+          DependsOnTargets="FindNode;InstallGeneratorPackages;BuildGeneratorPage" />
+
+  <Target Name="CleanConfigurationGenerator" AfterTargets="Clean">
+    <RemoveDir Directories="$(MSBuildProjectDirectory)\out;$(BuildOutputFolder)" />
+  </Target>
+
+</Project>
