@@ -60,6 +60,7 @@ RETURN
 		STP.[Step],
 		STP.[S1NodeIdentity],
 		NOD.[Identifier],
+		NOD.[Label],
 		NOD.[DisplayName],
 		NOD.[Type],
 		STP.[EdgeType],

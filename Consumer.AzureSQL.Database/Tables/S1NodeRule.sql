@@ -7,7 +7,11 @@
 --						and AFactor of the enabled rules matching it; NULL leaves the factor to the
 --						other rules and to what the graph derives. IsExcluded keeps a node from being
 --						the start of an edge (SYSTEM, SELF, CREATOR OWNER), so no path runs through it.
---						Name one object exactly with ColumnName NodeKey or objectSID and its value.
+--						Name one object exactly with ColumnName Identifier, objectGUID or objectSID and
+--						its value. NamespaceType limits the rule to the nodes of one type of namespace:
+--						S-1-5-32-544 is the Administrators group of a domain (tier 0) in a namespace of
+--						type ADDomain, and the local Administrators group of a server in one of type
+--						Host. NULL applies the rule in every namespace.
 --						Seeded by the post-deployment script with the built-in tier 0 principals.
 -- ========================================================
 CREATE TABLE [dbo].[S1NodeRule]
@@ -23,6 +27,7 @@ CREATE TABLE [dbo].[S1NodeRule]
 	[Name] VARCHAR(100) NOT NULL,
 	[ColumnName] VARCHAR(128) NOT NULL,
 	[Value] VARCHAR(1700) NOT NULL,
+	[NamespaceType] VARCHAR(64) NULL, --S1Namespace.Type the rule applies in; NULL for every namespace
 	[CFactor] TINYINT NULL,
 	[AFactor] TINYINT NULL,
 	[IsExcluded] BIT NOT NULL CONSTRAINT [DF_S1NodeRule_IsExcluded] DEFAULT 0,
@@ -30,7 +35,7 @@ CREATE TABLE [dbo].[S1NodeRule]
 	[Description] VARCHAR(400) NULL,
 	CONSTRAINT [PK_S1NodeRule] PRIMARY KEY CLUSTERED ([S1NodeRuleId] ASC),
 	CONSTRAINT [UQ_S1NodeRule_Name] UNIQUE NONCLUSTERED ([Name] ASC),
-	CONSTRAINT [CK_S1NodeRule_ColumnName] CHECK ([ColumnName] In ('NodeKey', 'Identifier', 'DisplayName', 'objectGUID', 'objectSID', 'distinguishedName', 'Type', 'TableName')),
+	CONSTRAINT [CK_S1NodeRule_ColumnName] CHECK ([ColumnName] In ('NativeId', 'Identifier', 'DisplayName', 'objectGUID', 'objectSID', 'distinguishedName', 'Type', 'TableName')),
 	CONSTRAINT [CK_S1NodeRule_CFactor] CHECK ([CFactor] <= 100),
 	CONSTRAINT [CK_S1NodeRule_AFactor] CHECK ([AFactor] <= 100)
 )

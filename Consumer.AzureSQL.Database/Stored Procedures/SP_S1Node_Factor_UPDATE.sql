@@ -44,7 +44,7 @@ As
 		[dbo].[S1Node] NOD
 	ON
 		CASE RUL.[ColumnName]
-			WHEN 'NodeKey' THEN NOD.[NodeKey]
+			WHEN 'NativeId' THEN NOD.[NativeId]
 			WHEN 'Identifier' THEN NOD.[Identifier]
 			WHEN 'DisplayName' THEN NOD.[DisplayName]
 			WHEN 'objectGUID' THEN NOD.[objectGUID]
@@ -53,8 +53,14 @@ As
 			WHEN 'Type' THEN NOD.[Type]
 			WHEN 'TableName' THEN NOD.[TableName]
 		END LIKE RUL.[Value]
+	JOIN
+		[dbo].[S1Namespace] NSP
+	ON
+		NSP.[S1NamespaceIdentity] = NOD.[NamespaceIdentity]
 	WHERE
 		RUL.[IsEnabled] = 1
+	AND
+		(RUL.[NamespaceType] Is NULL OR RUL.[NamespaceType] = NSP.[Type])
 	AND
 		RUL.[S1NodeRuleDeleted] Is NULL
 	AND
@@ -77,7 +83,7 @@ As
 	SELECT
 		[S1NodeIdentity],
 		[ParentIdentity],
-		IIF([Type] In ('user', 'computer', 'inetOrgPerson', 'msDS-GroupManagedServiceAccount', 'group', 'foreignSecurityPrincipal', 'unresolved') OR [objectClass] LIKE '%"user"%', 1, 0),
+		IIF([Type] In ('user', 'computer', 'inetOrgPerson', 'msDS-GroupManagedServiceAccount', 'group', 'foreignSecurityPrincipal', 'wellKnown', 'unresolved') OR [objectClass] LIKE '%"user"%', 1, 0),
 		0,
 		0,
 		0

@@ -6,7 +6,10 @@
 --						control is control of the domain - and the well-known principals that are no
 --						attacker. Add a row of your own for a sensitive group, server or service
 --						account (CFactor) or for one whose loss stops many (AFactor). Adds the rules
---						that are missing; a rule already there keeps the factors it was given.
+--						that are missing; a rule already there keeps the factors it was given. The tier 0
+--						rules apply in namespaces of type ADDomain only, where a SID such as
+--						S-1-5-32-544 is the Administrators group of the domain and not the local group
+--						of a server; a rule seeded before namespaces existed is limited the same way.
 -- ========================================================
 MERGE INTO
 	[dbo].[S1NodeRule] DST
@@ -37,10 +40,15 @@ USING
 			('SYSTEM', 'objectSID', 'S-1-5-18', NULL, NULL, 1, 'The operating system of each computer, no attacker of its own'),
 			('SELF', 'objectSID', 'S-1-5-10', NULL, NULL, 1, 'Stands for the object itself'),
 			('CREATOR OWNER', 'objectSID', 'S-1-3-0', NULL, NULL, 1, 'Placeholder replaced by the creator of an object'),
-			('CREATOR GROUP', 'objectSID', 'S-1-3-1', NULL, NULL, 1, 'Placeholder replaced by the primary group of the creator')
+			('CREATOR GROUP', 'objectSID', 'S-1-3-1', NULL, NULL, 1, 'Placeholder replaced by the primary group of the creator'),
+			('OWNER RIGHTS', 'objectSID', 'S-1-3-4', NULL, NULL, 1, 'Limits what the owner of an object may do; no principal')
 	) SRC ([Name], [ColumnName], [Value], [CFactor], [AFactor], [IsExcluded], [Description])
 ON
 	DST.[Name] = SRC.[Name]
+WHEN MATCHED AND DST.[NamespaceType] Is NULL AND SRC.[IsExcluded] = 0 THEN
+	UPDATE
+	SET
+		DST.[NamespaceType] = 'ADDomain'
 WHEN NOT MATCHED BY TARGET THEN
-	INSERT ([Name], [ColumnName], [Value], [CFactor], [AFactor], [IsExcluded], [Description])
-	VALUES (SRC.[Name], SRC.[ColumnName], SRC.[Value], SRC.[CFactor], SRC.[AFactor], SRC.[IsExcluded], SRC.[Description]);
+	INSERT ([Name], [ColumnName], [Value], [NamespaceType], [CFactor], [AFactor], [IsExcluded], [Description])
+	VALUES (SRC.[Name], SRC.[ColumnName], SRC.[Value], IIF(SRC.[IsExcluded] = 0, 'ADDomain', NULL), SRC.[CFactor], SRC.[AFactor], SRC.[IsExcluded], SRC.[Description]);

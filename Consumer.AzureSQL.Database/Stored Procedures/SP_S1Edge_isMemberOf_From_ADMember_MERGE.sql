@@ -12,6 +12,9 @@ As
 --						  that is the start of a Control edge, so that they cost nothing otherwise:
 --						  every principal to Everyone and Authenticated Users, users to Domain Users
 --						  and computers to Domain Computers of their domain (the primary group).
+--						Everyone and Authenticated Users are nodes of each domain (CONTOSO\Everyone):
+--						a principal is added as a member of those of its own domain only. Principals
+--						of a trusting or trusted domain are not, until trusts are synchronized.
 --						Run it after the procedures building the other edges.
 -- ========================================================
 	SET NOCOUNT ON
@@ -20,14 +23,14 @@ As
 	(
 		[S1NodeIdentity] INT NOT NULL PRIMARY KEY,
 		[objectSID] VARCHAR(184) NULL,
-		[DomainFQDN] VARCHAR(256) NULL
+		[NamespaceIdentity] INT NOT NULL
 	)
 
-	INSERT INTO #Controlling ([S1NodeIdentity], [objectSID], [DomainFQDN])
+	INSERT INTO #Controlling ([S1NodeIdentity], [objectSID], [NamespaceIdentity])
 	SELECT DISTINCT
 		NOD.[S1NodeIdentity],
 		NOD.[objectSID],
-		NOD.[DomainFQDN]
+		NOD.[NamespaceIdentity]
 	FROM
 		[dbo].[S1Node] NOD
 	JOIN
@@ -106,13 +109,15 @@ As
 				(
 					CTL.[objectSID] In ('S-1-1-0', 'S-1-5-11')
 				AND
+					PRN.[NamespaceIdentity] = CTL.[NamespaceIdentity]
+				AND
 					(PRN.[objectClass] LIKE '%"user"%' OR PRN.[Type] In ('user', 'computer', 'inetOrgPerson', 'msDS-GroupManagedServiceAccount', 'unresolved'))
 				)
 			OR
 				(
 					CTL.[objectSID] LIKE '%-513'
 				AND
-					PRN.[DomainFQDN] = CTL.[DomainFQDN]
+					PRN.[NamespaceIdentity] = CTL.[NamespaceIdentity]
 				AND
 					(PRN.[Type] In ('user', 'inetOrgPerson', 'unresolved'))
 				)
@@ -120,7 +125,7 @@ As
 				(
 					CTL.[objectSID] LIKE '%-515'
 				AND
-					PRN.[DomainFQDN] = CTL.[DomainFQDN]
+					PRN.[NamespaceIdentity] = CTL.[NamespaceIdentity]
 				AND
 					PRN.[Type] = 'computer'
 				)

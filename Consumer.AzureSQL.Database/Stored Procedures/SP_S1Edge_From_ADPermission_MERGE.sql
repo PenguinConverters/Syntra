@@ -21,34 +21,48 @@ As
 --						inheritedObjectType likewise limits the objects below to none the graph can name.
 --						A node of Type unresolved (a member no principal table holds) matches every
 --						class; synchronize ADUser and ADComputer to type them.
+--						The trustee is found in the namespace of the object: a well-known or Builtin
+--						SID names the node of that domain (CONTOSO\Authenticated Users), a domain SID
+--						the node of that domain if it has one, else the principal of another domain.
 -- ========================================================
 	SET NOCOUNT ON
 
 	CREATE TABLE #Sid
 	(
-		[objectSID] VARCHAR(184) NOT NULL PRIMARY KEY,
-		[S1NodeIdentity] INT NOT NULL
+		[NamespaceIdentity] INT NOT NULL,
+		[objectSID] VARCHAR(184) NOT NULL,
+		[S1NodeIdentity] INT NOT NULL,
+		PRIMARY KEY ([NamespaceIdentity], [objectSID])
 	)
 
-	INSERT INTO #Sid ([objectSID], [S1NodeIdentity])
+	INSERT INTO #Sid ([NamespaceIdentity], [objectSID], [S1NodeIdentity])
 	SELECT
-		[objectSID],
-		[S1NodeIdentity]
+		NSP.[S1NamespaceIdentity],
+		SID.[objectSID],
+		SID.[S1NodeIdentity]
 	FROM
+		[dbo].[S1Namespace] NSP
+	CROSS APPLY
 		(
 			SELECT
 				[objectSID],
 				[S1NodeIdentity],
-				ROW_NUMBER() OVER (PARTITION BY [objectSID] ORDER BY IIF([Type] In ('foreignSecurityPrincipal', 'unresolved'), 1, 0), [S1NodeIdentity]) As [Rank]
+				ROW_NUMBER() OVER (PARTITION BY [objectSID] ORDER BY IIF([NamespaceIdentity] = NSP.[S1NamespaceIdentity], 0, 1), IIF([Type] In ('foreignSecurityPrincipal', 'unresolved'), 1, 0), [S1NodeIdentity]) As [Rank]
 			FROM
 				[dbo].[S1Node]
 			WHERE
 				[objectSID] Is NOT NULL
 			AND
 				[S1NodeDeleted] Is NULL
+			AND
+				([NamespaceIdentity] = NSP.[S1NamespaceIdentity] OR [objectSID] LIKE 'S-1-5-21-%')
 		) SID
 	WHERE
-		[Rank] = 1
+		NSP.[Type] = 'ADDomain'
+	AND
+		NSP.[S1NamespaceDeleted] Is NULL
+	AND
+		SID.[Rank] = 1
 
 	CREATE TABLE #Grant
 	(
@@ -88,17 +102,19 @@ As
 	AND
 		IIF(PRM.[objectType] = '00000000-0000-0000-0000-000000000000', '', ISNULL(PRM.[objectTypeName], PRM.[objectType])) LIKE RUL.[objectTypeName]
 	JOIN
+		[dbo].[S1Node] OBJ
+	ON
+		OBJ.[objectGUID] = LOWER(PRM.[objectGUID])
+	JOIN
 		#Sid SID
 	ON
+		SID.[NamespaceIdentity] = OBJ.[NamespaceIdentity]
+	AND
 		SID.[objectSID] = PRM.[trusteeSid]
 	JOIN
 		[dbo].[S1Node] TRU
 	ON
 		TRU.[S1NodeIdentity] = SID.[S1NodeIdentity]
-	JOIN
-		[dbo].[S1Node] OBJ
-	ON
-		OBJ.[NodeKey] = LOWER(PRM.[objectGUID])
 	WHERE
 		PRM.[accessControlType] = 'Allow'
 	AND
