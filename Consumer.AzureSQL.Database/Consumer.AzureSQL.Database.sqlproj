@@ -118,9 +118,15 @@
     <Build Include="Views\VX_ADDelegation.sql" />
     <Build Include="Views\VX_ADMember.sql" />
     <Build Include="Views\VX_ADPermission.sql" />
+    <Build Include="Tables\S1Namespace.sql" />
+    <Build Include="Views\VW_S1Namespace.sql" />
+    <Build Include="Views\VA_S1Namespace.sql" />
     <Build Include="Tables\S1Node.sql" />
     <Build Include="Views\VW_S1Node.sql" />
     <Build Include="Views\VA_S1Node.sql" />
+    <Build Include="Tables\S1NodeAlias.sql" />
+    <Build Include="Views\VW_S1NodeAlias.sql" />
+    <Build Include="Views\VA_S1NodeAlias.sql" />
     <Build Include="Tables\S1Edge.sql" />
     <Build Include="Views\VW_S1Edge.sql" />
     <Build Include="Views\VA_S1Edge.sql" />
@@ -139,6 +145,7 @@
     <Build Include="Functions\Table-Valued\FN_S1Node_Find.sql" />
     <Build Include="Functions\Table-Valued\FN_S1Node_Reach.sql" />
     <Build Include="Functions\Table-Valued\FN_S1Node_Path.sql" />
+    <Build Include="Functions\Table-Valued\FN_S1Node_Graph.sql" />
     <Build Include="Stored Procedures\SP_S1Edge_contains_From_AD_MERGE.sql" />
     <Build Include="Stored Procedures\SP_S1Edge_CREATE.sql" />
     <Build Include="Stored Procedures\SP_S1Edge_From_ADDelegation_MERGE.sql" />
@@ -150,6 +157,7 @@
     <Build Include="Stored Procedures\SP_S1Node_From_AD_MERGE.sql" />
   </ItemGroup>
   <ItemGroup>
+    <PreDeploy Include="Scripts\Script.PreDeployment.sql" />
     <PostDeploy Include="Scripts\Script.PostDeployment.sql" />
     <None Include="Data\S1EdgeType.Data.sql" />
     <None Include="Data\S1EdgeRule.Data.sql" />

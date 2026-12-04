@@ -22,7 +22,9 @@ user -isMemberOf-> group -canResetPasswordOf-> service account -isMemberOf-> Dom
 
 | Table | Holds |
 |---|---|
+| `S1Namespace` | The authorities that name nodes: a domain, a host with local groups, a source such as a firewall |
 | `S1Node` | Security principals, the containers that hold them, the domain, well-known SIDs, and any node another source adds (a host, a network zone) |
+| `S1NodeAlias` | Every other identifier a node is known by: objectGUID, objectSID, NT logon name, user principal name, distinguished name, host name |
 | `S1Edge` | The edges, each with the source (`TableName`) it came from and the reason it exists |
 | `S1EdgeType` | The edge types, the likelihood an attacker takes each (`Factor`, 0-100) and its `Impact` |
 | `S1EdgeRule` | Which rights of `ADPermission` become which edge type |
@@ -30,6 +32,55 @@ user -isMemberOf-> group -canResetPasswordOf-> service account -isMemberOf-> Dom
 
 `S1EdgeType`, `S1EdgeRule` and `S1NodeRule` are seeded by the post-deployment script, which adds
 only the rows that are missing: factors and rules changed in a database survive a redeployment.
+
+### Identity: what a node is called and what it is anchored by
+
+Every source names things its own way: an access control entry holds a SID, a membership a
+distinguished name, a local group `APP01\Administrators`, a delegation a host name, a cloud role
+assignment an object id. A node therefore has one anchor, one name and any number of aliases.
+
+| Column | Holds | Example |
+|---|---|---|
+| `NamespaceIdentity` + `NativeId` | **The anchor**, unique: the namespace that issued the node and the identifier its source gives it, stable across renames and moves | domain `CONTOSO` + objectGUID |
+| `Identifier` | **The name**, unique, in the form Windows writes a logon name: `{namespace}\{name}` | `CONTOSO\eve` |
+| `Label` | A short name to draw: `DisplayName`, else the last part of `Identifier` | `Eve Adams` |
+| `S1NodeAlias` | Every other identifier, one row each, `Kind` saying what it is | `objectSID` `S-1-5-21-…-1104` |
+
+A **namespace** (`S1Namespace`) is an authority that issues names: an Active Directory domain
+(`Type` `ADDomain`, `Name` its NetBIOS name), a host with local groups and accounts, a source such
+as a firewall manager. Its `Name` is the prefix of the `Identifier` of each of its nodes, so that
+two sources never claim the same name.
+
+| Node | `NativeId` | `Identifier` |
+|---|---|---|
+| user, computer, group, gMSA | objectGUID | `CONTOSO\eve`, `CONTOSO\APP01$`, `CONTOSO\Domain Admins` (sAMAccountName) |
+| BUILTIN group | objectGUID | `CONTOSO\Administrators` - BUILTIN is per domain, so it is named by the domain |
+| well-known SID | the SID | `CONTOSO\Authenticated Users`, `CONTOSO\SYSTEM` - one per domain, as each domain trusts its own |
+| foreign security principal | objectGUID | `CONTOSO\S-1-5-21-…-1104`; `DisplayName` the principal it stands for, `FABRIKAM\bob` |
+| organizational unit, container, domain | objectGUID, or `DN:{dn}` | `contoso.com/Servers/Tier1` (canonical name) |
+| node of another source | its name | `APP01\Administrators`, `Firewall\Zone-Office` |
+
+The SID is the identifier security data mostly holds, which is why the edges are joined on it, in
+the namespace of the object the right is on: an access control entry for Authenticated Users in
+`CONTOSO` is an edge from `CONTOSO\Authenticated Users`. A well-known SID such as `S-1-5-32-544`
+is therefore never shared across domains, and a node rule can be limited to one kind of namespace
+(`S1NodeRule.NamespaceType`): BUILTIN\Administrators of a domain is tier 0, Administrators of a
+member server is not.
+
+**Finding a node.** `FN_S1Node_Find` takes any of them: `Identifier`, then any alias - objectGUID,
+objectSID, `BUILTIN\Administrators` and `NT AUTHORITY\SYSTEM` as Windows writes them, user
+principal name, distinguished name, host name. A SID that names both a principal and the foreign
+security principal standing for it returns the principal.
+
+**Adding a source.** A new source adds its namespace (or uses one that exists), anchors its nodes
+by its own identifier and adds what else it knows as aliases. A node it shares with another source
+- a host that is also a computer of the directory, a cloud account synchronized from a user - is
+found through the alias and gets the edge, so the graph stays one graph. Where two nodes of
+different namespaces are the same identity and neither source can tell, an edge between them
+records it, as `isMemberOf` from a principal to its foreign security principal does.
+
+`S1NodeIdentity` relates the rows within one database: edges reference it, as it is small and
+fast. It is not a name: export by `Identifier`, or by namespace and `NativeId`.
 
 ### Where the edges come from
 
@@ -152,8 +203,9 @@ is the size of what the principal reaches. It stops at a node of `CFactor` 100 (
 `@StopAtCFactor = 255` to walk through): reaching Domain Admins is the finding.
 
 Measured on a lab directory of 59,000 users, 59,000 computers, 6,000 groups and 179,000
-memberships (125,000 nodes, 305,000 edges) on SQL Server LocalDB: the whole rebuild takes about
-95 seconds, the propagation alone 13. `FN_S1Node_Reach` takes about a second for a principal
+memberships (125,000 nodes, 305,000 edges, 620,000 aliases) on SQL Server LocalDB: a rebuild over
+an existing graph takes about 95 seconds, the first build into empty tables about three minutes,
+the propagation alone 8 seconds. `FN_S1Node_Reach` takes about a second for a principal
 reaching a few hundred nodes, 2 seconds for 2,300, and 37 seconds for the whole domain (125,000).
 
 ## Use
@@ -183,51 +235,71 @@ FROM [dbo].[FN_S1Node_Reach]('CONTOSO\eve', DEFAULT, DEFAULT)
 WHERE [Hops] > 0 AND [IsControlled] = 1 AND [IsPrincipal] = 1;
 ```
 
-A principal is named by `DOMAIN\name`, objectSID, objectGUID or distinguished name.
+A principal is named by any identifier `FN_S1Node_Find` takes (see
+[Identity](#identity-what-a-node-is-called-and-what-it-is-anchored-by)).
 
 ### Drawing the graph and reporting on it
 
 The whole graph (`VX_S1Edge`, one row per edge) is too large to draw: a directory of 60,000
-accounts has some 250,000 edges, most of them memberships. `VX_S1Path` returns the graph of the
-attack paths instead: for every node and factor, the one edge to the next node of its single most
-critical path - at most two rows per node, a few hundred in practice. Following `ToIdentity` from
-row to row walks a path to its target, so paths that share a step share the row and the rows draw as
-a tree of attack paths rather than a list.
+accounts has some 300,000 edges, most of them memberships. Two smaller graphs answer the
+questions a drawing is for:
+
+| Source | Holds | Rows on the lab directory |
+|---|---|---|
+| `FN_S1Node_Graph(@Factor, @MinFactor, @GroupMembers)` | **Every** attack path to a critical node: every edge whose target is critical or reaches a critical node | 29 for `'C', 1`; 300 for `'A', 50` |
+| `VX_S1Path` | The single best path of each node: one edge per node and factor | about 500 |
+
+`FN_S1Node_Graph` keeps every path, however many there are, without listing any path on its own:
+paths that share a step share the row. An edge counts by the impact of its type - a membership
+reaches what the group may do (`AFactorRights`), not the power to delete the group, so the 83,000
+memberships of groups that are merely large do not appear at `'A', 50`. With `@GroupMembers = 1`
+the members that are no groups, are not critical themselves and lead on only through their
+membership are drawn as one node per group, `members of CONTOSO\Domain Admins` with `Members`
+their number, and an edge into such a member - the `contains` of its organizational unit, a right
+on the account - is drawn into that node once per source and type. A group of fifty thousand
+stays one line.
 
 ```sql
--- The attack-path graph: where compromise leads, by sensitivity (C) and availability (A)
-SELECT [Factor], [FromIdentifier], [FromType], [FromFactorInherited], [EdgeType], [Likelihood],
-       [ToIdentifier], [ToType], [ToFactorInherited], [Hops], [TargetIdentifier], [TargetFactor]
-FROM [dbo].[VX_S1Path]
-WHERE [IsEscalation] = 1;
+-- Every attack path to a tier 0 or sensitive object:
+SELECT [FromIdentifier], [FromLabel], [FromType], [Members], [EdgeType], [Likelihood],
+       [ToIdentifier], [ToLabel], [ToType], [ToFactor], [ToFactorInherited]
+FROM [dbo].[FN_S1Node_Graph]('C', 1, 1);
+
+-- Every path to what takes down half of the directory or more:
+SELECT * FROM [dbo].[FN_S1Node_Graph]('A', 50, 1);
 ```
 
-For a report (Power BI or any tool that draws a network from an edge list), load `VX_S1Path` as
-the edge table and `VX_S1Node` as the node table, related by `FromIdentity` and `ToIdentity` to
-`S1NodeIdentity` (one of the two relationships inactive). The source and target of the network
-are `FromIdentifier` and `ToIdentifier`; `Likelihood` suits the width of a line, `EdgeType` or
-`Factor` its colour, and `ToFactorInherited` or `TargetImpact` the size of a node. For the full
-reach of one principal, call `FN_S1Node_Reach` from the report with the principal as a parameter:
-each of its rows is an edge from `FromIdentity` to `S1NodeIdentity`.
+For a report (Power BI or any tool that draws a network from an edge list), load the rows as the
+edge table: the source and target of the network are `FromIdentifier` and `ToIdentifier`, which
+are unique and stable, so the drawing survives a rebuild; show `FromLabel` and `ToLabel`.
+`Likelihood` suits the width of a line, `EdgeType` its colour, `ToFactorInherited` or `Members`
+the size of a node. For more about a node, relate `FromIdentity` and `ToIdentity` to
+`VX_S1Node.S1NodeIdentity` (NULL for a node of members). For the full reach of one principal, call
+`FN_S1Node_Reach` with the principal as a parameter: each of its rows is an edge from
+`FromIdentity` to `S1NodeIdentity`.
 
 ## Configuration
 
 **Score a sensitive object or group.** Add an `S1NodeRule`; the node takes the highest factors of
-the rules matching it. `ColumnName` is one of `NodeKey`, `Identifier`, `DisplayName`,
+the rules matching it. `ColumnName` is one of `NativeId`, `Identifier`, `DisplayName`,
 `objectGUID`, `objectSID`, `distinguishedName`, `Type`, `TableName`; `Value` is a `LIKE` pattern.
+`NamespaceType` limits a rule to the nodes of one kind of namespace (`ADDomain`), NULL to none.
 
 ```sql
-INSERT INTO [dbo].[S1NodeRule] ([Name], [ColumnName], [Value], [CFactor], [AFactor], [Description])
+INSERT INTO [dbo].[S1NodeRule] ([Name], [ColumnName], [Value], [CFactor], [AFactor], [NamespaceType], [Description])
 VALUES
-    ('Payment database sysadmins', 'Identifier', 'CONTOSO\SG-Payment-Sysadmins', 90, NULL, 'Full control of the payment database'),
-    ('Tier 1 servers', 'distinguishedName', '%,OU=Tier1,OU=Servers,DC=contoso,DC=com', 70, NULL, NULL),
-    ('Core switching', 'Identifier', 'CORE-SW-%', NULL, 95, 'Its loss stops every site');
+    ('Payment database sysadmins', 'Identifier', 'CONTOSO\SG-Payment-Sysadmins', 90, NULL, NULL, 'Full control of the payment database'),
+    ('Tier 1 servers', 'distinguishedName', '%,OU=Tier1,OU=Servers,DC=contoso,DC=com', 70, NULL, NULL, NULL),
+    ('Core switching', 'Identifier', 'Network\CORE-SW-%', NULL, 95, NULL, 'Its loss stops every site');
 ```
 
 `IsExcluded = 1` keeps a node from starting an edge.
 
 **Add an edge from another source** - a firewall rule, local administrators, a session on a host.
-A name no node has becomes a node of that source:
+Each name is looked up with `FN_S1Node_Find`, so `APP01` is the computer of the directory by its
+host name. A name no node has becomes a node: `APP01\Administrators` in the namespace `APP01`,
+a name without `\` in the namespace of the source, `Zone-Office` as `Firewall\Zone-Office`, with
+`Zone-Office` kept as an alias. The namespace is added where none of that name exists.
 
 ```sql
 EXEC [dbo].[SP_S1Edge_CREATE] @From = 'CONTOSO\SG-Workstation-Admins', @To = 'APP01', @Type = 'isLocalAdminOf',
@@ -256,4 +328,9 @@ rights become edges** in `S1EdgeRule` (`IsEnabled`, or a new row - `objectTypeNa
   class of a rule. Synchronize `ADUser` and `ADComputer` to type the members.
 - The computer of a constrained delegation is found by the first label of the service's host
   name; a service on an alias is not followed.
+- One synchronized forest is one set of namespaces; two nodes of different sources that are the
+  same identity are joined only where an alias tells, or by an edge a source adds.
+- Rebuilding the graph from an earlier version empties `S1Node` and `S1Edge` once, in the
+  pre-deployment script: run `SP_S1Graph_From_AD_MERGE` after the deployment, and add again the
+  edges of other sources.
 - Group Policy objects and their links are not modelled yet.
