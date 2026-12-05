@@ -316,6 +316,14 @@ Only an executable may do this. `Directory.Build.targets` enforces the rest:
 | `SYNTRA0001` | a library's `AssemblyName` is not `PenguinConverters.Syntra.{project name}` | a `.csproj` copied from a neighbour with its `AssemblyName` left behind ships a second assembly claiming the neighbour's identity - which is the identity `InstanceBuilder` resolves by name |
 | `SYNTRA0002` | a project name already carries the `PenguinConverters.Syntra.` prefix | the prefix is added by `Directory.Build.props`, so such a folder derives `PenguinConverters.Syntra.PenguinConverters.Syntra.{...}` - a name `SYNTRA0001` cannot see is wrong, since it is exactly what the default produced |
 
+The configuration generator page, `tools/ConfigurationGenerator/ConfigurationGenerator.esproj`,
+is outside these rules as well: it builds a web page, not an assembly, and imports neither
+`Directory.Build.props` nor `Directory.Build.targets`. Its one code is a warning:
+
+| Code | Reported when | Because |
+|------|---------------|---------|
+| `SYNTRA0003` | no Node.js is found on `PATH` or in Visual Studio | the page needs Node.js to build; the solution still builds without it, so the page is skipped rather than failing every build on a machine without Node.js - see [configuration-generator.md](configuration-generator.md#in-visual-studio) |
+
 ## 4. API Naming Conventions
 
 ### Route Pattern
