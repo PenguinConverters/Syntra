@@ -59,3 +59,8 @@ row, or call the function once per month.
   they are 0.
 - Attributes are those of the last synchronization: a user's flags at the end of a past month are
   today's, not the month's.
+
+**A demo on a fresh database.** A database synchronized only recently has no leavers and no past
+months to show. [`tools/DummyHistory`](../tools/DummyHistory/README.md) adds removed accounts,
+computers, groups and their memberships and permissions to a test or demo database, more than
+there are live ones, and can spread the live rows over the past as well.
