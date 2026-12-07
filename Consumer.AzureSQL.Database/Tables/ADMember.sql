@@ -69,3 +69,12 @@ CREATE NONCLUSTERED INDEX [IX_ADMember_groupDistinguishedName] ON [dbo].[ADMembe
 )
 INCLUDE([ADMemberId],[ADMemberDeleted],[memberDistinguishedName]) WITH (SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF) ON [PRIMARY]
 GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Stores Active Directory group memberships: one row per group and value of its member attribute (Member).', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADMember'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Fully qualified name of the domain the row was read from, set by the configuration.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADMember', @level2type = N'COLUMN', @level2name = N'ADMemberDomainFQDN'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'distinguishedName (Obj-Dist-Name) of the group whose member attribute holds the membership.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADMember', @level2type = N'COLUMN', @level2name = N'groupDistinguishedName'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'One value of the member attribute (Member) of the group: the distinguished name of a user, group, computer, contact or foreign security principal.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADMember', @level2type = N'COLUMN', @level2name = N'memberDistinguishedName'
+GO
