@@ -115,6 +115,32 @@ Target:
 `DeletionConstraints` keeps the pass to group memberships, so that the members of directory
 roles and administrative units in the same table are left to their own synchronizations.
 
+Owners follow the same pattern: `owners@delta` rides along on the delta of `groups`,
+`applications` and `servicePrincipals`, one synchronization per kind writing `EIOwner` with its
+own `ObjectClass` (`Group`, `Application`, `ServicePrincipal`).
+
+App role assignments have no delta: the delta of `servicePrincipals` accepts
+`appRoleAssignedTo` and `appRoleAssignments` in `$select` but returns neither, and a granted or
+revoked assignment does not appear in it. `EIAppRoleAssignment` is kept by a full pass that
+reconciles deletions:
+
+```yaml
+Delta: false
+Source:
+  Type: "PenguinConverters.Syntra.Provider.EntraID"
+  EndPoint: "servicePrincipals"
+  Properties: { resourceId: "<%id%>" }
+  Children:
+    - EndPoint: "servicePrincipals/<%resourceId%>/appRoleAssignedTo"
+Target:
+  TableName: "EIAppRoleAssignment"
+  PrimaryKeys:
+    id:
+  Properties:
+    EIAppRoleAssignmentTenantId: { Value: "<%Source:TenantId%>" }
+  ReconcileDeletions: true
+```
+
 Some properties a full read returns are refused by the delta query of their endpoint; list their
 columns under `ColumnsToIgnore`:
 
