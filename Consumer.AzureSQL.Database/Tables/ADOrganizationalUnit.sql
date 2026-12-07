@@ -56,3 +56,24 @@ CREATE NONCLUSTERED INDEX IX_ADOrganizationalUnit_distinguishedName ON [dbo].[AD
 	[distinguishedName] ASC
 )
 GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Stores Active Directory organizational units (class organizationalUnit, Organizational-Unit): the containers that structure the directory and to which administration is delegated and group policy linked.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Fully qualified name of the domain the row was read from, set by the configuration.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'ADOrganizationalUnitDomainFQDN'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'objectGUID (Object-Guid): the unique identifier the directory assigns to the object at creation, as GUID text. Never changes, also not on a rename or move; the anchor of the row.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'objectGUID'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'cn (Common-Name): empty for an organizational unit, whose name is in ou (Organizational-Unit-Name).', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'cn'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'distinguishedName (Obj-Dist-Name): the full path of the object in the directory, such as CN=Doe\, John,OU=Staff,DC=contoso,DC=com. Changes when the object is renamed or moved.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'distinguishedName'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'canonicalName (Canonical-Name): the path of the object in canonical form, such as contoso.com/Staff/Sales. Constructed by the directory.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'canonicalName'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'msDS-parentdistname (ms-DS-Parent-Dist-Name): the distinguished name of the container that holds the object. Constructed by the directory.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'msDS-parentdistname'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'displayName (Display-Name): the name shown for the object in address books and administrative tools.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'displayName'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'description (Description): free text describing the object. Multi-valued in the schema; the first value is stored.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'description'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'objectClass (Object-Class): the classes of the object, from top to the most specific, as a JSON array.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADOrganizationalUnit', @level2type = N'COLUMN', @level2name = N'objectClass'
+GO

@@ -64,3 +64,32 @@ CREATE NONCLUSTERED INDEX [IX_ADPermission_trusteeSid] ON [dbo].[ADPermission]
 )
 INCLUDE([objectGUID],[securityAttribute],[accessControlType],[accessRight],[objectType],[ADPermissionDeleted])
 GO
+
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Stores the rights the security descriptors of Active Directory objects give: one row per object, attribute, trustee and right.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Fully qualified name of the domain the row was read from, set by the configuration.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'ADPermissionDomainFQDN'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'objectGUID (Object-Guid) of the object whose security descriptor gives the right, as GUID text.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'objectGUID'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'distinguishedName (Obj-Dist-Name) of the object whose security descriptor gives the right.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'distinguishedName'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'The attribute of security descriptor syntax the right was read from: nTSecurityDescriptor (NT-Security-Descriptor), msDS-AllowedToActOnBehalfOfOtherIdentity (who may act on behalf of other identities to the services of the account, resource-based constrained delegation) or msDS-GroupMSAMembership (who may retrieve the password of a group managed service account).', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'securityAttribute'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'The security identifier of who the right is given to, as S-1-... text.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'trusteeSid'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Whether the access control entry allows or denies the right: Allow or Deny.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'accessControlType'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'One access right of the access mask, such as WriteProperty, ExtendedRight or WriteDacl; GenericAll for full control; Owner for the owner of the object.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'accessRight'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'The schemaIDGUID or rightsGuid of the property, property set, extended right, validated write or child class the right is limited to; all zeros when it is not limited.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'objectType'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'The name of objectType, such as member or User-Force-Change-Password; null when the right is not limited or the GUID does not resolve.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'objectTypeName'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'The schemaIDGUID of the class of the objects below that the right applies to; all zeros when it applies to every class.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'inheritedObjectType'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'The name of inheritedObjectType, such as user; null for every class or when the GUID does not resolve.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'inheritedObjectTypeName'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'How the right passes to the objects below: None, All, Descendents, SelfAndChildren or Children.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'inheritanceType'
+GO
+EXECUTE sp_addextendedproperty @name = N'MS_Description', @value = N'Whether the right was inherited from an object above rather than set on the object itself.', @level0type = N'SCHEMA', @level0name = N'dbo', @level1type = N'TABLE', @level1name = N'ADPermission', @level2type = N'COLUMN', @level2name = N'isInherited'
+GO
