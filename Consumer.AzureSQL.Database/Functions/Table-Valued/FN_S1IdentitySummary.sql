@@ -1,6 +1,7 @@
 ﻿CREATE FUNCTION [dbo].[FN_S1IdentitySummary]
 (
-	@Month DATE = NULL,
+	@From DATETIME2 = NULL,
+	@To DATETIME2 = NULL,
 	@Location VARCHAR(1700) = NULL,
 	@ServiceAccount VARCHAR(1700) = NULL
 )
@@ -11,17 +12,19 @@ As
 -- Created:				2026.12.05
 -- Project:				Syntra
 -- Description:			Returns the identity and access figures of the synchronized directory for one
---						calendar month in one row, one column per figure, for the cards of a report or
---						a presentation. @Month is any day of the month, NULL the last calendar month
---						(UTC). ...Count is the state at the end of the month, ...Monthly what happened
---						during it. VA_S1IdentitySummary returns the current month to date.
+--						period in one row, one column per figure, for the cards of a report or a
+--						presentation. The period runs from @From up to, not including, @To (UTC):
+--						@To NULL is now, @From NULL 30 days before @To, so that both NULL are the last
+--						30 days; ('2026-11-01', '2026-12-01') is November. ...Count is the state at the
+--						end of the period, ...Monthly what happened during it.
+--						VA_S1IdentitySummary returns the last 30 days.
 --						Active						enabled: the account can log on
---						...JoinersMonthly			objects first synchronized in the month, without
+--						...JoinersMonthly			objects first synchronized in the period, without
 --													the first synchronization of a domain (all its
 --													objects)
---						...LeaversMonthly			objects removed from the directory in the month
+--						...LeaversMonthly			objects removed from the directory in the period
 --						InactiveUsers90Days			enabled users whose last logon is more than 90 days
---													before the end of the month; lastLogonTimestamp is
+--													before the end of the period; lastLogonTimestamp is
 --													replicated with up to 14 days of delay
 --						ProtectedAccounts			enabled users with adminCount 1: members, or former
 --													members, of a protected group
@@ -41,12 +44,12 @@ RETURN
 	WITH Period As
 	(
 		SELECT
-			PRD.[From],
-			DATEADD(MONTH, 1, PRD.[From]) As [To]
+			ISNULL(@From, DATEADD(DAY, -30, PRD.[To])) As [From],
+			PRD.[To]
 		FROM
 			(
 				SELECT
-					CAST(DATEFROMPARTS(YEAR(ISNULL(@Month, DATEADD(MONTH, -1, SYSUTCDATETIME()))), MONTH(ISNULL(@Month, DATEADD(MONTH, -1, SYSUTCDATETIME()))), 1) As DATETIME2) As [From]
+					ISNULL(@To, SYSUTCDATETIME()) As [To]
 			) PRD
 	),
 	Bound As
@@ -161,7 +164,8 @@ RETURN
 			NOD.[S1NodeDeleted] Is NULL
 	)
 	SELECT
-		CAST(BND.[From] As DATE) As [MonthStart],
+		BND.[From] As [PeriodFrom],
+		BND.[To] As [PeriodTo],
 		SUM(IIF(CLS.[Kind] = 'user' AND CLS.[IsPresent] = 1, 1, 0)) As [UsersCount],
 		SUM(IIF(CLS.[Kind] = 'user' AND CLS.[IsPresent] = 1 AND CLS.[IsEnabled] = 1, 1, 0)) As [ActiveUsersCount],
 		SUM(IIF(CLS.[Kind] = 'user' AND CLS.[IsPresent] = 1 AND CLS.[IsEnabled] = 0, 1, 0)) As [DisabledUsersCount],
@@ -196,4 +200,5 @@ RETURN
 	CROSS JOIN
 		Bound BND
 	GROUP BY
-		BND.[From]
+		BND.[From],
+		BND.[To]
