@@ -14,7 +14,7 @@ As
 --						calendar month in one row, one column per figure, for the cards of a report or
 --						a presentation. @Month is any day of the month, NULL the last calendar month
 --						(UTC). ...Count is the state at the end of the month, ...Monthly what happened
---						during it. VA_S1IdentitySummary returns the last calendar month.
+--						during it. VA_S1IdentitySummary returns the current month to date.
 --						Active						enabled: the account can log on
 --						...JoinersMonthly			objects first synchronized in the month, without
 --													the first synchronization of a domain (all its

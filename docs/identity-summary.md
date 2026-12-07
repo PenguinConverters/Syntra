@@ -2,17 +2,18 @@
 
 `FN_S1IdentitySummary` returns the identity and access figures of the synchronized directory in
 **one row, one column per figure**, ready for the cards of a Power BI report or a slide.
-`VA_S1IdentitySummary` returns the same row for the last calendar month, without parameters.
+`VA_S1IdentitySummary` returns the same row for the current month to date, without parameters:
+the state now, and the joiners and leavers of the month so far.
 
 ```sql
--- The last calendar month (UTC):
+-- Now, with this month's joiners and leavers so far (UTC):
 SELECT * FROM [dbo].[VA_S1IdentitySummary];
 
 -- November 2026, the users of one location, service accounts by naming pattern:
 SELECT * FROM [dbo].[FN_S1IdentitySummary]('2026-11-01', '%,OU=Zurich,%', 'svc%');
 
--- Today's state, with this month's joiners and leavers so far:
-SELECT * FROM [dbo].[FN_S1IdentitySummary](CAST(SYSUTCDATETIME() As DATE), NULL, NULL);
+-- The last full calendar month:
+SELECT * FROM [dbo].[FN_S1IdentitySummary](NULL, NULL, NULL);
 ```
 
 | Parameter | Means |
