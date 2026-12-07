@@ -9,6 +9,16 @@
 --						principals it controls or holds). The Inherited factors are the worst a node
 --						reaches through the graph, weighed by the likelihood of every step; Next points
 --						to the next node of that single path.
+--						A node is anchored by its namespace and NativeId, the identifier its source gives
+--						it: the objectGUID of a directory object, the SID of a principal that appears
+--						only in access control entries, DN:{distinguishedName} of a container known only
+--						by its name, the name a source gave a node it added. Identifier is what every
+--						output names the node by, unique across the graph: {namespace}\{name} for a
+--						security principal (CONTOSO\eve, CONTOSO\Administrators, CONTOSO\Authenticated
+--						Users), the canonical name for an object that is no principal
+--						(contoso.com/Groups/Tier1). Label is the short name a drawing shows. Every other
+--						identifier of a node is in S1NodeAlias; S1NodeIdentity, which the edges use,
+--						is valid only inside this database.
 -- ========================================================
 CREATE TABLE [dbo].[S1Node]
 (
@@ -20,10 +30,11 @@ CREATE TABLE [dbo].[S1Node]
 	[S1NodeInsertedBy] VARCHAR(200) NULL CONSTRAINT [DF_S1Node_S1NodeInsertedBy] DEFAULT SUSER_SNAME(),
 	[S1NodeDeleted] DATETIME2 NULL,
 	[S1NodeRowVersion] ROWVERSION NOT NULL,
-	[NodeKey] VARCHAR(450) NOT NULL, --objectGUID of a directory object; SID:{sid}, DN:{dn} or {TableName}:{name} otherwise
+	[NamespaceIdentity] INT NOT NULL, --S1NamespaceIdentity of the namespace that issued the node's identifiers
+	[NativeId] VARCHAR(450) NOT NULL, --objectGUID of a directory object; the SID, DN:{dn} or DNH:{hash of the dn}, or the name a source gave it otherwise
 	[TableName] VARCHAR(128) NOT NULL, --the source of the node: ADUser, ADGroup, ADContainer, WellKnown, or the table or system that added it
 	[Type] VARCHAR(64) NOT NULL, --structural class: user, group, computer, organizationalUnit, container, domainDNS, host, ...
-	[Identifier] VARCHAR(1700) NOT NULL, --what a person names it by: DOMAIN\name, the SID or the distinguished name
+	[Identifier] VARCHAR(1700) NOT NULL, --what every output names the node by: {namespace}\{name} for a principal, the canonical name otherwise
 	[DisplayName] VARCHAR(256) NULL,
 	[objectGUID] VARCHAR(36) NULL,
 	[objectSID] VARCHAR(184) NULL,
@@ -48,8 +59,10 @@ CREATE TABLE [dbo].[S1Node]
 	[ATargetIdentity] INT NULL,
 	[CHops] TINYINT NULL,
 	[AHops] TINYINT NULL,
+	[Label] As CAST(LEFT(COALESCE([DisplayName], IIF(CHARINDEX('/', [Identifier]) > 0, RIGHT([Identifier], CHARINDEX('/', REVERSE([Identifier])) - 1), IIF(CHARINDEX('\', [Identifier]) > 0, SUBSTRING([Identifier], CHARINDEX('\', [Identifier]) + 1, 1700), [Identifier]))), 256) As VARCHAR(256)) PERSISTED NOT NULL, --what a drawing shows: the display name, else the last part of the Identifier
 	CONSTRAINT [PK_S1Node] PRIMARY KEY CLUSTERED ([S1NodeId] ASC),
-	CONSTRAINT [UQ_S1Node_NodeKey] UNIQUE NONCLUSTERED ([NodeKey] ASC)
+	CONSTRAINT [UQ_S1Node_NamespaceIdentity_NativeId] UNIQUE NONCLUSTERED ([NamespaceIdentity] ASC, [NativeId] ASC),
+	CONSTRAINT [UQ_S1Node_Identifier] UNIQUE NONCLUSTERED ([Identifier] ASC)
 )
 
 GO
@@ -80,7 +93,7 @@ CREATE UNIQUE NONCLUSTERED INDEX [IX_S1Node_S1NodeIdentity] ON [dbo].[S1Node]
 (
 	[S1NodeIdentity] ASC
 )
-INCLUDE([Type],[IsExcluded],[CFactor],[AFactor],[Impact],[ParentIdentity])
+INCLUDE([NamespaceIdentity],[Type],[IsExcluded],[CFactor],[AFactor],[Impact],[ParentIdentity])
 GO
 
 CREATE NONCLUSTERED INDEX [IX_S1Node_objectSID] ON [dbo].[S1Node]
@@ -97,8 +110,9 @@ CREATE NONCLUSTERED INDEX [IX_S1Node_distinguishedName] ON [dbo].[S1Node]
 WHERE [distinguishedName] Is NOT NULL
 GO
 
-CREATE NONCLUSTERED INDEX [IX_S1Node_Identifier] ON [dbo].[S1Node]
+CREATE NONCLUSTERED INDEX [IX_S1Node_objectGUID] ON [dbo].[S1Node]
 (
-	[Identifier] ASC
+	[objectGUID] ASC
 )
+WHERE [objectGUID] Is NOT NULL
 GO

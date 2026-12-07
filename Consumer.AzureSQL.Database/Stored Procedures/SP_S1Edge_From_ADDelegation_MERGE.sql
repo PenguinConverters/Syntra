@@ -11,8 +11,8 @@ As
 --						Unconstrained					canCaptureTicketOf from the account to every
 --														domain controller of its domain: a coerced
 --														domain controller leaves its ticket there
---						The computer of a service is found by the first label of its host name and
---						its sAMAccountName. Resource-based delegation comes from ADPermission
+--						The computer of a service is found by the first label of its host name, through
+--						the HostName alias of the computer (S1NodeAlias). Resource-based delegation comes from ADPermission
 --						(msDS-AllowedToActOnBehalfOfOtherIdentity) through S1EdgeRule.
 -- ========================================================
 	SET NOCOUNT ON
@@ -60,13 +60,21 @@ As
 		JOIN
 			[dbo].[S1Node] ACC
 		ON
-			ACC.[NodeKey] = SRV.[accountObjectGUID]
+			ACC.[objectGUID] = SRV.[accountObjectGUID]
+		JOIN
+			[dbo].[S1NodeAlias] ALS
+		ON
+			ALS.[Kind] = 'HostName'
+		AND
+			ALS.[Value] = SRV.[Host]
+		AND
+			ALS.[S1NodeAliasDeleted] Is NULL
 		JOIN
 			[dbo].[S1Node] CMP
 		ON
-			CMP.[TableName] = 'ADComputer'
+			CMP.[S1NodeIdentity] = ALS.[NodeIdentity]
 		AND
-			CMP.[Identifier] LIKE CONCAT('%\', SRV.[Host], '$')
+			CMP.[TableName] = 'ADComputer'
 		UNION ALL
 		SELECT
 			ACC.[S1NodeIdentity],
@@ -78,7 +86,7 @@ As
 		JOIN
 			[dbo].[S1Node] ACC
 		ON
-			ACC.[NodeKey] = DLG.[accountObjectGUID]
+			ACC.[objectGUID] = DLG.[accountObjectGUID]
 		JOIN
 			Delegation DCS
 		ON
@@ -90,7 +98,7 @@ As
 		JOIN
 			[dbo].[S1Node] DC
 		ON
-			DC.[NodeKey] = DCS.[accountObjectGUID]
+			DC.[objectGUID] = DCS.[accountObjectGUID]
 		WHERE
 			DLG.[delegationType] = 'Unconstrained'
 		AND
