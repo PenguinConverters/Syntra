@@ -9,7 +9,8 @@ As
 --						the CFactor (Factor 'C') and for the AFactor (Factor 'A'). Following ToIdentity
 --						from row to row walks a path to its target, so the rows together form the graph
 --						of the attack paths - a small edge list to draw or to load into a report, where
---						S1Edge holds every edge:
+--						S1Edge holds every edge. It is the best path of each node, not every path:
+--						FN_S1Node_Graph returns every edge on a path to a critical node.
 --						FromFactor, ToFactor		what compromising the node itself costs
 --						FromFactorInherited			the worst the node reaches through this path
 --						IsEscalation				1 when the From node reaches more than it is
@@ -22,6 +23,7 @@ As
 		PTH.[Factor],
 		NOD.[S1NodeIdentity] As [FromIdentity],
 		NOD.[Identifier] As [FromIdentifier],
+		NOD.[Label] As [FromLabel],
 		NOD.[DisplayName] As [FromDisplayName],
 		NOD.[Type] As [FromType],
 		PTH.[Own] As [FromFactor],
@@ -31,6 +33,7 @@ As
 		PTH.[Likelihood],
 		TOO.[S1NodeIdentity] As [ToIdentity],
 		TOO.[Identifier] As [ToIdentifier],
+		TOO.[Label] As [ToLabel],
 		TOO.[DisplayName] As [ToDisplayName],
 		TOO.[Type] As [ToType],
 		IIF(PTH.[Factor] = 'C', TOO.[CFactor], TOO.[AFactor]) As [ToFactor],
@@ -38,6 +41,7 @@ As
 		PTH.[Hops],
 		TGT.[S1NodeIdentity] As [TargetIdentity],
 		TGT.[Identifier] As [TargetIdentifier],
+		TGT.[Label] As [TargetLabel],
 		TGT.[Type] As [TargetType],
 		IIF(PTH.[Factor] = 'C', TGT.[CFactor], TGT.[AFactor]) As [TargetFactor],
 		TGT.[Impact] As [TargetImpact]

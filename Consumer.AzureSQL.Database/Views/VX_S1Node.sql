@@ -19,10 +19,13 @@ As
 	SELECT
 		NOD.[S1NodeId],
 		NOD.[S1NodeIdentity],
-		NOD.[NodeKey],
+		NSP.[Name] As [Namespace],
+		NSP.[Type] As [NamespaceType],
+		NOD.[NativeId],
 		NOD.[TableName],
 		NOD.[Type],
 		NOD.[Identifier],
+		NOD.[Label],
 		NOD.[DisplayName],
 		NOD.[objectGUID],
 		NOD.[objectSID],
@@ -42,15 +45,19 @@ As
 		NOD.[CNextEdgeType],
 		NOD.[CNextIdentity],
 		CNX.[Identifier] As [CNextIdentifier],
+		CNX.[Label] As [CNextLabel],
 		NOD.[CTargetIdentity],
 		CTG.[Identifier] As [CTargetIdentifier],
+		CTG.[Label] As [CTargetLabel],
 		CTG.[CFactor] As [CTargetCFactor],
 		NOD.[AHops],
 		NOD.[ANextEdgeType],
 		NOD.[ANextIdentity],
 		ANX.[Identifier] As [ANextIdentifier],
+		ANX.[Label] As [ANextLabel],
 		NOD.[ATargetIdentity],
 		ATG.[Identifier] As [ATargetIdentifier],
+		ATG.[Label] As [ATargetLabel],
 		ATG.[AFactor] As [ATargetAFactor],
 		ATG.[Impact] As [ATargetImpact]
 	FROM
@@ -61,6 +68,10 @@ As
 				IIF(NOD.[CFactorInherited] > NOD.[CFactor], NOD.[CFactorInherited], NOD.[CFactor]) As [CFactorOverall],
 				IIF(NOD.[AFactorInherited] > NOD.[AFactor], NOD.[AFactorInherited], NOD.[AFactor]) As [AFactorOverall]
 		) FCT
+	JOIN
+		[dbo].[S1Namespace] NSP
+	ON
+		NSP.[S1NamespaceIdentity] = NOD.[NamespaceIdentity]
 	LEFT JOIN
 		[dbo].[S1Node] CNX
 	ON
