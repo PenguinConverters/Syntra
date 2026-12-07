@@ -22,7 +22,7 @@ CREATE TABLE [dbo].[EIServicePrincipal]
 	[displayName] NVARCHAR(256) NULL,
 	[servicePrincipalType] VARCHAR(40) NULL,
 	[appOwnerOrganizationId] VARCHAR(36) NULL,
-	[appRoleAssignmentRequired] BIT NOT NULL CONSTRAINT [DF_EIServicePrincipal_appRoleAssignmentRequired] DEFAULT 0,
+	[appRoleAssignmentRequired] BIT NULL,
 	[appRoles] NVARCHAR(MAX) NULL,
 	[alternativeNames] NVARCHAR(MAX) NULL,
 	[tags] NVARCHAR(MAX) NULL,

@@ -19,7 +19,7 @@ CREATE TABLE [dbo].[EIDevice]
 	[id] VARCHAR(36) NOT NULL,
 	[deviceId] VARCHAR(100) NULL,
 	[displayName] NVARCHAR(256) NULL,
-	[accountEnabled] BIT NOT NULL CONSTRAINT [DF_EIDevice_accountEnabled] DEFAULT 1,
+	[accountEnabled] BIT NULL,
 	[alternativeSecurityIds] NVARCHAR(MAX) NULL,
 	[approximateLastSignInDateTime] DATETIME2 NULL,
 	[complianceExpirationDateTime] DATETIME2 NULL,

@@ -19,7 +19,7 @@ CREATE TABLE [dbo].[EIUser]
 	[id] VARCHAR(36) NOT NULL,
 	[userPrincipalName] VARCHAR(512) NULL,
 	[displayName] NVARCHAR(256) NULL,
-	[accountEnabled] BIT NOT NULL CONSTRAINT [DF_EIUser_accountEnabled] DEFAULT 1,
+	[accountEnabled] BIT NULL,
 	[userType] VARCHAR(40) NULL,
 	[createdDateTime] DATETIME2 NULL,
 	[signInSessionsValidFromDateTime] DATETIME2 NULL,

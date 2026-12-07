@@ -52,5 +52,42 @@ or owner.
   so a join converts neither side.
 - **Case-sensitive identifiers.** The `id` of an app role assignment and of a delegated permission
   grant is case-sensitive; its column uses the binary collation `Latin1_General_100_BIN2`.
-- **Nullability.** Only the anchor, the `ODataType` of a relationship or authentication method,
-  and flags Graph always returns are `NOT NULL`. Everything else may be absent from a response.
+- **Nullability.** Only the anchor and the `ODataType` of a relationship or authentication method
+  are `NOT NULL`. A delta response leaves out a property that holds its default - an empty
+  collection, a `false` flag such as `appRoleAssignmentRequired` - and the column then receives
+  `NULL`, so the flags have no default and allow `NULL` as well.
+
+## Delta jobs
+
+A delta job reads `{endpoint}/delta` and keeps the delta token as its state: the first run reads
+everything, each later run only what changed since. Group members ride along on the groups
+delta as `members@delta`, removals included:
+
+```yaml
+Delta: true
+Source:
+  Type: "PenguinConverters.Syntra.Provider.EntraID"
+  EndPoint: "groups"
+  Delta: true
+  Properties: { objectId: "<%id%>" }
+  Children:
+    - Property: "members@delta"
+Target:
+  TableName: "EIMember"
+  PrimaryKeys:
+    id:
+    objectId:
+  Properties:
+    EIMemberTenantId: { Value: "<%Source:TenantId%>" }
+    ODataType: { Value: "<%@odata.type%>" }
+    ObjectClass: { Value: "Group" }
+```
+
+Some properties a full read returns are refused by the delta query of their endpoint; list their
+columns under `ColumnsToIgnore`:
+
+| Table | Columns a delta query refuses or that need further permissions |
+|-------|-----------------------------------------------------------------|
+| `EIUser` | `signInActivity`, `customSecurityAttributes` |
+| `EIServicePrincipal` | `publisherName`, `preferredTokenSigningKeyThumbprint`, and the beta-only `createdDateTime`, `publishedPermissionScopes`, `preferredTokenSigningKeyEndDateTime`; `customSecurityAttributes` |
+| `EIApplication` | the beta-only `onPremisesPublishing` |
