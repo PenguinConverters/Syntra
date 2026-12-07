@@ -145,6 +145,8 @@
     <Build Include="Functions\Table-Valued\FN_S1Node_Find.sql" />
     <Build Include="Functions\Table-Valued\FN_S1Node_Reach.sql" />
     <Build Include="Functions\Table-Valued\FN_S1Node_Path.sql" />
+    <Build Include="Functions\Table-Valued\FN_S1IdentitySummary.sql" />
+    <Build Include="Views\VA_S1IdentitySummary.sql" />
     <Build Include="Functions\Table-Valued\FN_S1Node_Graph.sql" />
     <Build Include="Stored Procedures\SP_S1Edge_contains_From_AD_MERGE.sql" />
     <Build Include="Stored Procedures\SP_S1Edge_CREATE.sql" />
