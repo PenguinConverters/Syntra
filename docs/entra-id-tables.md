@@ -83,6 +83,38 @@ Target:
     ObjectClass: { Value: "Group" }
 ```
 
+A delta pass sees a member added to or removed from a group, but not the memberships that go
+with a deleted object: Graph reports a deleted group as removed without its `members@delta`,
+and a deleted user does not appear in the delta of its groups at all. Those rows are removed
+by a full pass over the same table, run less often, that reconciles deletions for the rows of
+its own kind:
+
+```yaml
+Delta: false
+Source:
+  Type: "PenguinConverters.Syntra.Provider.EntraID"
+  EndPoint: "groups"
+  Properties: { objectId: "<%id%>" }
+  Children:
+    - EndPoint: "groups/<%objectId%>/members"
+      Parameters: { "$select": "id" }
+Target:
+  TableName: "EIMember"
+  PrimaryKeys:
+    id:
+    objectId:
+  Properties:
+    EIMemberTenantId: { Value: "<%Source:TenantId%>" }
+    ODataType: { Value: "<%@odata.type%>" }
+    ObjectClass: { Value: "Group" }
+  ReconcileDeletions: true
+  DeletionConstraints:
+    ObjectClass: "Group"
+```
+
+`DeletionConstraints` keeps the pass to group memberships, so that the members of directory
+roles and administrative units in the same table are left to their own synchronizations.
+
 Some properties a full read returns are refused by the delta query of their endpoint; list their
 columns under `ColumnsToIgnore`:
 
