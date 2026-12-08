@@ -4853,13 +4853,59 @@
     },
     "PenguinConverters.Syntra.Provider.Oracle": {
       "title": "Provider.Oracle",
-      "description": "Configuration settings for the Oracle source provider.",
+      "description": "Configuration settings for the Oracle source provider: the connection, the table or view that is read, and the columns that drive delta synchronization and deletion.",
       "x-syntra-type": "PenguinConverters.Syntra.Provider.Oracle",
       "x-syntra-role": "Source",
       "type": "object",
       "properties": {
         "ConnectionString": {
-          "description": "Gets or sets the Oracle database connection string. Uses `Secret` for optional Keyra encryption support.",
+          "description": "Gets or sets the Oracle connection string. It may carry `User Id` and `Password` itself, or leave them to `Username` and `Password`.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "Value": {
+              "description": "The stored value: plaintext unless `Protected` is true.",
+              "type": "string"
+            },
+            "Protected": {
+              "description": "Whether `Value` is encrypted.",
+              "type": "boolean"
+            }
+          },
+          "examples": [
+            {
+              "Value": "Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=oracle.example.com)(PORT=1521))(CONNECT_DATA=(SERVICE_NAME=ORCLPDB1)))",
+              "Protected": false
+            }
+          ]
+        },
+        "Username": {
+          "description": "Gets or sets the database user the connection signs in as. Sent as a credential beside the connection string, so it never becomes part of it. Requires `Password`.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "Value": {
+              "description": "The stored value: plaintext unless `Protected` is true.",
+              "type": "string"
+            },
+            "Protected": {
+              "description": "Whether `Value` is encrypted.",
+              "type": "boolean"
+            }
+          },
+          "examples": [
+            {
+              "Value": "SYNTRA_READER",
+              "Protected": false
+            }
+          ]
+        },
+        "Password": {
+          "description": "Gets or sets the password of `Username`.",
           "type": [
             "object",
             "null"
@@ -4882,7 +4928,7 @@
           ]
         },
         "TableName": {
-          "description": "Gets or sets the name of the source table or view to query.",
+          "description": "Gets or sets the table or view that is read, written as Oracle reads it: an unquoted name is upper-cased by the database, a quoted one is taken as written.",
           "type": [
             "string",
             "null"
@@ -4891,14 +4937,48 @@
             "HR.EMPLOYEES"
           ]
         },
-        "Query": {
-          "description": "Gets or sets the SQL query to execute against the Oracle database.",
+        "OffsetColumn": {
+          "description": "Gets or sets the column whose highest value marks how far a run has read, such as a modification time or a change number. A run stores the highest value it read; a delta run reads only the rows above the value the previous run stored.",
           "type": [
             "string",
             "null"
           ],
           "examples": [
-            "SELECT EMPLOYEE_ID, EMAIL, LAST_NAME FROM HR.EMPLOYEES WHERE STATUS = 'A'"
+            "MODIFIED"
+          ]
+        },
+        "DeletedColumn": {
+          "description": "Gets or sets the column that marks a row as deleted. A row with a value in it is delivered as deleted, a row without as updated.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "examples": [
+            "DELETED_AT"
+          ]
+        },
+        "Clause": {
+          "description": "Gets or sets the condition of the `WHERE` clause. `<%OffsetColumn%>` stands for the name of `OffsetColumn` as configured, which the condition quotes where it needs to, and `<%Metadata%>` for a bind variable holding the offset of the previous run, `NULL` when there is none. A delta run whose condition does not name `<%Metadata%>` reads the rows whose offset column is greater than that offset. Defaults to `1=1`.",
+          "type": "string",
+          "default": "1=1",
+          "examples": [
+            "STATUS = 'A'"
+          ]
+        },
+        "Delta": {
+          "description": "Gets or sets a value indicating whether the run is a delta synchronization. The host sets it from the `Delta` setting of the job. Defaults to `false`.",
+          "type": "boolean",
+          "default": false,
+          "examples": [
+            true
+          ]
+        },
+        "CommandTimeoutSeconds": {
+          "description": "Gets or sets the number of seconds the query may run before it is cancelled; `0` waits without limit. Defaults to `0`.",
+          "type": "integer",
+          "default": 0,
+          "examples": [
+            600
           ]
         }
       }
