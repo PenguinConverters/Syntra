@@ -37,6 +37,7 @@
       "Provider.Exchange/Provider.Exchange.csproj",
       "Provider.Infoblox.Tests/Provider.Infoblox.Tests.csproj",
       "Provider.Infoblox/Provider.Infoblox.csproj",
+      "Provider.Oracle.Tests/Provider.Oracle.Tests.csproj",
       "Provider.Oracle/Provider.Oracle.csproj",
       "Provider.RESTful.Tests/Provider.RESTful.Tests.csproj",
       "Provider.RESTful/Provider.RESTful.csproj",

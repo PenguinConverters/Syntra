@@ -337,6 +337,9 @@ overrides, deleted objects, relationships and the write-back consumer - is descr
 The Azure Resources connector - walking from subscriptions down to resources, and its defaults -
 is described in [azure-resources.md](azure-resources.md).
 
+The Oracle connector - the query it sends, full and delta runs on an offset column, and deleted
+rows - is described in [oracle.md](oracle.md).
+
 Everything inside `Source` and `Target` is handed to the connector named by `Type` as
 written; the host itself reads only `Type`. The name in `ObjectNamespace` (the file name
 when it is not set) is passed to the target as well, where `Consumer.AzureSQL` names its
@@ -514,7 +517,7 @@ Logic Apps or other automation tools poll S1Transaction for new records and exec
 | CMDB | Generic CMDB systems | DateTime offset |
 | Exchange | Exchange Online | Graph API |
 | DevOps | Azure DevOps | REST API |
-| Oracle | Oracle Database | Planned |
+| Oracle | Oracle Database | Offset column (number, date, timestamp) |
 | Tenable | Tenable Security Center | Planned |
 | Tufin | Tufin Firewall Policy | Planned |
 | Infoblox | Infoblox DNS/DHCP | Planned |

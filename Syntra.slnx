@@ -38,6 +38,7 @@
   <Project Path="Provider.Exchange/Provider.Exchange.csproj" />
   <Project Path="Provider.Infoblox.Tests/Provider.Infoblox.Tests.csproj" />
   <Project Path="Provider.Infoblox/Provider.Infoblox.csproj" />
+  <Project Path="Provider.Oracle.Tests/Provider.Oracle.Tests.csproj" />
   <Project Path="Provider.Oracle/Provider.Oracle.csproj" />
   <Project Path="Provider.RESTful.Tests/Provider.RESTful.Tests.csproj" />
   <Project Path="Provider.RESTful/Provider.RESTful.csproj" />
