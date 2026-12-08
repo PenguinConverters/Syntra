@@ -108,6 +108,59 @@ The `.zip` and `.tar.gz` archives hold one host each, for an installation by han
 
 ## Running Syntra
 
+### Choosing how jobs are scheduled
+
+Each job is one configuration file, and there are two ways to run it on a schedule.
+
+**The service host** (`svcsyntra`, the Windows service `Syntra` or the systemd unit `syntra`)
+runs every job in its `Configuration` folder on the cron expression in that job's `Schedule`.
+It needs no scheduler of the operating system. Its limits:
+
+- **Every change needs a restart of the whole service.** The service reads `Configuration` once,
+  when it starts. Adding, changing, pausing or removing a single job, or changing its schedule,
+  takes effect only after the service restarts - which stops every job with it. A job that is
+  running when the service stops is cancelled.
+- **Minute precision.** `Schedule` takes the classic five-field cron expression - minute, hour,
+  day of month, month, day of week - so the shortest interval is one minute: `*/1 * * * *`. A
+  six-field expression with seconds is not accepted, and the service skips that job with an
+  error in the log.
+- **UTC.** Schedules are evaluated in UTC, not in the server's time zone. `0 2 * * *` runs at
+  02:00 UTC, which is 03:00 in Zurich in winter and 04:00 in summer.
+
+**The command-line host** (`CMDSYNTRA`, `cmdsyntra` on Linux) runs one job once and exits, so
+any scheduler can start it. Each job is then scheduled, paused and changed on its own, and
+nothing else restarts:
+
+- **cron on Linux.** One line per job, with minute precision and in the server's time zone
+  unless the crontab sets `CRON_TZ`. Run it as the service account:
+
+  ```cron
+  # /etc/cron.d/syntra
+  */15 * * * *  syntra  /usr/bin/cmdsyntra --configuration=Configuration/ADUser-DELTA.yaml
+  0 2 * * *     syntra  /usr/bin/cmdsyntra --configuration=Configuration/ADUser-FULL.yaml
+  ```
+
+- **Windows Task Scheduler.** One task per job. The trigger dialog offers 5 minutes as the
+  shortest repetition; 1 minute can be typed into it or set with `schtasks`, and nothing
+  shorter is possible. A relative `--configuration` path is found under the installation
+  folder, whatever the task's "Start in":
+
+  ```powershell
+  schtasks /Create /TN "Syntra\ADUser-DELTA" /RU SYSTEM /SC MINUTE /MO 15 `
+      /TR "\"C:\Program Files\Penguin Converters\Syntra\CMDSYNTRA.exe\" --configuration=Configuration\ADUser-DELTA.yaml"
+  ```
+
+- **Containers and other schedulers.** The Linux archive runs in any container with the
+  libraries the Linux packages depend on, started by a Kubernetes `CronJob`, a CI schedule or
+  an orchestrator of your own. Mount `Configuration`, `Data` and `Logs` beside the executable,
+  so delta state survives the container.
+
+Do not schedule the same job both ways. Whichever starts second while the other runs does not
+run at all - the console host exits with `Another run holds the data of '<name>'` and code 1,
+the service skips that run (see
+[The data is locked for the whole run](#the-data-is-locked-for-the-whole-run)) - so nothing is
+corrupted, but runs are lost.
+
 ### Console Mode (One-Time Sync)
 
 ```bash
