@@ -49,18 +49,32 @@ bytes behind a name somebody may already have downloaded. Cut a new version inst
 
 ## What a release contains
 
-Two archives per runtime identifier - the console host and the service host - the
-configuration generator and the job-file schema, plus `SHA256SUMS.txt`:
+An installer for Windows and packages for Debian and Red Hat Linux, two archives per runtime
+identifier - the console host and the service host - the configuration generator and the
+job-file schema, plus `SHA256SUMS.txt`:
 
 ```
-syntra-console-1.0.10.0-win-x64.zip               signed
-syntra-service-1.0.10.0-win-x64.zip               signed
-syntra-console-1.0.10.0-linux-x64.tar.gz
-syntra-service-1.0.10.0-linux-x64.tar.gz
-syntra-configuration-generator-1.0.10.0.html
-syntra-1.0.10.0.schema.json
+syntra-1.0.12.3-win-x64.msi                       signed
+syntra_1.0.12.3_amd64.deb
+syntra-1.0.12.3-1.x86_64.rpm
+syntra-console-1.0.12.3-win-x64.zip               signed
+syntra-service-1.0.12.3-win-x64.zip               signed
+syntra-console-1.0.12.3-linux-x64.tar.gz
+syntra-service-1.0.12.3-linux-x64.tar.gz
+syntra-configuration-generator-1.0.12.3.html
+syntra-1.0.12.3.schema.json
 SHA256SUMS.txt
 ```
+
+The installer and the packages install both hosts into one folder - `C:\Program Files\Penguin
+Converters\Syntra` on Windows, `/opt/syntra` on Linux - with `Configuration`, `Data` and
+`Logs` beside them, and register the service without starting it. Both hosts read those
+folders beside their own executable, so one folder gives them one set of jobs and one set of
+delta state. The two hosts are built separately and do not ship identical libraries: where a
+library differs, the folder takes the newer version of the two, which the host built against
+the older one also loads. Upgrades and removal keep configuration, data, logs and
+`appsettings.json`. What each installs where, and how to start the service, is in
+[user-guide.md](user-guide.md#installing-syntra).
 
 The generator page writes a job file in any browser, offline, and the schema gives an editor
 completion and validation for the same files - see
@@ -104,18 +118,21 @@ Every asset is covered by `SHA256SUMS.txt`:
 sha256sum -c SHA256SUMS.txt
 ```
 
-In the **Windows** archives, everything Syntra built is Authenticode-signed with the
-Penguin Converters certificate, as is any dependency that arrived unsigned. Third-party
-signatures are left exactly as their publishers set them: re-signing somebody else's binary
-with our certificate would destroy the provenance of a file we did not build.
+The **Windows installer** and, in it and in the Windows archives, everything Syntra built are
+Authenticode-signed with the Penguin Converters certificate. Nothing else is: a dependency
+ships exactly as its publisher released it, signed or not. Our signature states that we built
+a file, which on somebody else's binary would be false, and on a signed one would also destroy
+its publisher's provenance.
 
 ```powershell
+Get-AuthenticodeSignature .\syntra-1.0.12.3-win-x64.msi | Format-List Status, SignerCertificate
 Get-AuthenticodeSignature .\CMDSYNTRA.exe | Format-List Status, SignerCertificate
 ```
 
-The **Linux** archives are not signed. Authenticode is a Windows facility, and these
-archives are packed on Linux and never rewritten - repacking one on Windows would drop the
-execute bit off the apphost. Check them against `SHA256SUMS.txt`.
+The **Linux** archives and packages are not signed. Authenticode is a Windows facility, these
+are built on Linux and never rewritten - repacking one on Windows would drop the execute bit
+off the apphost - and the packages carry no repository signature. Check them against
+`SHA256SUMS.txt`.
 
 ## How connectors reach the host
 

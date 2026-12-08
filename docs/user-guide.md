@@ -27,6 +27,85 @@ Syntra is an IAM (Identity & Access Management) and Automation framework by Peng
 - Role-based access with dynamic approver selection
 - Audit trail for all operations
 
+## Installing Syntra
+
+Every [release](https://github.com/PenguinConverters/Syntra/releases) carries an installer for
+Windows and packages for the two Linux families, beside the plain archives. Each installs both
+hosts - the command-line host `CMDSYNTRA` and the service host `svcsyntra` - into one folder,
+with the `Configuration`, `Data` and `Logs` folders beside them. Both hosts read those folders
+beside their own executable, so a job tried out from the command line continues from the same
+delta state when the service runs it. Each carries its own .NET runtime.
+
+The service is installed but **not started**: a server may already run its jobs another way,
+and a service that started on install would run every job in `Configuration` a second time.
+
+### Windows
+
+```powershell
+msiexec /i syntra-1.0.12.3-win-x64.msi
+```
+
+| Where | What |
+|---|---|
+| `C:\Program Files\Penguin Converters\Syntra\` | both hosts; the folder is on the system `PATH` |
+| `...\Syntra\Configuration\` | your job files |
+| `...\Syntra\Data\` | delta state of the file data store |
+| service `Syntra` | `svcsyntra.exe` as Local System, manual start |
+
+Start the service when Syntra should run its jobs on their schedules, or install with it set
+to start automatically and started at once:
+
+```powershell
+sc.exe config Syntra start= auto
+sc.exe start Syntra
+
+# or, at install time
+msiexec /i syntra-1.0.12.3-win-x64.msi SERVICE_START=auto
+```
+
+An upgrade keeps a service that starts automatically starting automatically, and starts it
+again. Upgrades and removal leave your configuration files, `Data`, `Logs` and
+`appsettings.json` in place. The installer and every program Penguin Converters built in it
+are code-signed.
+
+### Linux
+
+```bash
+# Debian, Ubuntu
+sudo apt install ./syntra_1.0.12.3_amd64.deb
+
+# Red Hat Enterprise Linux, Fedora, Rocky, Alma
+sudo dnf install ./syntra-1.0.12.3-1.x86_64.rpm
+```
+
+| Where | What |
+|---|---|
+| `/opt/syntra/` | both hosts |
+| `/opt/syntra/Configuration/` | your job files; `root:syntra`, mode `0750` |
+| `/opt/syntra/Data/`, `/opt/syntra/Logs/` | delta state and logs; `syntra:syntra`, mode `0750` |
+| `/usr/bin/cmdsyntra` | the command-line host |
+| unit `syntra.service` | `svcsyntra` as the system account `syntra`, neither enabled nor started |
+
+```bash
+sudo systemctl enable --now syntra
+journalctl -u syntra
+
+# Run the command-line host as the service account, so what it writes stays the service's
+sudo -u syntra cmdsyntra --configuration=Configuration/ADUser-DELTA.yaml
+```
+
+The package installs what the runtime loads from the system - ICU, OpenSSL and the C and C++
+runtimes. An upgrade restarts the service only if it was running. Removal keeps your
+configuration files, `Data`, `Logs` and the `syntra` account; purging the `.deb` also removes
+`appsettings.json`. The packages are not signed: check them against `SHA256SUMS.txt` on the
+release.
+
+### From an archive
+
+The `.zip` and `.tar.gz` archives hold one host each, for an installation by hand. Each has a
+`README.txt` naming the executable and the command that runs it. See
+[releasing.md](releasing.md#what-a-release-contains).
+
 ## Running Syntra
 
 ### Console Mode (One-Time Sync)
@@ -49,15 +128,22 @@ so `--configuration=Configuration\ADUser-DELTA.yaml` finds the file under the in
 
 ### Windows Service
 
-```bash
-# Install as Windows Service
-sc create Syntra binpath="C:\Syntra\svcsyntra.exe"
-sc start Syntra
+The installer registers the service `Syntra`; see [Installing Syntra](#installing-syntra). From
+a service archive instead, register it by hand from an elevated prompt:
+
+```powershell
+sc.exe create Syntra binPath= "C:\Syntra\svcsyntra.exe" start= auto
+sc.exe start Syntra
 ```
 
-Place configuration files in a `Configuration/` subdirectory. Each `.yaml` or `.json` file defines a sync job with a cron schedule.
+The service loads every `.yaml`, `.yml` or `.json` file in the `Configuration` folder beside
+`svcsyntra.exe` when it starts. Each file defines a job with a cron schedule of its own.
+Restart the service after changing them.
 
 ### Linux Daemon (systemd)
+
+The packages install the unit `syntra.service`; see [Installing Syntra](#installing-syntra).
+From a service archive instead, unpacked to `/opt/syntra`, a minimal unit reads:
 
 ```ini
 [Unit]
