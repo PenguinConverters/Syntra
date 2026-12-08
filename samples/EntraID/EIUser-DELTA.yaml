@@ -1,0 +1,49 @@
+# Entra ID users -> [dbo].[EIUser]
+#
+# Users of the tenant, members and guests, one row each.
+# Application permission: User.Read.All.
+#
+# Copy it to samples/local/, set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/EIUser-DELTA.yaml --schema   what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/EIUser-DELTA.yaml            the synchronization
+# The table is part of Consumer.AzureSQL.Database. See docs/entra-id-tables.md.
+
+ObjectNamespace: "EntraID.EIUser"
+# A delta job: the first run reads everything, each later run only what changed since. The
+# host keeps the delta token under Data/, named after this file.
+Delta: true
+# Schedule: "*/15 * * * *"                           # read by the service host; the console runs once
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.EntraID"
+  TenantId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the directory (tenant) ID
+  # The app registration the run signs in as. Without ClientId the run takes the identity of
+  # the host - its managed identity in Azure - and needs no secret.
+  ClientId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the application (client) ID
+  ClientSecret:                                      # CHANGE; protect it with Keyra outside a lab
+    Value: "<client secret>"
+    Protected: false
+  EndPoint: "users"
+  Delta: true
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "EIUser"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  # The anchor: the object ID Graph assigns, unique on the table
+  # (UQ_EIUser_id).
+  PrimaryKeys:
+    id:
+  # A column named after the table belongs to the database unless it is stated.
+  Properties:
+    EIUserTenantId: { Value: "<%Source:TenantId%>" }
+  # Every other column is filled from the property of its name.
+  # Refused by the delta query of users, or needing a permission of their own (AuditLog.Read.All,
+  # CustomSecAttributeAssignment.Read.All).
+  ColumnsToIgnore: [ signInActivity, customSecurityAttributes ]
+  HasDeletedColumn: true
+  DeletedColumnName: "EIUserDeleted"
+  # Graph reports a deleted object in the delta, and its row is marked deleted. A delta run does
+  # not reconcile: what it does not return has not changed.

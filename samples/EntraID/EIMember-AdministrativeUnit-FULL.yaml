@@ -1,0 +1,56 @@
+# Entra ID administrative unit members -> [dbo].[EIMember]
+#
+# The members of administrative units, one row per unit and member, read in full.
+# Application permission: AdministrativeUnit.Read.All.
+#
+# Copy it to samples/local/, set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/EIMember-AdministrativeUnit-FULL.yaml --schema   what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/EIMember-AdministrativeUnit-FULL.yaml            the synchronization
+# The table is part of Consumer.AzureSQL.Database. See docs/entra-id-tables.md.
+
+ObjectNamespace: "EntraID.EIMember"
+# Schedule: "0 3 * * *"                              # read by the service host; the console runs once
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.EntraID"
+  TenantId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the directory (tenant) ID
+  # The app registration the run signs in as. Without ClientId the run takes the identity of
+  # the host - its managed identity in Azure - and needs no secret.
+  ClientId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the application (client) ID
+  ClientSecret:                                      # CHANGE; protect it with Keyra outside a lab
+    Value: "<client secret>"
+    Protected: false
+  EndPoint: "directory/administrativeUnits"
+  # Handed to the level below: the object holding the relationship.
+  Properties: { objectId: "<%id%>" }
+  Children:
+    - EndPoint: "directory/administrativeUnits/<%objectId%>/members"
+      Parameters: { "$select": "id" }
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "EIMember"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  # The anchor: the holding object and its member or owner, unique on the table
+  # (UQ_EIMember_objectId_id).
+  PrimaryKeys:
+    id:
+    objectId:
+  # A column named after the table belongs to the database unless it is stated. The table
+  # holds the relationships of several kinds of object; ObjectClass tells them apart.
+  Properties:
+    EIMemberTenantId: { Value: "<%Source:TenantId%>" }
+    ODataType: { Value: "<%@odata.type%>" }
+    ObjectClass: { Value: "AdministrativeUnit" }
+  HasDeletedColumn: true
+  DeletedColumnName: "EIMemberDeleted"
+  # A row the run no longer finds is marked deleted - never more than DeletePercent of the rows
+  # in scope in one run, and only rows of this tenant and of this kind of object.
+  ReconcileDeletions: true
+  Thresholds:
+    DeletePercent: 10
+  DeletionConstraints:
+    EIMemberTenantId: "00000000-0000-0000-0000-000000000000" # CHANGE: as TenantId
+    ObjectClass: "AdministrativeUnit"

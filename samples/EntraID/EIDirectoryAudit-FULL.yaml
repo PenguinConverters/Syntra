@@ -1,0 +1,44 @@
+# Entra ID directory audits -> [dbo].[EIDirectoryAudit]
+#
+# The directory audit log, one row per logged activity. Entra ID keeps the log for 30 days
+# (7 without a premium licence); the table keeps every entry a run has seen.
+# Application permission: AuditLog.Read.All.
+#
+# Copy it to samples/local/, set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/EIDirectoryAudit-FULL.yaml --schema   what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/EIDirectoryAudit-FULL.yaml            the synchronization
+# The table is part of Consumer.AzureSQL.Database. See docs/entra-id-tables.md.
+
+ObjectNamespace: "EntraID.EIDirectoryAudit"
+# Schedule: "0 * * * *"                              # read by the service host; the console runs once
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.EntraID"
+  TenantId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the directory (tenant) ID
+  # The app registration the run signs in as. Without ClientId the run takes the identity of
+  # the host - its managed identity in Azure - and needs no secret.
+  ClientId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the application (client) ID
+  ClientSecret:                                      # CHANGE; protect it with Keyra outside a lab
+    Value: "<client secret>"
+    Protected: false
+  EndPoint: "auditLogs/directoryAudits"
+  # Narrow the read to recent entries once the table holds the history, such as
+  # Parameters: { $filter: "activityDateTime ge 2026-01-01T00:00:00Z" }
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "EIDirectoryAudit"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  # The anchor: the object ID Graph assigns, unique on the table
+  # (UQ_EIDirectoryAudit_id).
+  PrimaryKeys:
+    id:
+  # A column named after the table belongs to the database unless it is stated.
+  Properties:
+    EIDirectoryAuditTenantId: { Value: "<%Source:TenantId%>" }
+  # Every other column is filled from the property of its name.
+  HasDeletedColumn: true
+  DeletedColumnName: "EIDirectoryAuditDeleted"
+  # An entry leaves the log when it ages out, not when it is undone: the job does not reconcile.
