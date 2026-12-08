@@ -7,6 +7,9 @@ base view `VW_EI{Entity}` and the view of active rows `VA_EI{Entity}`. The table
 column read from Graph, carries an `MS_Description` taken from the Graph definition of the
 entity.
 
+[samples/EntraID](../samples/EntraID) holds a complete job for every table, with the application
+permission each one needs.
+
 ## Tables
 
 | Table | Graph entity | Anchor |
