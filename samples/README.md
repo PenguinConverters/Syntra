@@ -7,6 +7,7 @@ each setting that has to change.
 | Folder | Jobs | Tables |
 |---|---|---|
 | `ActiveDirectory/` | `ADUser`, `ADGroup`, `ADComputer`, `ADOrganizationalUnit`, `ADGroupManagedServiceAccount`, `ADForeignSecurityPrincipals`, `ADMember`, `ADPermission`, `ADAllowedToDelegateTo` | The tables of the same names in `Consumer.AzureSQL.Database`; `ADResourceBasedDelegation` and `ADGroupManagedServiceAccountPasswordReader` also write `ADPermission` |
+| `EntraID/` | One job per `EI` table, a delta and a full job where both are needed | The `EI` tables of `Consumer.AzureSQL.Database`, see [entra-id-tables.md](../docs/entra-id-tables.md) |
 
 To write a job that has no sample, use the
 [configuration generator](../docs/configuration-generator.md): it lists every setting of every
@@ -69,3 +70,47 @@ one value by the tables, so the jobs take the first value (`Attributes: { MultiV
 
 Every job is a full synchronization. See [docs/active-directory.md](../docs/active-directory.md)
 for every setting of the connector.
+
+## What the Entra ID jobs do
+
+Each job signs in as an app registration with a client secret, or, without `ClientId`, as the
+managed identity of the host. The app needs the application permission each file names, with
+admin consent; the jobs only read.
+
+A job named `-DELTA` reads the delta query of its endpoint: the first run reads everything, each
+later run only what changed, deletions included. A job named `-FULL` reads everything every time
+and marks deleted what it no longer finds, for what Graph has no delta for and for what the delta
+leaves out.
+
+| Job | Reads | Application permission |
+|---|---|---|
+| `EIUser-DELTA` | `users/delta` | User.Read.All |
+| `EIGroup-DELTA` | `groups/delta` | Group.Read.All |
+| `EIApplication-DELTA` | `applications/delta` | Application.Read.All |
+| `EIServicePrincipal-DELTA` | `servicePrincipals/delta` | Application.Read.All |
+| `EIDevice-DELTA` | `devices/delta` | Device.Read.All |
+| `EIDirectoryRole-DELTA` | `directoryRoles/delta` | RoleManagement.Read.Directory |
+| `EIAdministrativeUnit-DELTA` | `directory/administrativeUnits/delta` | AdministrativeUnit.Read.All |
+| `EIOAuth2PermissionGrant-DELTA` | `oauth2PermissionGrants/delta` | DelegatedPermissionGrant.Read.All |
+| `EIMember-DELTA` | `members@delta` of `groups/delta` | GroupMember.Read.All |
+| `EIMember-FULL` | `groups/{id}/members` | GroupMember.Read.All |
+| `EIMember-DirectoryRole-FULL` | `directoryRoles/{id}/members` | RoleManagement.Read.Directory |
+| `EIMember-AdministrativeUnit-FULL` | `directory/administrativeUnits/{id}/members` | AdministrativeUnit.Read.All |
+| `EIOwner-{Kind}-DELTA` | `owners@delta` of `groups`, `applications`, `servicePrincipals` | Group.Read.All, Application.Read.All |
+| `EIOwner-{Kind}-FULL` | `{endpoint}/{id}/owners` of the same | Group.Read.All, Application.Read.All |
+| `EIRegisteredOwner-FULL` | `devices/{id}/registeredOwners` | Device.Read.All |
+| `EIAppRole-FULL` | the `appRoles` of `servicePrincipals` | Application.Read.All |
+| `EIAppRoleAssignment-FULL` | `servicePrincipals/{id}/appRoleAssignedTo` | Application.Read.All |
+| `EIAuthenticationMethod-FULL` | `users/{id}/authentication/methods` | UserAuthenticationMethod.Read.All |
+| `EIDomain-FULL` | `domains` | Domain.Read.All |
+| `EIOrganization-FULL` | `organization` | Organization.Read.All |
+| `EINamedLocation-FULL` | `identity/conditionalAccess/namedLocations` | Policy.Read.All |
+| `EIDirectoryAudit-FULL` | `auditLogs/directoryAudits` | AuditLog.Read.All |
+| `EIAccessPackage-FULL` | `identityGovernance/entitlementManagement/accessPackages` | EntitlementManagement.Read.All |
+| `EIAccessPackageAssignmentRequest-FULL` | `identityGovernance/entitlementManagement/assignmentRequests` | EntitlementManagement.Read.All |
+
+Run a `-FULL` job of a relationship less often than its `-DELTA` job, on the same table: Graph
+does not report the memberships and owners of a deleted object or of a deleted member in the
+delta, and the full job removes them. `ObjectClass` keeps each job to the rows of its own kind.
+Access packages and their requests need a Microsoft Entra ID Governance or P2 licence in the
+tenant; without one Graph answers 403 and the run writes nothing.

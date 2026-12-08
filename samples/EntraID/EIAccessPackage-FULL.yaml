@@ -1,0 +1,48 @@
+# Entra ID access packages -> [dbo].[EIAccessPackage]
+#
+# The access packages of entitlement management, one row each. Needs a Microsoft Entra ID
+# Governance or P2 licence in the tenant.
+# Application permission: EntitlementManagement.Read.All.
+#
+# Copy it to samples/local/, set what is marked CHANGE, and run
+#   CMDSYNTRA --configuration=samples/local/EIAccessPackage-FULL.yaml --schema   what the source delivers, nothing written
+#   CMDSYNTRA --configuration=samples/local/EIAccessPackage-FULL.yaml            the synchronization
+# The table is part of Consumer.AzureSQL.Database. See docs/entra-id-tables.md.
+
+ObjectNamespace: "EntraID.EIAccessPackage"
+# Schedule: "0 4 * * *"                              # read by the service host; the console runs once
+
+Source:
+  Type: "PenguinConverters.Syntra.Provider.EntraID"
+  TenantId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the directory (tenant) ID
+  # The app registration the run signs in as. Without ClientId the run takes the identity of
+  # the host - its managed identity in Azure - and needs no secret.
+  ClientId: "00000000-0000-0000-0000-000000000000"   # CHANGE: the application (client) ID
+  ClientSecret:                                      # CHANGE; protect it with Keyra outside a lab
+    Value: "<client secret>"
+    Protected: false
+  EndPoint: "identityGovernance/entitlementManagement/accessPackages"
+
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  TableName: "EIAccessPackage"
+  ConnectionString:                                  # CHANGE; protect it with Keyra outside a lab
+    Value: "Server=sql.example.com;Database=Syntra;Integrated Security=true;Encrypt=true"
+    Protected: false
+  # The anchor: the object ID Graph assigns, unique on the table
+  # (UQ_EIAccessPackage_id).
+  PrimaryKeys:
+    id:
+  # A column named after the table belongs to the database unless it is stated.
+  Properties:
+    EIAccessPackageTenantId: { Value: "<%Source:TenantId%>" }
+  # Every other column is filled from the property of its name.
+  HasDeletedColumn: true
+  DeletedColumnName: "EIAccessPackageDeleted"
+  # A row the run no longer finds is marked deleted - never more than DeletePercent of the rows
+  # in scope in one run, and only rows of this tenant.
+  ReconcileDeletions: true
+  Thresholds:
+    DeletePercent: 10
+  DeletionConstraints:
+    EIAccessPackageTenantId: "00000000-0000-0000-0000-000000000000" # CHANGE: as TenantId
