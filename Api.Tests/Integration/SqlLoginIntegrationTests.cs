@@ -535,6 +535,63 @@ public class SqlLoginIntegrationTests
     }
 
     /// <summary>
+    /// A refused caller receives the error object of every other failure, with a code and a
+    /// trace identifier, beside the challenge.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_WithAWrongPassword_AnswersWithAnErrorObject()
+    {
+        //Arrange
+        using HttpRequestMessage request = Request(HttpMethod.Get, "api/VW_S1Session", _reader with { Password = "wrong" });
+
+        //Act
+        using HttpResponseMessage response = await _client.SendAsync(request);
+        string content = await response.Content.ReadAsStringAsync();
+        JsonElement error = JsonDocument.Parse(content).RootElement.GetProperty("error");
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+            Assert.That(error.GetProperty("code").GetString(), Is.EqualTo("Unauthorized"));
+            Assert.That(error.GetProperty("innererror").GetProperty("traceId").GetString(), Is.Not.Empty);
+            Assert.That(content, Does.Not.Contain(_reader.Name));
+            Assert.That(response.Headers.WwwAuthenticate.ToString(), Does.StartWith("Basic"));
+        });
+    }
+
+    /// <summary>
+    /// A database that cannot be reached while the caller signs in is answered as unavailable,
+    /// in the format of every other failure, and names neither the server nor the error of the
+    /// database.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_WhenTheDatabaseCannotBeReached_AnswersAsUnavailable()
+    {
+        //Arrange
+        using SqlLoginApiFactory unreachable = new SqlLoginApiFactory(
+            "Server=tcp:127.0.0.1,1;Connect Timeout=3;Encrypt=false;Database=Nowhere", LifetimeSeconds);
+        using HttpClient client = unreachable.CreateClient();
+        using HttpRequestMessage request = Request(HttpMethod.Get, "api/VW_S1Session", _reader);
+
+        //Act
+        using HttpResponseMessage response = await client.SendAsync(request);
+        string content = await response.Content.ReadAsStringAsync();
+        JsonElement error = JsonDocument.Parse(content).RootElement.GetProperty("error");
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That((int)response.StatusCode, Is.AnyOf(503, 504), content);
+            Assert.That(error.GetProperty("code").GetString(), Is.AnyOf("DatabaseUnavailable", "Timeout"));
+            Assert.That(error.GetProperty("innererror").GetProperty("traceId").GetString(), Is.Not.Empty);
+            Assert.That(content, Does.Not.Contain("127.0.0.1").And.Not.Contain("SqlException").And.Not.Contain("network"));
+        });
+    }
+
+    /// <summary>
     /// With pooling turned off in the connection string the API serves each login as itself and
     /// still refuses a wrong password.
     /// </summary>

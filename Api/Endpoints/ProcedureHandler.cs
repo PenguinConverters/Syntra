@@ -336,6 +336,7 @@ public sealed class ProcedureHandler
         try
         {
             value = convert();
+            SqlValueConverter.EnsureFits(value, parameter.Type, false);
         }
         catch (FormatException exception)
         {

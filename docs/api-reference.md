@@ -73,6 +73,49 @@ Every value becomes a parameter of the declared type of the column it is compare
 from the request is written into the statement, and no comparison makes the database convert a
 column - which is what keeps an index usable.
 
+**A value has to fit the column it is compared with.** A parameter of the type of the column
+would cut a longer text and round a finer number without a word, and the comparison would then
+select rows nobody asked for. Such a value is refused with status 400 and the reason instead:
+
+| Compared with | Refused |
+|---|---|
+| a character or binary column | a value longer than the column: `code eq 'ABCDEFGHIJK'` on `varchar(10)` |
+| a `decimal` or `money` column | more decimal places than the column holds, or more digits in front of the point: `amount ge 100.004` on `decimal(9,2)` |
+| `datetime2`, `datetimeoffset`, `time` | more decimal places of a second than the column holds |
+| `datetime` | fractions of a millisecond; `smalldatetime`: seconds |
+| a `rowversion` column | a value that is not eight bytes |
+
+The same holds for the key of [one row](#one-row) and for a `$skiptoken`. Write the value as the
+column holds it - `amount ge 100.00`, not `100.004` - and state the boundary with the operator.
+
+### Reading changes
+
+A table that carries a `rowversion` column can be read for what changed since the last read:
+
+```
+GET api/S1Request?$orderby=S1RequestRowVersion&$top=1000
+GET api/S1Request?$orderby=S1RequestRowVersion&$filter=S1RequestRowVersion gt binary'AAAAAAAAB9E='
+```
+
+The first reads everything in the order it was changed; follow `@odata.nextLink` to the end and
+keep the row version of the last row. The second reads what changed after it; keep the row
+version of its last row in turn. A read that returns no row leaves the value as it is. The row
+version column has to be among the selected columns, and the Base64 value is percent-encoded in
+the address (`+`, `/` and `=`).
+
+A read that orders or filters by a row version column **returns only what is committed below the
+oldest change still open** (`MIN_ACTIVE_ROWVERSION()`). A change made by a transaction that is
+still running carries a lower row version than changes committed after it began, and cannot be
+seen yet. Without the bound, a caller would take the row version of a later change as its new
+starting point and never read the earlier one. With it, the later changes are held back until
+the transaction is committed, and the next read returns them all. The consequences:
+
+- A change may appear one read later than it was committed, never out of order and never lost.
+- The bound is that of the whole database: one transaction left open for a long time holds back
+  the changes of every table until it ends.
+- A row that was deleted does not appear. A table whose deletions have to be read marks the row
+  as deleted instead of removing it, as the Syntra tables do with their `Deleted` column.
+
 ### Paging
 
 A page carries links to its neighbours:
@@ -190,6 +233,12 @@ that is no parameter of the procedure is refused.
 Each value is sent as a parameter of the declared type. A JSON object or array given for a text
 parameter is passed as JSON text.
 
+A text or binary value longer than its parameter is refused with status 400, and so is a number
+with more digits in front of the decimal point than the parameter holds: the procedure would
+otherwise receive, and store, something else than was sent. Decimal places and fractions of a
+second beyond the scale of the parameter are rounded, as the database rounds them. The same
+holds for the arguments of a table-valued function.
+
 ### Which method
 
 A procedure answers to exactly one method:
@@ -275,24 +324,58 @@ All descriptions carry an `ETag` and answer `304` to a matching `If-None-Match`.
 { "error": { "code": "BadRequest", "message": "…", "innererror": { "traceId": "…" } } }
 ```
 
-| Status | When |
-|---|---|
-| 400 | Malformed address, unsupported option, unknown column or parameter, value of the wrong type; an error a procedure raises itself |
-| 401 | Not authenticated; the identity provider requires the caller to sign in again; the database refused the SQL Server login (code `LoginRefused`) |
-| 403 | The caller cannot be carried into the database in this deployment |
-| 404 | The object or row does not exist, **or the caller may not reach it** |
-| 405 | The object does not answer to the method; `Allow` names the one it does |
-| 409 | A constraint or a unique index refused the change |
-| 503 | The request was chosen as a deadlock victim; `Retry-After` says when to try again |
-| 504 | The database did not answer in time |
-| 500 | Anything else; the cause is in the log under the `traceId` |
+Every failure is answered in this one format, whatever part of the request failed: the work of
+an address, the authentication, an address nothing answers to. The `code` names the kind of
+failure and does not change between versions; a client decides on it, not on the `message`. The
+`message` is written for the person who made the request. The `traceId` is the key to the log.
+
+| Status | Code | When |
+|---|---|---|
+| 400 | `BadRequest` | Malformed address or body, unsupported option, unknown column or parameter, a parameter the object takes is missing |
+| 400 | `InvalidValue` | A value is not of the type of its parameter or column |
+| 400 | `ValueOutOfRange` | A number or a date is outside the range of its parameter or column |
+| 400 | `ValueTooLong` | A text is longer than its parameter or column |
+| 400 | `ValueRequired` | A value that is required was not supplied |
+| 400 | `NotComparable` | The column is of a type that cannot be filtered or ordered by |
+| 400 | `TooManyValues` | The request holds more values than one statement can take |
+| 400, or 400 to 599 | `DatabaseError` | An error a procedure raised itself; its message is the message of the procedure |
+| 401 | `Unauthorized` | No valid credentials |
+| 401 | `InteractionRequired` | The identity provider requires the caller to sign in again |
+| 401 | `LoginRefused` | The database refused the SQL Server login |
+| 403 | `Forbidden` | The caller is authenticated but not allowed to use the API |
+| 403 | `DatabaseAccessDenied` | The caller has no login in the database, or the login is disabled |
+| 403 | `ApplicationCallersNotAllowed`, `KerberosRequired`, `WindowsIdentityRequired` | The caller cannot be carried into the database in this deployment |
+| 404 | `NotFound` | The object or row does not exist, **or the caller may not reach it** |
+| 405 | `MethodNotAllowed` | The object does not answer to the method; `Allow` names the one it does |
+| 409 | `Duplicate` | A row with the same key or unique value already exists |
+| 409 | `ConstraintViolation` | A foreign key or a check constraint refused the change |
+| 409 | `ConcurrentChange` | Somebody else changed the data while the request ran |
+| 413 | `RequestTooLarge` | The request is too large |
+| 502 | `IdentityProviderError` | The identity provider did not issue the token the database needs |
+| 503 | `Deadlock`, `LockTimeout` | The request lost against another one; `Retry-After` says when to try again |
+| 503 | `DatabaseBusy` | Every pooled connection of the caller is in use; `Retry-After` |
+| 503 | `DatabaseUnavailable` | The database cannot be reached, is failing over or is throttling; `Retry-After` |
+| 503 | `DatabaseReadOnly` | The database does not accept changes at the moment; `Retry-After` |
+| 504 | `Timeout` | The database did not answer in time |
+| 507 | `InsufficientStorage` | The database or its log is full |
+| 500 | `ServerError` | Anything else; the cause is in the log under the `traceId` |
 
 A missing object and a denied permission are deliberately not told apart, so the answer does not
 reveal which objects exist.
 
-Only the message of an error a procedure raised itself reaches the caller. Any other message of
-the database stays in the log. A procedure chooses the status with the error number; see
+**What never reaches the caller.** The message of the database, with its names of tables,
+columns and constraints, the error number, a stack trace or the name of a server. The one
+exception is the message of an error a procedure raised itself with a number from 50000, which
+is written for the caller; when the database adds an error of its own after it, only the message
+of the procedure is passed on. A procedure chooses the status with the error number; see
 [api-database-objects.md](api-database-objects.md#errors).
+
+**What reaches the log.** Every failure, once, with the method, the address, the caller, the
+status, the code and the `traceId`. An error of the database is logged with its number, state,
+severity, procedure and line and with every message it carries. A failure of the server (5xx) is
+logged as an error with its stack trace, a refused caller (401, 403) as a warning, any other
+failure of a request as information. Where the log goes is described in
+[api-hosting.md](api-hosting.md#logging).
 
 A read is streamed, so its status is sent before all rows are read. When a read fails after
 that, the connection is aborted: the client sees an incomplete answer and never a truncated page

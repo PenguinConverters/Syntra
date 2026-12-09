@@ -8,6 +8,7 @@ using PenguinConverters.Syntra.Api.Catalog;
 using PenguinConverters.Syntra.Api.Endpoints;
 using PenguinConverters.Syntra.Api.Execution;
 using PenguinConverters.Syntra.Api.Settings;
+using PenguinConverters.Syntra.Logging.File;
 
 namespace PenguinConverters.Syntra.Api;
 
@@ -37,6 +38,9 @@ public static class Program
                 "Database:ConnectionString states Pooling=false. Every request opens a physical database session of its own.");
         }
 
+        application.UseExceptionHandler();
+        application.UseStatusCodePages(status => ApiErrors.WriteAsync(
+            status.HttpContext, ApiErrors.FromStatus(status.HttpContext.Response.StatusCode)));
         application.UseHttpsRedirection();
         application.UseCors();
         application.UseAuthentication();
@@ -73,6 +77,13 @@ public static class Program
         builder.Services.Configure<DatabaseSettings>(configuration.GetSection(DatabaseSettings.SectionName));
         builder.Services.Configure<AuthenticationSettings>(configuration.GetSection(AuthenticationSettings.SectionName));
 
+        IConfigurationSection fileLog = configuration.GetSection("Logging:File");
+
+        if (fileLog.Exists())
+            builder.Services.AddSingleton<ILoggerProvider>(_ => new FileLoggerProvider(FileLoggerOptions.FromConfiguration(fileLog)));
+
+        builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+        builder.Services.AddProblemDetails();
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton(provider => new SqlConnectionStrings(provider.GetRequiredService<IOptions<DatabaseSettings>>().Value));
         builder.Services.AddSingleton<CatalogCache>();

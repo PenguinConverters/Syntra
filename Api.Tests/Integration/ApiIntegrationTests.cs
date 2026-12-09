@@ -427,6 +427,14 @@ public class ApiIntegrationTests
     [TestCase("api/FN_S1Sample_ByCategory?@Nope=1", HttpStatusCode.BadRequest)]
     [TestCase("api/FN_S1Sample_ByCategory(MinAmount='abc')", HttpStatusCode.BadRequest)]
     [TestCase("api/VW_S1SampleSummary('A')", HttpStatusCode.BadRequest)]
+    [TestCase("api/S1Sample('00000000-0000-0000-0000-000000000007XYZ')", HttpStatusCode.BadRequest)]
+    [TestCase("api/S1Sample?$filter=Category eq 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'", HttpStatusCode.BadRequest)]
+    [TestCase("api/S1Sample?$filter=Category in ('A','ABCDEFGHIJKLMNOPQRSTUVWXYZ')", HttpStatusCode.BadRequest)]
+    [TestCase("api/S1Sample?$filter=Amount ge 100.004", HttpStatusCode.BadRequest)]
+    [TestCase("api/S1Sample?$filter=Amount lt 12345678901", HttpStatusCode.BadRequest)]
+    [TestCase("api/S1Sample?$filter=Created ge 2026-01-01T00:00:00.0001Z", HttpStatusCode.BadRequest)]
+    [TestCase("api/S1Sample?$filter=S1SampleRowVersion gt binary'AAAA'", HttpStatusCode.BadRequest)]
+    [TestCase("api/FN_S1Sample_ByCategory(Category='ABCDEFGHIJKLMNOPQRSTUVWXYZ')", HttpStatusCode.BadRequest)]
     [TestCase("api/DoesNotExist", HttpStatusCode.NotFound)]
     [TestCase("api/sys.objects", HttpStatusCode.NotFound)]
     [TestCase("api/FN_S1Sample_Slow", HttpStatusCode.NotFound)]
@@ -784,6 +792,358 @@ public class ApiIntegrationTests
             Assert.That(complete, Is.False);
             Assert.That(healthy.GetProperty("value").GetArrayLength(), Is.EqualTo(5));
         });
+    }
+
+    /// <summary>
+    /// An error of the database is answered with the status and the code of its kind and a
+    /// message that names nothing of the database, and the log holds the error of the database
+    /// under the trace identifier the caller received.
+    /// </summary>
+    /// <param name="kind">Which error the procedure causes.</param>
+    /// <param name="expectedStatus">The expected status.</param>
+    /// <param name="expectedCode">The expected code.</param>
+    /// <param name="number">The number of the error of the database.</param>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [TestCase("duplicate", 409, "Duplicate", 2627)]
+    [TestCase("required", 400, "ValueRequired", 515)]
+    [TestCase("toolong", 400, "ValueTooLong", 2628)]
+    [TestCase("constraint", 409, "ConstraintViolation", 547)]
+    [TestCase("convert", 400, "InvalidValue", 245)]
+    [TestCase("range", 400, "ValueOutOfRange", 8115)]
+    [TestCase("divide", 500, "ServerError", 8134)]
+    [TestCase("severe", 500, "ServerError", 50000)]
+    public async Task Patch_ProcedureFailingInTheDatabase_AnswersForTheCallerAndLogsTheCause(
+        string kind, int expectedStatus, string expectedCode, int number)
+    {
+        //Arrange
+        string[] internals = ["S1Sample", "dbo.", "PRIMARY KEY", "PK__", "INSERT", "CHECK", "Divide", "Secret", "SqlException"];
+        string body = JsonSerializer.Serialize(new { Kind = kind });
+
+        //Act
+        using HttpResponseMessage response = await SendAsync(HttpMethod.Patch, "api/SP_S1Error_UPDATE", body);
+        string content = await response.Content.ReadAsStringAsync();
+        JsonElement error = JsonDocument.Parse(content).RootElement.GetProperty("error");
+        string traceId = error.GetProperty("innererror").GetProperty("traceId").GetString()!;
+        string? logged = _factory!.Log.Entries.FirstOrDefault(entry => entry.Contains(traceId, StringComparison.Ordinal));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That((int)response.StatusCode, Is.EqualTo(expectedStatus), content);
+            Assert.That(error.GetProperty("code").GetString(), Is.EqualTo(expectedCode));
+            Assert.That(error.GetProperty("message").GetString(), Is.Not.Empty);
+            Assert.That(internals.Where(word => content.Contains(word, StringComparison.OrdinalIgnoreCase)), Is.Empty);
+            Assert.That(traceId, Is.Not.Empty);
+            Assert.That(logged, Does.Contain($"Database error {number},"));
+            Assert.That(logged, Does.StartWith(expectedStatus >= 500 ? "Error" : "Information"));
+        });
+    }
+
+    /// <summary>
+    /// The message of an error a procedure raises on purpose reaches the caller, and only that
+    /// message: the text of an error of the database that follows it stays in the log.
+    /// </summary>
+    /// <param name="kind">Which error the procedure causes.</param>
+    /// <param name="expectedStatus">The expected status.</param>
+    /// <param name="expectedMessage">The expected message.</param>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [TestCase("business", 422, "The amount has to be positive.")]
+    [TestCase("mixed", 400, "The request cannot be decided twice.")]
+    public async Task Patch_ProcedureRaisingItsOwnError_ReturnsOnlyItsOwnMessage(string kind, int expectedStatus, string expectedMessage)
+    {
+        //Arrange
+        string body = JsonSerializer.Serialize(new { Kind = kind });
+
+        //Act
+        using HttpResponseMessage response = await SendAsync(HttpMethod.Patch, "api/SP_S1Error_UPDATE", body);
+        string content = await response.Content.ReadAsStringAsync();
+        JsonElement error = JsonDocument.Parse(content).RootElement.GetProperty("error");
+        string traceId = error.GetProperty("innererror").GetProperty("traceId").GetString()!;
+        string? logged = _factory!.Log.Entries.FirstOrDefault(entry => entry.Contains(traceId, StringComparison.Ordinal));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That((int)response.StatusCode, Is.EqualTo(expectedStatus), content);
+            Assert.That(error.GetProperty("code").GetString(), Is.EqualTo("DatabaseError"));
+            Assert.That(error.GetProperty("message").GetString(), Is.EqualTo(expectedMessage));
+            Assert.That(logged, Does.Contain(expectedMessage));
+
+            if (kind == "mixed")
+                Assert.That(logged, Does.Contain("[2627]"));
+        });
+    }
+
+    /// <summary>
+    /// A value that fits the column it is compared with selects exactly the rows the database
+    /// selects for it; the boundary of a decimal and of a point in time is not moved.
+    /// </summary>
+    /// <param name="filter">The filter of the request.</param>
+    /// <param name="where">The same condition in SQL.</param>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [TestCase("Amount ge 100.00", "Amount >= 100.00")]
+    [TestCase("Amount gt 99.99", "Amount > 99.99")]
+    [TestCase("Amount eq 100.5", "Amount = 100.5")]
+    [TestCase("Created ge 2026-01-01T01:00:00.000Z", "Created >= '2026-01-01T01:00:00.000'")]
+    [TestCase("Category eq 'A'", "Category = 'A'")]
+    public async Task Get_FilterValueThatFits_SelectsTheRowsTheDatabaseSelects(string filter, string where)
+    {
+        //Arrange
+        List<string> expected = Query<string>($"SELECT S1SampleId FROM dbo.S1Sample WHERE {where} ORDER BY S1SampleId");
+
+        //Act
+        JsonElement page = await GetJsonAsync("api/S1Sample?$top=1500&$select=S1SampleId&$filter=" + Uri.EscapeDataString(filter));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(expected, Is.Not.Empty);
+            Assert.That(Ids(page), Is.EqualTo(expected));
+        });
+    }
+
+    /// <summary>
+    /// A value that does not fit the column it is compared with is refused with the reason,
+    /// instead of being cut to the column and selecting rows the caller did not ask for.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_KeyLongerThanTheColumn_IsRefusedWithTheReason()
+    {
+        //Arrange
+        const string address = "api/S1Sample('00000000-0000-0000-0000-000000000007XYZ')";
+
+        //Act
+        using HttpResponseMessage response = await _client.GetAsync(address);
+        string message = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement
+            .GetProperty("error").GetProperty("message").GetString()!;
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(message, Does.Contain("S1SampleId").And.Contain("39 characters").And.Contain("varchar(36)"));
+        });
+    }
+
+    /// <summary>
+    /// Text longer than the parameter of a procedure is refused and nothing is stored, instead
+    /// of being stored cut; a number with more decimal places than the parameter holds is
+    /// rounded, as the database itself rounds it.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Post_ValueBeyondTheParameter_RefusesLongTextAndRoundsDecimals()
+    {
+        //Arrange
+        string refusedId = Guid.NewGuid().ToString();
+        string roundedId = Guid.NewGuid().ToString();
+        string tooLong = JsonSerializer.Serialize(new { S1SampleId = refusedId, Name = new string('n', 101) });
+        string rounded = JsonSerializer.Serialize(new { S1SampleId = roundedId, Name = "Rounded", Amount = 12.345m });
+
+        //Act
+        using HttpResponseMessage refused = await SendAsync(HttpMethod.Post, "api/SP_S1Sample_CREATE", tooLong);
+        string refusal = await refused.Content.ReadAsStringAsync();
+        using HttpResponseMessage accepted = await SendAsync(HttpMethod.Post, "api/SP_S1Sample_CREATE", rounded);
+        int stored = Query<int>($"SELECT COUNT(*) FROM dbo.S1Sample WHERE S1SampleId = '{refusedId}'").Single();
+        decimal amount = Query<decimal>($"SELECT Amount FROM dbo.S1Sample WHERE S1SampleId = '{roundedId}'").Single();
+        Execute($"DELETE FROM dbo.S1Sample WHERE S1SampleId = '{roundedId}'");
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest), refusal);
+            Assert.That(refusal, Does.Contain("101 characters").And.Contain("nvarchar(100)"));
+            Assert.That(stored, Is.Zero);
+            Assert.That(accepted.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(amount, Is.EqualTo(12.35m).Or.EqualTo(12.34m));
+        });
+    }
+
+    /// <summary>
+    /// A read of changes does not pass a change that is not committed yet. While a transaction
+    /// that changed one row is open, a change committed after it is held back, so the highest
+    /// row version the caller has seen stays below the open change; once the transaction is
+    /// committed, both changes are returned. The database reads from row versions (read
+    /// committed snapshot), where the open change would otherwise be skipped for good.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_DeltaWhileATransactionIsOpen_NeverLosesTheUncommittedChange()
+    {
+        //Arrange
+        string database = "SyntraApiDeltaTests_" + Guid.NewGuid().ToString("N");
+        string connectionString = ServerConnectionString + ";Database=" + database;
+
+        using (SqlConnection server = new SqlConnection(ServerConnectionString))
+        {
+            server.Open();
+            Execute(server, $"CREATE DATABASE [{database}]; ALTER DATABASE [{database}] SET READ_COMMITTED_SNAPSHOT ON;");
+        }
+
+        try
+        {
+            using (SqlConnection setup = new SqlConnection(connectionString))
+            {
+                setup.Open();
+                Execute(setup, "CREATE TABLE dbo.S1Sample (S1SampleId VARCHAR(36) NOT NULL PRIMARY KEY, Name NVARCHAR(100) NOT NULL, S1SampleRowVersion ROWVERSION NOT NULL);");
+                Execute(setup, "INSERT INTO dbo.S1Sample (S1SampleId, Name) VALUES ('first', N'1'), ('second', N'2'), ('third', N'3');");
+            }
+
+            using ApiFactory factory = new ApiFactory(
+                @"Server=(localdb)\MSSQLLocalDB;Connect Timeout=60;Encrypt=false;Database=" + database);
+            using HttpClient client = factory.CreateClient();
+            const string newest = "api/S1Sample?$top=1&$orderby=S1SampleRowVersion desc&$select=S1SampleId,S1SampleRowVersion";
+            string mark = (await ReadAsync(client, newest)).GetProperty("value")[0].GetProperty("S1SampleRowVersion").GetString()!;
+            List<string> seen = new List<string>();
+            List<string> whileOpen;
+
+            //Act
+            using (SqlConnection open = new SqlConnection(connectionString))
+            using (SqlConnection other = new SqlConnection(connectionString))
+            {
+                open.Open();
+                other.Open();
+
+                using SqlTransaction transaction = open.BeginTransaction();
+                using (SqlCommand uncommitted = new SqlCommand("UPDATE dbo.S1Sample SET Name = N'open' WHERE S1SampleId = 'first';", open, transaction))
+                    uncommitted.ExecuteNonQuery();
+
+                Execute(other, "UPDATE dbo.S1Sample SET Name = N'committed' WHERE S1SampleId = 'second';");
+
+                JsonElement during = await ReadAsync(client, Delta(mark));
+                whileOpen = Ids(during);
+                seen.AddRange(whileOpen);
+
+                if (during.GetProperty("value").GetArrayLength() > 0)
+                    mark = during.GetProperty("value").EnumerateArray().Last().GetProperty("S1SampleRowVersion").GetString()!;
+
+                transaction.Commit();
+            }
+
+            JsonElement after = await ReadAsync(client, Delta(mark));
+            seen.AddRange(Ids(after));
+
+            //Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(whileOpen, Is.Empty);
+                Assert.That(seen, Is.EqualTo(new[] { "first", "second" }));
+            });
+        }
+        finally
+        {
+            SqlConnection.ClearAllPools();
+
+            using SqlConnection server = new SqlConnection(ServerConnectionString);
+            server.Open();
+            Execute(server, $"ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{database}];");
+        }
+
+        static string Delta(string from)
+        {
+            return "api/S1Sample?$orderby=S1SampleRowVersion&$select=S1SampleId,S1SampleRowVersion&$filter="
+                + Uri.EscapeDataString($"S1SampleRowVersion gt binary'{from}'");
+        }
+
+        static async Task<JsonElement> ReadAsync(HttpClient client, string address)
+        {
+            using HttpResponseMessage response = await client.GetAsync(address);
+            string body = await response.Content.ReadAsStringAsync();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
+            return JsonDocument.Parse(body).RootElement.Clone();
+        }
+    }
+
+    /// <summary>
+    /// An address nothing answers to is refused in the format of every other failure.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_AddressOutsideTheApi_IsNotFoundWithAnErrorObject()
+    {
+        //Arrange
+        const string address = "nothing/here";
+
+        //Act
+        using HttpResponseMessage response = await _client.GetAsync(address);
+        string content = await response.Content.ReadAsStringAsync();
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            Assert.That(JsonDocument.Parse(content).RootElement.GetProperty("error").GetProperty("code").GetString(), Is.EqualTo("NotFound"));
+        });
+    }
+
+    /// <summary>
+    /// A failure is written to the log file of the configured folder, with the trace identifier
+    /// the caller received and the error of the database.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Patch_ProcedureFailing_IsWrittenToTheLogFile()
+    {
+        //Arrange
+        string folder = Path.Combine(Path.GetTempPath(), "SyntraApiLog_" + Guid.NewGuid().ToString("N"));
+        string traceId;
+
+        try
+        {
+            //Act
+            using (ApiFactory factory = new ApiFactory(
+                @"Server=(localdb)\MSSQLLocalDB;Connect Timeout=60;Encrypt=false;Database=" + _databaseName, folder))
+            using (HttpClient client = factory.CreateClient())
+            {
+                using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Patch, "api/SP_S1Error_UPDATE")
+                {
+                    Content = new StringContent("""{"Kind":"divide"}""", Encoding.UTF8, "application/json")
+                };
+                using HttpResponseMessage response = await client.SendAsync(request);
+                traceId = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement
+                    .GetProperty("error").GetProperty("innererror").GetProperty("traceId").GetString()!;
+            }
+
+            string written = await ReadClosedLogAsync(folder);
+
+            //Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(written, Does.Contain(traceId));
+                Assert.That(written, Does.Contain("Database error 8134,"));
+                Assert.That(written, Does.Contain("Divide by zero"));
+            });
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
+        }
+    }
+
+    /// <summary>
+    /// Reads the log files of a folder once the hosted API that wrote them has closed them,
+    /// which it does shortly after it is disposed.
+    /// </summary>
+    /// <param name="folder">The folder.</param>
+    /// <returns>The text of the files.</returns>
+    /// <exception cref="IOException">The files were not closed within ten seconds.</exception>
+    private static async Task<string> ReadClosedLogAsync(string folder)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(10);
+
+        while (true)
+        {
+            try
+            {
+                return string.Concat(Directory.GetFiles(folder).Select(File.ReadAllText));
+            }
+            catch (IOException) when (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(100);
+            }
+        }
     }
 
     /// <summary>

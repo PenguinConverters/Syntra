@@ -20,6 +20,11 @@ public sealed class RequestServices
     /// </summary>
     private readonly ISqlConnectionFactory _connectionFactory;
 
+    /// <summary>
+    /// The logger.
+    /// </summary>
+    private readonly ILogger<RequestServices> _logger;
+
     #endregion
 
     #region Constructors
@@ -31,13 +36,16 @@ public sealed class RequestServices
     /// <param name="catalog">Holds the shapes of database objects.</param>
     /// <param name="api">The API settings.</param>
     /// <param name="database">The database settings.</param>
+    /// <param name="logger">The logger.</param>
     public RequestServices(
         ISqlConnectionFactory connectionFactory,
         CatalogCache catalog,
         IOptions<ApiSettings> api,
-        IOptions<DatabaseSettings> database)
+        IOptions<DatabaseSettings> database,
+        ILogger<RequestServices> logger)
     {
         _connectionFactory = connectionFactory;
+        _logger = logger;
         Catalog = catalog;
         Api = api.Value;
         Database = database.Value;
@@ -72,9 +80,28 @@ public sealed class RequestServices
     /// <param name="context">The request.</param>
     /// <param name="readOnly">Whether the request only reads.</param>
     /// <returns>An open connection, which the handler disposes.</returns>
-    public Task<SqlConnection> OpenAsync(HttpContext context, bool readOnly)
+    /// <exception cref="ApiException">
+    /// No connection became free in time: every pooled connection of the caller is in use.
+    /// </exception>
+    public async Task<SqlConnection> OpenAsync(HttpContext context, bool readOnly)
     {
-        return _connectionFactory.OpenAsync(context.User, readOnly, context.RequestAborted);
+        try
+        {
+            return await _connectionFactory.OpenAsync(context.User, readOnly, context.RequestAborted);
+        }
+        catch (InvalidOperationException exception)
+        {
+            _logger.LogWarning(exception, "No database connection could be opened for {Caller}, trace {TraceId}.",
+                RequestPipeline.Sanitize(context.User.Identity?.Name), context.TraceIdentifier);
+
+            throw new ApiException(
+                StatusCodes.Status503ServiceUnavailable,
+                "DatabaseBusy",
+                "Too many requests of this caller are running at once. Try again.")
+            {
+                RetryAfterSeconds = 1
+            };
+        }
     }
 
     /// <summary>

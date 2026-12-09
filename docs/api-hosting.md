@@ -287,3 +287,51 @@ names or its app registration change.
 | `Cors:AllowedOrigins` | The origins a browser may call from. Empty means none |
 
 Every session reports the application name `Syntra.Api` to the database.
+
+## Logging
+
+The API logs through `Microsoft.Extensions.Logging`, so the `Logging` section of the
+configuration decides where entries go and from which level. The providers of the host are
+active as on any ASP.NET Core application: the console, and on Windows the event log. The file
+logger of Syntra is added when the configuration holds a `Logging:File` section, which the
+`appsettings.json` that ships with the API does:
+
+```json
+{
+  "Logging": {
+    "LogLevel": { "Default": "Information", "Microsoft.AspNetCore": "Warning" },
+    "File": {
+      "LogLevel": { "Default": "Information" },
+      "Folder": "Logs",
+      "MaxFileSizeInMB": 10,
+      "RetainPolicyFileCount": 30,
+      "FormatterName": "default"
+    }
+  }
+}
+```
+
+The settings of the file logger are those of the other hosts; see
+[user-guide.md](user-guide.md). Remove the `File` section to log without files. The account the
+API runs under needs the right to write to the folder; a relative folder is resolved against the
+folder of the executable.
+
+Every failed request is logged once, and the entry holds what the answer leaves out:
+
+```
+PATCH SP_S1Request_UPDATE for CORP\jane answered with 409 Duplicate, trace 0HNQLREFKJH43.
+Database error 2627, state 1, severity 14, procedure dbo.SP_S1Request_UPDATE, line 31:
+[2627] Violation of PRIMARY KEY constraint …
+```
+
+The caller received status 409, the code `Duplicate`, a message without any name of the database
+and the trace identifier `0HNQLREFKJH43`. Search the log for that identifier to find the cause.
+
+| Level | What |
+|---|---|
+| Error | A failure of the server (5xx), with the stack trace |
+| Warning | A refused caller (401, 403); no database connection could be opened; a read that failed after its answer was begun |
+| Information | Any other failure of a request (4xx), with the error of the database when there is one |
+
+Set `Logging:File:LogLevel:Default` to `Warning` to keep the failures of requests out of the
+files, or to `Information` to have them all.
