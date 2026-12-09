@@ -31,6 +31,12 @@ public static class Program
 
         WebApplication application = builder.Build();
 
+        if (!application.Services.GetRequiredService<SqlConnectionStrings>().IsPooled)
+        {
+            application.Logger.LogWarning(
+                "Database:ConnectionString states Pooling=false. Every request opens a physical database session of its own.");
+        }
+
         application.UseHttpsRedirection();
         application.UseCors();
         application.UseAuthentication();

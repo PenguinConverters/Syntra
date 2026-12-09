@@ -535,6 +535,41 @@ public class SqlLoginIntegrationTests
     }
 
     /// <summary>
+    /// With pooling turned off in the connection string the API serves each login as itself and
+    /// still refuses a wrong password.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_WithPoolingOff_ServesEachLoginAndRefusesAWrongPassword()
+    {
+        //Arrange
+        using SqlLoginApiFactory unpooled = new SqlLoginApiFactory(
+            @"Server=(localdb)\MSSQLLocalDB;Connect Timeout=60;Encrypt=false;Pooling=false;Database=" + _databaseName, LifetimeSeconds);
+        using HttpClient client = unpooled.CreateClient();
+        List<string?> logins = new List<string?>();
+
+        //Act
+        foreach (Login login in new[] { _reader, _writer, _reader, _writer })
+        {
+            using HttpRequestMessage request = Request(HttpMethod.Get, "api/VW_S1Session", login);
+            using HttpResponseMessage response = await client.SendAsync(request);
+            string body = await response.Content.ReadAsStringAsync();
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK), body);
+            logins.Add(JsonDocument.Parse(body).RootElement.GetProperty("value")[0].GetProperty("Login").GetString());
+        }
+
+        using HttpRequestMessage wrong = Request(HttpMethod.Get, "api/VW_S1Session", _reader with { Password = _reader.Password + "x" });
+        using HttpResponseMessage refused = await client.SendAsync(wrong);
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(logins, Is.EqualTo(new[] { _reader.Name, _writer.Name, _reader.Name, _writer.Name }));
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+        });
+    }
+
+    /// <summary>
     /// A shape another login brought into the cache is not revealed to a login that may not
     /// reach the object: describing it, or sending it an unknown parameter, answers as if it did
     /// not exist.

@@ -280,6 +280,7 @@ names or its app registration change.
 |---|---|
 | `ReadOnlyIntentForReads` | Opens the session of a `GET` with read-only intent, so an availability group can route it to a readable secondary. A secondary lags behind; leave it off where a read has to see the newest data |
 | `MaxPoolSize` | Per caller, since every caller has a pool of their own |
+| `Pooling` in `ConnectionString` | Pooling by SqlClient is on by default, and that is the recommended setting. `Pooling=false` in the connection string is kept as configured: every request then opens and closes a physical session of its own, which costs a login per request, and the API puts no pool of its own in its place. The API logs a warning at start when pooling is off. The connection string is the only place this is decided |
 | `Cors:AllowedOrigins` | The origins a browser may call from. Empty means none |
 
 Every session reports the application name `Syntra.Api` to the database.

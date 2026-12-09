@@ -43,8 +43,8 @@ public sealed class SqlConnectionStrings
                 + "Every session is opened with the identity of the caller.");
         }
 
+        IsPooled = builder.Pooling;
         builder.ApplicationName = ApplicationName;
-        builder.Pooling = true;
         builder.MinPoolSize = 0;
         builder.MaxPoolSize = settings.MaxPoolSize;
         builder.ConnectTimeout = settings.ConnectTimeoutSeconds;
@@ -73,6 +73,14 @@ public sealed class SqlConnectionStrings
     /// Gets the connection string of a session that only reads.
     /// </summary>
     public string ReadOnly { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether SqlClient pools the sessions. Pooling is on unless the
+    /// configured connection string states <c>Pooling=false</c>, which is kept as configured:
+    /// every request then opens and closes a physical session of its own, and the API puts no
+    /// pool of its own in its place.
+    /// </summary>
+    public bool IsPooled { get; }
 
     #endregion
 
