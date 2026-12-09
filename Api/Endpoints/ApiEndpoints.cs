@@ -53,8 +53,12 @@ public static class ApiEndpoints
         group.MapGet("$metadata/{name}", (HttpContext context, string name, MetadataHandler handler, ILogger<MetadataHandler> logger) =>
             RequestPipeline.RunAsync(context, name, logger, () => handler.HandleDescribeAsync(context, name)));
 
-        group.MapGet("openapi.json", (HttpContext context, MetadataHandler handler, ILogger<MetadataHandler> logger) =>
-            RequestPipeline.RunAsync(context, "openapi.json", logger, () => handler.HandleOpenApiAsync(context)));
+        group.MapGet("openapi", (HttpContext context, MetadataHandler handler, ILogger<MetadataHandler> logger) =>
+            RequestPipeline.RunAsync(context, "openapi", logger, () => handler.HandleOpenApiAsync(context, null)));
+
+        group.MapGet("openapi.{extension}", (HttpContext context, string extension, MetadataHandler handler, ILogger<MetadataHandler> logger) =>
+            RequestPipeline.RunAsync(context, "openapi." + extension, logger, () => handler.HandleOpenApiAsync(
+                context, OpenApiFormat.FromExtension(extension) ?? throw ApiException.NotFound("openapi." + extension))));
 
         group.MapGet("{**path}", (HttpContext context, string path, ReadHandler handler, ILogger<ReadHandler> logger) =>
             RequestPipeline.RunAsync(context, path, logger, () => handler.HandleAsync(context, path)));

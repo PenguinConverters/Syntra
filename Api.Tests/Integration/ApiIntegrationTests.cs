@@ -625,6 +625,55 @@ public class ApiIntegrationTests
     }
 
     /// <summary>
+    /// The OpenAPI description is one document in two formats: <c>api/openapi</c> writes the
+    /// format the <c>Accept</c> header names and varies by it, <c>api/openapi.json</c> and
+    /// <c>api/openapi.yaml</c> write the format of their extension, and the two ways give the
+    /// same bytes.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_OpenApi_ServesJsonAndYamlByHeaderAndByExtension()
+    {
+        //Arrange
+        using HttpRequestMessage asJson = new HttpRequestMessage(HttpMethod.Get, "api/openapi");
+        asJson.Headers.Accept.ParseAdd("application/json");
+        using HttpRequestMessage asYaml = new HttpRequestMessage(HttpMethod.Get, "api/openapi");
+        asYaml.Headers.Accept.ParseAdd("application/yaml");
+        using HttpRequestMessage asXml = new HttpRequestMessage(HttpMethod.Get, "api/openapi");
+        asXml.Headers.Accept.ParseAdd("application/xml");
+
+        //Act
+        using HttpResponseMessage jsonByHeader = await _client.SendAsync(asJson);
+        using HttpResponseMessage yamlByHeader = await _client.SendAsync(asYaml);
+        using HttpResponseMessage refused = await _client.SendAsync(asXml);
+        using HttpResponseMessage jsonByFile = await _client.GetAsync("api/openapi.json");
+        using HttpResponseMessage yamlByFile = await _client.GetAsync("api/openapi.yaml");
+        using HttpResponseMessage unknown = await _client.GetAsync("api/openapi.xml");
+        string yaml = await yamlByFile.Content.ReadAsStringAsync();
+        string jsonByHeaderBody = await jsonByHeader.Content.ReadAsStringAsync();
+        string jsonByFileBody = await jsonByFile.Content.ReadAsStringAsync();
+        string yamlByHeaderBody = await yamlByHeader.Content.ReadAsStringAsync();
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(jsonByHeader.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(jsonByHeader.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/json"));
+            Assert.That(jsonByHeader.Headers.Vary, Has.Member("Accept"));
+            Assert.That(jsonByHeaderBody, Is.EqualTo(jsonByFileBody));
+            Assert.That(yamlByHeader.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(yamlByHeader.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/yaml"));
+            Assert.That(yamlByHeaderBody, Is.EqualTo(yaml));
+            Assert.That(yamlByFile.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/yaml"));
+            Assert.That(yaml, Does.StartWith("openapi: 3.0"));
+            Assert.That(yaml, Does.Contain("/SP_S1Sample_UPDATE:").And.Contain("patch:"));
+            Assert.That(jsonByFile.Headers.Vary, Is.Empty);
+            Assert.That(refused.StatusCode, Is.EqualTo(HttpStatusCode.NotAcceptable));
+            Assert.That(unknown.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        });
+    }
+
+    /// <summary>
     /// The service document and the description of one object state kind, method, key, columns
     /// and parameters.
     /// </summary>

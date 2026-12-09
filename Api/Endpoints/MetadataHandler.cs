@@ -100,12 +100,30 @@ public sealed class MetadataHandler
     }
 
     /// <summary>
-    /// Serves the OpenAPI description of the service, converted from its entity data model.
+    /// Serves the OpenAPI 3.0 description of the service, converted from its entity data model,
+    /// as JSON or YAML.
     /// </summary>
     /// <param name="context">The request.</param>
+    /// <param name="format">
+    /// The format to write, or <c>null</c> to take it from the <c>Accept</c> header of the
+    /// request; the response then varies by that header.
+    /// </param>
     /// <returns>A task that completes when the response is written.</returns>
-    public async Task HandleOpenApiAsync(HttpContext context)
+    /// <exception cref="ArgumentNullException"><paramref name="context"/> is <c>null</c>.</exception>
+    /// <exception cref="ApiException">
+    /// <paramref name="format"/> is <c>null</c> and the <c>Accept</c> header names neither JSON
+    /// nor YAML.
+    /// </exception>
+    public async Task HandleOpenApiAsync(HttpContext context, OpenApiFormat? format)
     {
+        ArgumentNullException.ThrowIfNull(context);
+
+        if (format is null)
+        {
+            context.Response.Headers.Vary = "Accept";
+            format = OpenApiFormat.Negotiate(context.Request.Headers.Accept);
+        }
+
         IReadOnlyList<CatalogObject> objects = await ReadObjectsAsync(context);
         IEdmModel model = EdmModelFactory.CreateServiceModel(objects, _services.Api.AllowMultiStatementFunctions);
 
@@ -131,8 +149,12 @@ public sealed class MetadataHandler
         document.Components?.Parameters?.Remove("search");
 
         using MemoryStream stream = new MemoryStream();
-        await document.SerializeAsJsonAsync(stream, OpenApiSpecVersion.OpenApi3_0, context.RequestAborted);
-        await WriteAsync(context, stream, "application/json; charset=utf-8");
+        if (format == OpenApiFormat.Yaml)
+            await document.SerializeAsYamlAsync(stream, OpenApiSpecVersion.OpenApi3_0, context.RequestAborted);
+        else
+            await document.SerializeAsJsonAsync(stream, OpenApiSpecVersion.OpenApi3_0, context.RequestAborted);
+
+        await WriteAsync(context, stream, format.ContentType);
     }
 
     /// <summary>

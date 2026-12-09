@@ -24,7 +24,8 @@ How to write database objects for the API is described in
 |---|---|---|
 | `GET` | `api` | Service document: everything the caller can address |
 | `GET` | `api/$metadata` | Entity data model of the service (CSDL, XML) |
-| `GET` | `api/openapi.json` | OpenAPI 3.0 description, converted from the same model |
+| `GET` | `api/openapi` | OpenAPI 3.0 description, converted from the same model, as JSON or YAML by the `Accept` header |
+| `GET` | `api/openapi.json` `api/openapi.yaml` | The same OpenAPI description, in the format of the extension |
 | `GET` | `api/$metadata/{object}` | Description of one object: kind, method, key, columns, parameters |
 | `GET` | `api/{table or view}` | A page of rows |
 | `GET` | `api/{table or view}({key})` or `api/{table or view}/{key}` | One row |
@@ -295,10 +296,41 @@ A generic OData client invokes every action with `POST`. That holds for a proced
 to `POST`; for the others the `Syntra.HttpMethod` annotation and the OpenAPI document state the
 method.
 
-### `GET api/openapi.json`
+### `GET api/openapi`, `api/openapi.json`, `api/openapi.yaml`
 
 The same model converted to OpenAPI 3.0. A procedure is listed under the method it answers to; a
-table, view or function under `GET` only.
+table, view or function under `GET` only. The document is built for each request from the
+catalog the caller sees, like every other description.
+
+The three addresses write one document; only its format differs:
+
+| Request | Format | `Content-Type` |
+|---|---|---|
+| `GET api/openapi` with `Accept: application/json`, `*/*`, `application/*` or no `Accept` | JSON | `application/json; charset=utf-8` |
+| `GET api/openapi` with `Accept: application/yaml`, `application/x-yaml`, `text/yaml`, `text/x-yaml` or `text/*` | YAML | `application/yaml; charset=utf-8` |
+| `GET api/openapi.json` | JSON | `application/json; charset=utf-8` |
+| `GET api/openapi.yaml` | YAML | `application/yaml; charset=utf-8` |
+
+```
+GET api/openapi
+Accept: application/json
+
+GET api/openapi
+Accept: application/yaml
+```
+
+On `api/openapi` the `Accept` header is negotiated as HTTP defines it: each format takes the
+quality of the most specific media range that covers it, the highest quality wins, and among
+equal qualities the range listed first. `Accept: application/json;q=0, */*` therefore yields YAML.
+Parameters such as `charset` are ignored. A header that leaves neither format a quality above zero
+is answered with `406 NotAcceptable`, a malformed header with `400 BadRequest`. The answer carries
+`Vary: Accept`.
+
+`api/openapi.{extension}` ignores `Accept`. An extension other than `json` or `yaml` is answered
+with `404`.
+
+`openapi` and `openapi.{extension}` are addresses of the service, so a database object or schema
+named `openapi` cannot be read through the API.
 
 ### `GET api/$metadata/{object}`
 
@@ -347,6 +379,7 @@ failure and does not change between versions; a client decides on it, not on the
 | 403 | `ApplicationCallersNotAllowed`, `KerberosRequired`, `WindowsIdentityRequired` | The caller cannot be carried into the database in this deployment |
 | 404 | `NotFound` | The object or row does not exist, **or the caller may not reach it** |
 | 405 | `MethodNotAllowed` | The object does not answer to the method; `Allow` names the one it does |
+| 406 | `NotAcceptable` | The `Accept` header of `api/openapi` names neither JSON nor YAML |
 | 409 | `Duplicate` | A row with the same key or unique value already exists |
 | 409 | `ConstraintViolation` | A foreign key or a check constraint refused the change |
 | 409 | `ConcurrentChange` | Somebody else changed the data while the request ran |
