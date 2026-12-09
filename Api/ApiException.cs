@@ -98,5 +98,16 @@ public sealed class ApiException : Exception
         };
     }
 
+    /// <summary>
+    /// Creates the failure of a request whose <c>Accept</c> header names no format the addressed
+    /// resource is served in.
+    /// </summary>
+    /// <param name="message">Message for the caller, naming the formats that are served.</param>
+    /// <returns>A failure answered with status 406.</returns>
+    public static ApiException NotAcceptable(string message)
+    {
+        return new ApiException(StatusCodes.Status406NotAcceptable, "NotAcceptable", message);
+    }
+
     #endregion
 }

@@ -334,7 +334,9 @@ api/{view or table}/{key}     → GET: one row
 api/{procedure}               → POST / PATCH / PUT / DELETE: executes the procedure
 api/$metadata                 → OData EDM/CSDL schema
 api/$metadata/{object}        → Description of one object
-api/openapi.json              → OpenAPI description
+api/openapi                   → OpenAPI description, JSON or YAML by the Accept header
+api/openapi.json              → OpenAPI description as JSON
+api/openapi.yaml              → OpenAPI description as YAML
 ```
 
 The address of an object is its name in the database, with the schema in front where it is not

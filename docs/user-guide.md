@@ -439,7 +439,8 @@ Both are described in [api-hosting.md](api-hosting.md).
 | POST, PATCH, PUT, DELETE | `api/{procedure}` | Executes a stored procedure; the name of the procedure decides the method |
 | GET | `api/$metadata` | EDM/CSDL schema (OData $metadata) |
 | GET | `api/$metadata/{object}` | Kind, method, key, columns and parameters of one object |
-| GET | `api/openapi.json` | OpenAPI 3.0 description |
+| GET | `api/openapi` | OpenAPI 3.0 description; `Accept: application/json` or `application/yaml` chooses the format |
+| GET | `api/openapi.json`, `api/openapi.yaml` | OpenAPI 3.0 description in the format of the extension |
 
 ### Reading
 
