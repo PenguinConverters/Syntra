@@ -13,5 +13,10 @@ public enum AuthenticationMode
     /// <summary>
     /// Windows integrated authentication over the Negotiate scheme.
     /// </summary>
-    Negotiate
+    Negotiate,
+
+    /// <summary>
+    /// The user name and password of a SQL Server login, sent with HTTP Basic authentication.
+    /// </summary>
+    Basic
 }

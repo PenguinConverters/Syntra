@@ -140,6 +140,9 @@ public static class RequestPipeline
         if (failure.Allow is not null)
             context.Response.Headers.Allow = failure.Allow;
 
+        if (failure.WwwAuthenticate is not null)
+            context.Response.Headers.WWWAuthenticate = failure.WwwAuthenticate;
+
         if (failure.RetryAfterSeconds is int retryAfter)
             context.Response.Headers.RetryAfter = retryAfter.ToString(System.Globalization.CultureInfo.InvariantCulture);
 

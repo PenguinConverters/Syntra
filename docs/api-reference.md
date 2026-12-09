@@ -278,7 +278,7 @@ All descriptions carry an `ETag` and answer `304` to a matching `If-None-Match`.
 | Status | When |
 |---|---|
 | 400 | Malformed address, unsupported option, unknown column or parameter, value of the wrong type; an error a procedure raises itself |
-| 401 | Not authenticated; the identity provider requires the caller to sign in again |
+| 401 | Not authenticated; the identity provider requires the caller to sign in again; the database refused the SQL Server login (code `LoginRefused`) |
 | 403 | The caller cannot be carried into the database in this deployment |
 | 404 | The object or row does not exist, **or the caller may not reach it** |
 | 405 | The object does not answer to the method; `Allow` names the one it does |
@@ -315,6 +315,9 @@ that parses.
 
 The shape of an object is held for `CatalogRefreshSeconds` and is the same for every caller.
 Holding it grants nothing: the database checks the permission of the caller on every execution.
+A held shape is handed only to a caller the database lets see the object (`OBJECT_ID` on the
+session of the caller), so a description, an `Allow` header or a parameter error never reveals
+an object to a caller without a permission on it.
 An object altered in the database is picked up when that time has passed, or at once after a
 statement against it failed.
 

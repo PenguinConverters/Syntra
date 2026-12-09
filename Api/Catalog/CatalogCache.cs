@@ -8,10 +8,24 @@ namespace PenguinConverters.Syntra.Api.Catalog;
 /// <summary>
 /// Holds the shape of database objects between requests. A shape is the same for every caller;
 /// whether a caller may use the object is decided by the database on each execution, so a held
-/// shape grants nothing.
+/// shape grants nothing. A held shape is only handed to a caller the database lets see the
+/// object, so it never reveals an object, its columns or its parameters to anyone else.
 /// </summary>
 public sealed class CatalogCache
 {
+    #region Constants
+
+    /// <summary>
+    /// Statement that returns the identifier of an object, or <c>NULL</c> when the caller of the
+    /// session cannot see it.
+    /// </summary>
+    private const string VisibilityStatement = """
+        SELECT
+            OBJECT_ID(@Name);
+        """;
+
+    #endregion
+
     #region Fields
 
     /// <summary>
@@ -83,7 +97,7 @@ public sealed class CatalogCache
         if (_entries.TryGetValue(key, out Entry? entry)
             && now - entry.ReadOn < TimeSpan.FromSeconds(_settings.CatalogRefreshSeconds))
         {
-            return entry.Object;
+            return await IsVisibleAsync(connection, entry.Object, cancellationToken) ? entry.Object : null;
         }
 
         CatalogObject? read = await CatalogReader.ReadAsync(
@@ -97,6 +111,29 @@ public sealed class CatalogCache
 
         _entries[key] = new Entry(read, now);
         return read;
+    }
+
+    /// <summary>
+    /// Determines whether the caller of a session may see an object. SQL Server shows an object
+    /// in its catalog only to a principal that holds a permission on it, and <c>OBJECT_ID</c>
+    /// follows the same rule.
+    /// </summary>
+    /// <param name="connection">An open connection of the caller.</param>
+    /// <param name="catalogObject">The held shape of the object.</param>
+    /// <param name="cancellationToken">Token that cancels the check.</param>
+    /// <returns><c>true</c> when the caller can see the object.</returns>
+    private async Task<bool> IsVisibleAsync(SqlConnection connection, CatalogObject catalogObject, CancellationToken cancellationToken)
+    {
+        await using SqlCommand command = new SqlCommand(VisibilityStatement, connection)
+        {
+            CommandTimeout = _database.CommandTimeoutSeconds
+        };
+        command.Parameters.Add(new SqlParameter("@Name", System.Data.SqlDbType.NVarChar, 520)
+        {
+            Value = SqlIdentifier.Quote(catalogObject.Schema, catalogObject.Name)
+        });
+
+        return await command.ExecuteScalarAsync(cancellationToken) is int;
     }
 
     /// <summary>

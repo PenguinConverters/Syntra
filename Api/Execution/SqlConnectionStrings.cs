@@ -43,8 +43,8 @@ public sealed class SqlConnectionStrings
                 + "Every session is opened with the identity of the caller.");
         }
 
+        IsPooled = builder.Pooling;
         builder.ApplicationName = ApplicationName;
-        builder.Pooling = true;
         builder.MinPoolSize = 0;
         builder.MaxPoolSize = settings.MaxPoolSize;
         builder.ConnectTimeout = settings.ConnectTimeoutSeconds;
@@ -74,6 +74,14 @@ public sealed class SqlConnectionStrings
     /// </summary>
     public string ReadOnly { get; }
 
+    /// <summary>
+    /// Gets a value indicating whether SqlClient pools the sessions. Pooling is on unless the
+    /// configured connection string states <c>Pooling=false</c>, which is kept as configured:
+    /// every request then opens and closes a physical session of its own, and the API puts no
+    /// pool of its own in its place.
+    /// </summary>
+    public bool IsPooled { get; }
+
     #endregion
 
     #region Methods
@@ -86,6 +94,32 @@ public sealed class SqlConnectionStrings
     public string Get(bool readOnly)
     {
         return readOnly ? ReadOnly : ReadWrite;
+    }
+
+    /// <summary>
+    /// Gets the connection string for a request of a caller that signs in with a SQL Server
+    /// login. SqlClient pools a connection by its exact connection string, so every login and
+    /// password has a pool of its own, and a different password never reaches a session opened
+    /// with the right one.
+    /// </summary>
+    /// <param name="readOnly">Whether the request only reads.</param>
+    /// <param name="userName">The user name of the login.</param>
+    /// <param name="password">The password of the login.</param>
+    /// <returns>The connection string. It holds the password and must never be logged.</returns>
+    /// <remarks>
+    /// The values are written by the builder, which quotes them, so neither can add or change a
+    /// keyword of the connection string.
+    /// </remarks>
+    public string Get(bool readOnly, string userName, string password)
+    {
+        SqlConnectionStringBuilder builder = new SqlConnectionStringBuilder(Get(readOnly))
+        {
+            UserID = userName,
+            Password = password,
+            PersistSecurityInfo = false
+        };
+
+        return builder.ConnectionString;
     }
 
     #endregion
