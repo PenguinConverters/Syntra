@@ -7,9 +7,9 @@ namespace PenguinConverters.Syntra.Api.Execution;
 
 /// <summary>
 /// Opens sessions with the user name and password of the SQL Server login the caller presented.
-/// The account the API runs under needs no login. SqlClient pools a connection by the instance
-/// of its credential, and one instance is held per login and password the database accepted, so
-/// a pooled session is only ever reused for the login it was opened with.
+/// The account the API runs under needs no login. Pooling is that of SqlClient alone: a
+/// connection is pooled by its exact connection string, which holds the login and the password,
+/// so a pooled session is only ever reused for the login and password it was opened with.
 /// </summary>
 public sealed class SqlLoginConnectionFactory : ISqlConnectionFactory
 {
@@ -19,11 +19,6 @@ public sealed class SqlLoginConnectionFactory : ISqlConnectionFactory
     /// The connection strings.
     /// </summary>
     private readonly SqlConnectionStrings _connectionStrings;
-
-    /// <summary>
-    /// The credentials the database has accepted.
-    /// </summary>
-    private readonly SqlLoginCredentialCache _credentials;
 
     /// <summary>
     /// The realm named in a challenge.
@@ -38,15 +33,12 @@ public sealed class SqlLoginConnectionFactory : ISqlConnectionFactory
     /// Initializes a new instance of the <see cref="SqlLoginConnectionFactory"/> class.
     /// </summary>
     /// <param name="connectionStrings">The connection strings.</param>
-    /// <param name="credentials">The credentials the database has accepted.</param>
     /// <param name="authentication">The options of the authentication scheme.</param>
     public SqlLoginConnectionFactory(
         SqlConnectionStrings connectionStrings,
-        SqlLoginCredentialCache credentials,
         IOptionsMonitor<SqlLoginAuthenticationOptions> authentication)
     {
         _connectionStrings = connectionStrings;
-        _credentials = credentials;
         _realm = authentication.Get(SqlLoginAuthenticationHandler.SchemeName).Realm;
     }
 
@@ -56,8 +48,8 @@ public sealed class SqlLoginConnectionFactory : ISqlConnectionFactory
 
     /// <inheritdoc />
     /// <remarks>
-    /// A credential the database refuses - a changed password, a disabled login - is forgotten,
-    /// and the request is answered with status 401 so the caller signs in again.
+    /// A login the database refuses - a changed password, a disabled login - is answered with
+    /// status 401, so the caller signs in again.
     /// </remarks>
     public async Task<SqlConnection> OpenAsync(ClaimsPrincipal caller, bool readOnly, CancellationToken cancellationToken)
     {
@@ -69,7 +61,7 @@ public sealed class SqlLoginConnectionFactory : ISqlConnectionFactory
                 "The caller did not authenticate with a SQL Server login.");
         }
 
-        SqlConnection connection = new SqlConnection(_connectionStrings.Get(readOnly), identity.Credential);
+        SqlConnection connection = new SqlConnection(_connectionStrings.Get(readOnly, identity.UserName, identity.Password));
 
         try
         {
@@ -79,7 +71,6 @@ public sealed class SqlLoginConnectionFactory : ISqlConnectionFactory
         catch (SqlException exception) when (IsRefusedLogin(exception.Number))
         {
             await connection.DisposeAsync();
-            _credentials.Remove(identity.CacheKey);
 
             throw new ApiException(
                 StatusCodes.Status401Unauthorized,

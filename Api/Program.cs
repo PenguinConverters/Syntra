@@ -88,7 +88,6 @@ public static class Program
         }
         else if (authentication.Mode == AuthenticationMode.Basic)
         {
-            builder.Services.AddSingleton<SqlLoginCredentialCache>();
             builder.Services.AddAuthentication(SqlLoginAuthenticationHandler.SchemeName)
                 .AddScheme<SqlLoginAuthenticationOptions, SqlLoginAuthenticationHandler>(
                     SqlLoginAuthenticationHandler.SchemeName,

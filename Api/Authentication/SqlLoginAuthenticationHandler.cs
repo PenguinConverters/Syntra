@@ -1,8 +1,6 @@
-using System.Buffers.Text;
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http.Headers;
-using System.Security;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using Microsoft.AspNetCore.Authentication;
@@ -16,7 +14,8 @@ namespace PenguinConverters.Syntra.Api.Authentication;
 /// <summary>
 /// Authenticates a caller with the user name and password of a SQL Server login, sent with HTTP
 /// Basic authentication. The database is the judge of the credentials: they are accepted when a
-/// session opened with them succeeds, and the API keeps no list of users or passwords.
+/// session opened with them succeeds. The API keeps no list of users or passwords and no
+/// credential between requests.
 /// </summary>
 public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLoginAuthenticationOptions>
 {
@@ -43,11 +42,6 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
     #region Fields
 
     /// <summary>
-    /// The credentials the database has accepted.
-    /// </summary>
-    private readonly SqlLoginCredentialCache _credentials;
-
-    /// <summary>
     /// The connection strings.
     /// </summary>
     private readonly SqlConnectionStrings _connectionStrings;
@@ -62,17 +56,14 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
     /// <param name="options">The options of the scheme.</param>
     /// <param name="logger">The logger factory.</param>
     /// <param name="encoder">The URL encoder.</param>
-    /// <param name="credentials">The credentials the database has accepted.</param>
     /// <param name="connectionStrings">The connection strings.</param>
     public SqlLoginAuthenticationHandler(
         IOptionsMonitor<SqlLoginAuthenticationOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
-        SqlLoginCredentialCache credentials,
         SqlConnectionStrings connectionStrings)
         : base(options, logger, encoder)
     {
-        _credentials = credentials;
         _connectionStrings = connectionStrings;
     }
 
@@ -82,10 +73,10 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
 
     /// <inheritdoc />
     /// <remarks>
-    /// A credential the database accepted recently is taken from the cache. Any other is proved
-    /// by opening a session with it; the session goes back to the pool and serves the request.
-    /// A password never becomes a string: it is decoded into a buffer that is cleared once the
-    /// credential is built.
+    /// The credentials are proved by opening a session with them. With pooling on, SqlClient
+    /// hands out the pooled session of that login and password when there is one, and the same
+    /// session then serves the request; a login or password without a pool is checked by the
+    /// database.
     /// </remarks>
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
@@ -102,43 +93,22 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
 
         byte[]? decoded = Decode(value.Parameter);
 
-        if (decoded is null)
+        if (decoded is null || !TrySplit(decoded, out string? userName, out string? password))
             return AuthenticateResult.Fail("The Basic credentials are malformed.");
 
-        SqlCredential credential;
-        string key;
+        await using SqlConnection connection = new SqlConnection(_connectionStrings.Get(false, userName, password));
 
         try
         {
-            if (!TrySplit(decoded, out string? userName, out char[]? password))
-                return AuthenticateResult.Fail("The Basic credentials are malformed.");
-
-            try
-            {
-                key = _credentials.GetKey(decoded);
-
-                if (_credentials.TryGet(key, out SqlCredential? held) && held is not null)
-                    return Success(held, key);
-
-                credential = CreateCredential(userName, password);
-            }
-            finally
-            {
-                CryptographicOperations.ZeroMemory(AsBytes(password));
-            }
+            await connection.OpenAsync(Context.RequestAborted);
         }
-        finally
+        catch (SqlException exception) when (SqlLoginConnectionFactory.IsRefusedLogin(exception.Number))
         {
-            CryptographicOperations.ZeroMemory(decoded);
+            return AuthenticateResult.Fail($"The database refused the login (error {exception.Number}).");
         }
 
-        string? refusal = await ProveAsync(credential);
-
-        if (refusal is not null)
-            return AuthenticateResult.Fail(refusal);
-
-        _credentials.Add(key, credential);
-        return Success(credential, key);
+        ClaimsPrincipal principal = new ClaimsPrincipal(new SqlLoginIdentity(userName, password));
+        return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
     }
 
     /// <inheritdoc />
@@ -169,14 +139,9 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
         if (string.IsNullOrEmpty(parameter) || parameter.Length > MaxParameterLength)
             return null;
 
-        byte[] buffer = new byte[Base64.GetMaxDecodedFromUtf8Length(parameter.Length)];
+        byte[] buffer = new byte[parameter.Length];
 
-        if (!Convert.TryFromBase64String(parameter, buffer, out int written))
-            return null;
-
-        byte[] decoded = buffer[..written];
-        CryptographicOperations.ZeroMemory(buffer);
-        return decoded;
+        return Convert.TryFromBase64String(parameter, buffer, out int written) ? buffer[..written] : null;
     }
 
     /// <summary>
@@ -185,10 +150,9 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
     /// </summary>
     /// <param name="decoded">The decoded <c>user:password</c>.</param>
     /// <param name="userName">The user name.</param>
-    /// <param name="password">The password, which the caller of this method clears.</param>
+    /// <param name="password">The password.</param>
     /// <returns><c>true</c> when both are present, valid UTF-8 and within the limits of SQL Server.</returns>
-    internal static bool TrySplit(byte[] decoded, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out string? userName,
-        [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out char[]? password)
+    internal static bool TrySplit(byte[] decoded, [NotNullWhen(true)] out string? userName, [NotNullWhen(true)] out string? password)
     {
         userName = null;
         password = null;
@@ -203,13 +167,10 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
         try
         {
             string name = strict.GetString(decoded, 0, separator);
-            char[] secret = strict.GetChars(decoded, separator + 1, decoded.Length - separator - 1);
+            string secret = strict.GetString(decoded, separator + 1, decoded.Length - separator - 1);
 
             if (name.Length > MaxLength || secret.Length is 0 or > MaxLength || name.Any(char.IsControl))
-            {
-                CryptographicOperations.ZeroMemory(AsBytes(secret));
                 return false;
-            }
 
             userName = name;
             password = secret;
@@ -219,66 +180,6 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
         {
             return false;
         }
-    }
-
-    /// <summary>
-    /// Builds the credential the session of a caller is opened with.
-    /// </summary>
-    /// <param name="userName">The user name.</param>
-    /// <param name="password">The password.</param>
-    /// <returns>The credential.</returns>
-    private static SqlCredential CreateCredential(string userName, char[] password)
-    {
-        SecureString secure = new SecureString();
-
-        foreach (char character in password)
-            secure.AppendChar(character);
-
-        secure.MakeReadOnly();
-        return new SqlCredential(userName, secure);
-    }
-
-    /// <summary>
-    /// Views the characters of a buffer as bytes, so they can be cleared.
-    /// </summary>
-    /// <param name="characters">The buffer.</param>
-    /// <returns>The bytes of the buffer.</returns>
-    private static Span<byte> AsBytes(char[] characters)
-    {
-        return System.Runtime.InteropServices.MemoryMarshal.AsBytes(characters.AsSpan());
-    }
-
-    /// <summary>
-    /// Proves a credential by opening a session with it.
-    /// </summary>
-    /// <param name="credential">The credential.</param>
-    /// <returns><c>null</c> when the database accepted it, otherwise why it did not.</returns>
-    /// <exception cref="SqlException">The database could not be reached.</exception>
-    private async Task<string?> ProveAsync(SqlCredential credential)
-    {
-        await using SqlConnection connection = new SqlConnection(_connectionStrings.Get(false), credential);
-
-        try
-        {
-            await connection.OpenAsync(Context.RequestAborted);
-            return null;
-        }
-        catch (SqlException exception) when (SqlLoginConnectionFactory.IsRefusedLogin(exception.Number))
-        {
-            return $"The database refused the login (error {exception.Number}).";
-        }
-    }
-
-    /// <summary>
-    /// Creates the result of an authenticated caller.
-    /// </summary>
-    /// <param name="credential">The credential of the caller.</param>
-    /// <param name="key">The key the credential is held under.</param>
-    /// <returns>The result.</returns>
-    private AuthenticateResult Success(SqlCredential credential, string key)
-    {
-        ClaimsPrincipal principal = new ClaimsPrincipal(new SqlLoginIdentity(credential, key));
-        return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
     }
 
     #endregion

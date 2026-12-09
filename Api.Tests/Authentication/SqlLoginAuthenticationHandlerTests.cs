@@ -23,14 +23,14 @@ public class SqlLoginAuthenticationHandlerTests
         byte[] decoded = Encoding.UTF8.GetBytes("syntra_reader:pa:ss:wörd");
 
         //Act
-        bool result = SqlLoginAuthenticationHandler.TrySplit(decoded, out string? userName, out char[]? password);
+        bool result = SqlLoginAuthenticationHandler.TrySplit(decoded, out string? userName, out string? password);
 
         //Assert
         Assert.Multiple(() =>
         {
             Assert.That(result, Is.True);
             Assert.That(userName, Is.EqualTo("syntra_reader"));
-            Assert.That(new string(password!), Is.EqualTo("pa:ss:wörd"));
+            Assert.That(password, Is.EqualTo("pa:ss:wörd"));
         });
     }
 
@@ -50,7 +50,7 @@ public class SqlLoginAuthenticationHandlerTests
         byte[] decoded = Convert.FromHexString(hex);
 
         //Act
-        bool result = SqlLoginAuthenticationHandler.TrySplit(decoded, out string? userName, out char[]? password);
+        bool result = SqlLoginAuthenticationHandler.TrySplit(decoded, out string? userName, out string? password);
 
         //Assert
         Assert.Multiple(() =>

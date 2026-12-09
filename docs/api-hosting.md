@@ -32,7 +32,8 @@ Stated plainly, because a deployment should not rely on what was not run:
 | A cancelled read and a failed read leave the pool usable | The same tests |
 | Session opened as the SQL Server login of the caller, with the password the caller sent | Integration tests on SQL Server LocalDB, with three logins of different grants |
 | A wrong password, an unknown login, a password sent over HTTP, malformed credentials: status 401 | The same tests; a wrong password is refused also while the correct one has a pooled session |
-| A changed password and a disabled login stop working within `ConnectionLifetimeSeconds` | The same tests |
+| A changed password and a disabled login stop working once the pooled session has passed `ConnectionLifetimeSeconds` | The same tests |
+| A password holding `;Database=master` does not change the connection string | The same tests: every login of the fixture has such a password |
 | Two logins at once through a pool of four connections each see only themselves | The same tests |
 | Each physical connection (`ClientConnectionId`) serves one login only, over 300 interleaved, concurrent opens of two logins with refused passwords among them, and the pool is reused | The same tests, through the real handler and connection factory |
 | A shape held in the catalog cache is not revealed to a login without a grant | The same tests |
@@ -204,21 +205,23 @@ curl -u "syntra_reader:<password>" "https://syntra-api.example.com/api/VW_S1Sess
   401 and the challenge `WWW-Authenticate: Basic realm="Syntra", charset="UTF-8"`. The reason is
   in the log, never in the answer, so the answer does not tell a missing login from a wrong
   password.
-- **The password never becomes a string.** It is decoded into a buffer that is cleared once the
-  `SqlCredential` is built; the credential holds it in a `SecureString`. It is never written to
-  the connection string, a claim or the log.
-- **Pooling.** SqlClient pools a connection by the instance of its credential. The API keeps one
-  instance per login and password, under a keyed hash of both, for `ConnectionLifetimeSeconds`.
-  A credential is only kept after the database accepted it, and a different password is a
-  different instance, so it never reaches a session opened with the right one.
-- **Revocation.** When the kept credential expires, the next request opens a new physical
-  session, and the database checks the password again. A changed password or a disabled login
-  therefore stops working within `ConnectionLifetimeSeconds` (default 300).
-- **A pooled session only ever goes back to the same account.** This is the standard pooling
-  of SqlClient, not a check of the API: a connection is reused only from its matching pool, and
-  the instance of the credential is part of the pool key. One instance stands for one login and
-  one password, so each account has a pool of its own. The API adds no read-back of the session
-  login on top; the integration tests verify the separation per physical connection.
+- **Pooling is that of SqlClient, and nothing else.** The API has no pool and no credential
+  cache of its own. For each request it adds the user name and the password of the caller to
+  the configured connection string. SqlClient reuses a connection only from its matching pool,
+  and the pool key is the exact connection string, so every login and password has a pool of
+  its own: a pooled session only ever goes back to the same account, and a wrong password never
+  reaches a session opened with the right one. The integration tests verify the separation per
+  physical connection.
+- **Where the password is.** It is part of that connection string, in the memory of the API,
+  for as long as SqlClient keeps the pool of that login. It is written by the connection string
+  builder, which quotes it, so a password cannot add or change a keyword. It is never written to
+  the configuration, a claim or the log, and `Persist Security Info` is off.
+- **Revocation.** SqlClient discards a pooled session older than `ConnectionLifetimeSeconds`
+  (default 300) when it returns to the pool, and the database checks the password on every new
+  physical session. A changed password or a disabled login therefore stops working once the
+  sessions pooled for it have passed that age: shortly after `ConnectionLifetimeSeconds`, by at
+  most one request for each session still idle in the pool. With pooling off it stops with the
+  next request.
 
 ### Database
 

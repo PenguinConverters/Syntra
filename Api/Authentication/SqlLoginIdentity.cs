@@ -1,11 +1,10 @@
 using System.Security.Claims;
-using Microsoft.Data.SqlClient;
 
 namespace PenguinConverters.Syntra.Api.Authentication;
 
 /// <summary>
 /// A caller authenticated with the user name and password of a SQL Server login. The password
-/// is held by the credential only, never by a claim.
+/// is held for the request only, to open the session of the caller, and never by a claim.
 /// </summary>
 public sealed class SqlLoginIdentity : ClaimsIdentity
 {
@@ -23,13 +22,13 @@ public sealed class SqlLoginIdentity : ClaimsIdentity
     /// <summary>
     /// Initializes a new instance of the <see cref="SqlLoginIdentity"/> class.
     /// </summary>
-    /// <param name="credential">The credential the session of the caller is opened with.</param>
-    /// <param name="cacheKey">The key under which the credential is held.</param>
-    public SqlLoginIdentity(SqlCredential credential, string cacheKey)
-        : base([new Claim(ClaimTypes.Name, credential.UserId)], Type)
+    /// <param name="userName">The user name of the login.</param>
+    /// <param name="password">The password of the login.</param>
+    public SqlLoginIdentity(string userName, string password)
+        : base([new Claim(ClaimTypes.Name, userName)], Type)
     {
-        Credential = credential;
-        CacheKey = cacheKey;
+        UserName = userName;
+        Password = password;
     }
 
     #endregion
@@ -37,15 +36,14 @@ public sealed class SqlLoginIdentity : ClaimsIdentity
     #region Properties
 
     /// <summary>
-    /// Gets the credential the session of the caller is opened with.
+    /// Gets the user name of the login.
     /// </summary>
-    public SqlCredential Credential { get; }
+    public string UserName { get; }
 
     /// <summary>
-    /// Gets the key under which the credential is held, so a credential the database no longer
-    /// accepts can be forgotten.
+    /// Gets the password of the login.
     /// </summary>
-    public string CacheKey { get; }
+    public string Password { get; }
 
     #endregion
 }

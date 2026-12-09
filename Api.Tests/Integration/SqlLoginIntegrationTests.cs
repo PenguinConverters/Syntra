@@ -692,7 +692,7 @@ public class SqlLoginIntegrationTests
     /// <returns>The password.</returns>
     private static string NewPassword()
     {
-        return "Sy:" + Guid.NewGuid().ToString("N") + "!ä";
+        return "Sy:" + Guid.NewGuid().ToString("N") + "!ä;Database=master";
     }
 
     /// <summary>
