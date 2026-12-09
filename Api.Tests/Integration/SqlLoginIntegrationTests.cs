@@ -1,8 +1,14 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
+using PenguinConverters.Syntra.Api.Authentication;
+using PenguinConverters.Syntra.Api.Execution;
 
 namespace PenguinConverters.Syntra.Api.Tests.Integration;
 
@@ -469,6 +475,96 @@ public class SqlLoginIntegrationTests
             Assert.That(asReader.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(readerDocument, Does.Not.Contain(procedure));
             Assert.That(writerDocument, Does.Contain(procedure));
+        });
+    }
+
+    /// <summary>
+    /// A physical connection, once opened for a login, is only ever handed to that login again:
+    /// many interleaved and concurrent opens for two logins, with refused passwords between them,
+    /// through the real handler and connection factory and a pool of four, never give one login
+    /// a session of the other. The pool is shown to be reused, so the check is not vacuous.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Open_InterleavedLogins_EachPhysicalConnectionServesOneLoginOnly()
+    {
+        //Arrange
+        IServiceProvider services = _factory!.Services;
+        ISqlConnectionFactory connections = services.GetRequiredService<ISqlConnectionFactory>();
+        Login wrong = _reader with { Password = _reader.Password + "x" };
+        Login[] callers = Enumerable.Range(0, 300).Select(index => (index % 3) switch { 0 => _reader, 1 => _writer, _ => wrong }).ToArray();
+        ConcurrentDictionary<Guid, ConcurrentBag<string>> loginsByConnection = new ConcurrentDictionary<Guid, ConcurrentBag<string>>();
+        ConcurrentBag<string> mismatches = new ConcurrentBag<string>();
+        int refused = 0;
+        int opened = 0;
+
+        //Act
+        await Parallel.ForEachAsync(callers, new ParallelOptions { MaxDegreeOfParallelism = 8 }, async (caller, cancellationToken) =>
+        {
+            await using AsyncServiceScope scope = services.CreateAsyncScope();
+            DefaultHttpContext context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
+            context.Request.Scheme = "https";
+            context.Request.Headers.Authorization = "Basic " + Encode(caller.Name + ":" + caller.Password);
+
+            AuthenticateResult result = await context.AuthenticateAsync("Basic");
+
+            if (!result.Succeeded)
+            {
+                Interlocked.Increment(ref refused);
+                return;
+            }
+
+            await using SqlConnection connection = await connections.OpenAsync(result.Principal, true, cancellationToken);
+            await using SqlCommand command = new SqlCommand("SELECT SUSER_SNAME();", connection);
+            string login = (string)(await command.ExecuteScalarAsync(cancellationToken))!;
+
+            if (caller == wrong || !string.Equals(login, caller.Name, StringComparison.Ordinal))
+                mismatches.Add($"{caller.Name} got a session of {login}");
+
+            loginsByConnection.GetOrAdd(connection.ClientConnectionId, _ => new ConcurrentBag<string>()).Add(login);
+            Interlocked.Increment(ref opened);
+        });
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(mismatches, Is.Empty);
+            Assert.That(refused, Is.EqualTo(callers.Count(caller => caller == wrong)));
+            Assert.That(loginsByConnection.Values.Select(logins => logins.Distinct().Count()), Is.All.EqualTo(1));
+            Assert.That(opened, Is.GreaterThan(loginsByConnection.Count * 2), "The pool was not reused.");
+        });
+    }
+
+    /// <summary>
+    /// A session whose login is not the account it was opened for is never handed out: an
+    /// account that pairs the credential of one login with the security identifier of another
+    /// is refused after the open.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Open_SessionOfAnotherLogin_IsRefused()
+    {
+        //Arrange
+        ISqlConnectionFactory connections = _factory!.Services.GetRequiredService<ISqlConnectionFactory>();
+        byte[] writerSid = Scalar<byte[]>($"SELECT SUSER_SID(N'{_writer.Name}')");
+        System.Security.SecureString password = new System.Security.SecureString();
+
+        foreach (char character in _reader.Password)
+            password.AppendChar(character);
+
+        password.MakeReadOnly();
+        SqlLoginAccount forged = new SqlLoginAccount(new SqlCredential(_reader.Name, password), writerSid);
+        System.Security.Claims.ClaimsPrincipal caller =
+            new System.Security.Claims.ClaimsPrincipal(new SqlLoginIdentity(forged, "forged"));
+
+        //Act
+        ApiException? failure = await Assert.ThrowsAsync<ApiException>(() => connections.OpenAsync(caller, true, CancellationToken.None));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(failure!.StatusCode, Is.EqualTo(500));
+            Assert.That(failure.Code, Is.EqualTo("SessionIdentityMismatch"));
         });
     }
 

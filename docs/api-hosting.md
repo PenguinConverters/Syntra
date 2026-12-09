@@ -34,6 +34,8 @@ Stated plainly, because a deployment should not rely on what was not run:
 | A wrong password, an unknown login, a password sent over HTTP, malformed credentials: status 401 | The same tests; a wrong password is refused also while the correct one has a pooled session |
 | A changed password and a disabled login stop working within `ConnectionLifetimeSeconds` | The same tests |
 | Two logins at once through a pool of four connections each see only themselves | The same tests |
+| Each physical connection (`ClientConnectionId`) serves one login only, over 300 interleaved, concurrent opens of two logins with refused passwords among them, and the pool is reused | The same tests, through the real handler and connection factory |
+| A session whose login is not the account it was opened for is refused | The same tests, with a credential paired with the identifier of another login |
 | A shape held in the catalog cache is not revealed to a login without a grant | The same tests |
 | Kerberos constrained delegation to a database on another host | **Not run.** Needs a domain, a service account with delegation and a SQL Server in that domain |
 | Entra on-behalf-of for a user | **Not run.** Needs a tenant, an app registration and a database with Entra authentication |
@@ -213,8 +215,13 @@ curl -u "syntra_reader:<password>" "https://syntra-api.example.com/api/VW_S1Sess
 - **Revocation.** When the kept credential expires, the next request opens a new physical
   session, and the database checks the password again. A changed password or a disabled login
   therefore stops working within `ConnectionLifetimeSeconds` (default 300).
-- **The session is verified.** After the connection is opened, `SUSER_SNAME()` is read back and
-  compared with the login of the caller, as on-premises.
+- **A pooled session only ever goes back to the same account.** When a credential is first
+  accepted, the API records the security identifier of its login (`SUSER_SID()`). Every open,
+  from the pool or new, reads `SUSER_SID()` back and compares it byte for byte with that record.
+  The name is not compared, because on a case-sensitive server two logins can differ in case
+  only. A session of another login is never handed out: its pool is cleared, the kept credential
+  is forgotten, the request fails with status 500 (`SessionIdentityMismatch`) and the event is
+  logged as critical. This costs one round trip per request and is not optional.
 
 ### Database
 

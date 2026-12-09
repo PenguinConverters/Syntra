@@ -7,7 +7,8 @@ using PenguinConverters.Syntra.Api.Settings;
 namespace PenguinConverters.Syntra.Api.Authentication;
 
 /// <summary>
-/// Holds the credentials of the SQL Server logins the database has accepted. SqlClient pools a
+/// Holds the SQL Server logins the database has accepted, each with its credential and the
+/// security identifier the database reported for it. SqlClient pools a
 /// connection by the instance of its credential, so a caller has to present the same instance
 /// on every request for a pooled session to be reused. A credential is held under a keyed hash
 /// of the user name and the password, never under the password itself, and only after the
@@ -75,24 +76,24 @@ public sealed class SqlLoginCredentialCache : IDisposable
     }
 
     /// <summary>
-    /// Gets a credential the database accepted.
+    /// Gets an account the database accepted.
     /// </summary>
-    /// <param name="key">The key of the credential.</param>
-    /// <param name="credential">The credential, when it is held.</param>
-    /// <returns><c>true</c> when the credential is held.</returns>
-    public bool TryGet(string key, out SqlCredential? credential)
+    /// <param name="key">The key of the account.</param>
+    /// <param name="account">The account, when it is held.</param>
+    /// <returns><c>true</c> when the account is held.</returns>
+    public bool TryGet(string key, out SqlLoginAccount? account)
     {
-        return _cache.TryGetValue(key, out credential);
+        return _cache.TryGetValue(key, out account);
     }
 
     /// <summary>
-    /// Holds a credential the database accepted.
+    /// Holds an account the database accepted.
     /// </summary>
-    /// <param name="key">The key of the credential.</param>
-    /// <param name="credential">The credential.</param>
-    public void Add(string key, SqlCredential credential)
+    /// <param name="key">The key of the account.</param>
+    /// <param name="account">The account.</param>
+    public void Add(string key, SqlLoginAccount account)
     {
-        _cache.Set(key, credential, new MemoryCacheEntryOptions
+        _cache.Set(key, account, new MemoryCacheEntryOptions
         {
             AbsoluteExpirationRelativeToNow = _lifetime,
             Size = 1
