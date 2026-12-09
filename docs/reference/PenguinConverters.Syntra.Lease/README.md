@@ -1,0 +1,12 @@
+# PenguinConverters.Syntra.Lease namespace
+
+[Syntra API reference](../README.md)
+
+| Type | Kind | Assembly | Description |
+|---|---|---|---|
+| [BlobDataLeaseProvider](BlobDataLeaseProvider.md "PenguinConverters.Syntra.Lease.BlobDataLeaseProvider") | class | [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md) | Holds the data of a synchronization in a blob of an Azure Storage container, named by the object namespace of the configuration, which falls back to the name of the configuration file. A blob lease is taken for the length of the run and renewed in the background, so the blob itself is the lock across every machine that reaches the container; writes carry the lease, so a run that lost it cannot write. |
+| [DataKey](DataKey.md "PenguinConverters.Syntra.Lease.DataKey") | record struct | [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md) | The names the data of a synchronization can be kept under. Each store takes the one that fits it: the file store the name of the configuration file, the Azure blob store the object namespace. |
+| [DataStoreOptions](DataStoreOptions.md "PenguinConverters.Syntra.Lease.DataStoreOptions") | class | [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md) | Where the data of synchronizations is kept, bound from the `Data` section of the host configuration. |
+| [FileDataLeaseProvider](FileDataLeaseProvider.md "PenguinConverters.Syntra.Lease.FileDataLeaseProvider") | class | [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md) | Holds the data of a synchronization in a file of a local folder, `<configuration-file-name>.data`. The file is opened exclusively for the length of the run, so the file itself is the lock: no other run, and no other process, can read or change it until the lease is released. |
+| [IDataLease](IDataLease.md "PenguinConverters.Syntra.Lease.IDataLease") | interface | [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md) | Exclusive hold on the data of one synchronization for the length of a run. While it is held no other run can read or write the data; disposing it releases the hold. |
+| [IDataLeaseProvider](IDataLeaseProvider.md "PenguinConverters.Syntra.Lease.IDataLeaseProvider") | interface | [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md) | Hands out exclusive holds on the data of synchronizations. |
