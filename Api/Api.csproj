@@ -27,6 +27,12 @@
       known high-severity vulnerability (GHSA-v5pm-xwqc-g5wc).
     -->
     <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
+    <!--
+      Microsoft ships no OpenAPI browser page; Microsoft.AspNetCore.OpenApi only generates a
+      description, and the API writes its own. This is the page alone, without the generator
+      of Swashbuckle, pointed at the description the API serves.
+    -->
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>

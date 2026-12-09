@@ -140,6 +140,88 @@ the account of the API can obtain a ticket for the database only from a ticket t
 actually presented. Delegation with protocol transition, and resource-based delegation, also let
 a service obtain a ticket for a user who never signed in. Do not use them here.
 
+### Service principal names and delegation
+
+Run as a domain administrator, or as an account allowed to write `servicePrincipalName` and
+`msDS-AllowedToDelegateTo`. The examples use the domain `CORP`, the API name
+`syntra-api.corp.example.com`, the group managed service account `svc-syntra-api$`, and SQL Server
+`sql01.corp.example.com` on port 1433, running as `svc-sql01`.
+
+**1. Service principal names of the API.** Register the name clients type in the URL, both
+fully qualified and short. When the API runs in IIS under `ApplicationPoolIdentity` or
+`NetworkService`, register the names on the computer account (`CORP\WEB01$`) instead.
+
+```cmd
+setspn -S HTTP/syntra-api.corp.example.com CORP\svc-syntra-api$
+setspn -S HTTP/syntra-api CORP\svc-syntra-api$
+```
+
+- `-S` checks the whole forest for a duplicate before it adds the name. Never use `-A`, which
+  skips that check. With a duplicate, the client falls back to NTLM, and the API answers status
+  403 `KerberosRequired`.
+- The service class is `HTTP` for HTTPS as well. A port belongs in the name only when clients
+  type it in the URL: `HTTP/syntra-api.corp.example.com:8443`.
+- A computer account already holds `HOST/WEB01`, which covers `HTTP/WEB01`. Register an
+  `HTTP/` name only for an alias such as a DNS CNAME or a load balancer name, and never for the
+  host name on a service account.
+- Point the DNS name of the API at the host with an **A record**. Behind a CNAME, the client
+  asks for a ticket for the name the CNAME points to.
+
+**2. Service principal names of SQL Server.** SQL Server registers them itself only when its
+service account may write its own `servicePrincipalName`. Otherwise register them:
+
+```cmd
+setspn -S MSSQLSvc/sql01.corp.example.com:1433 CORP\svc-sql01
+setspn -S MSSQLSvc/sql01.corp.example.com CORP\svc-sql01
+```
+
+For a named instance, also register `MSSQLSvc/sql01.corp.example.com:<instance name>`. For an
+availability group, register its listener name on the account of every replica.
+
+**3. Constrained delegation, Kerberos only.** Allow the account of the API to delegate to the
+SQL Server names, and to nothing else:
+
+```powershell
+Set-ADServiceAccount svc-syntra-api -Add @{ 'msDS-AllowedToDelegateTo' = @(
+    'MSSQLSvc/sql01.corp.example.com:1433',
+    'MSSQLSvc/sql01.corp.example.com') }
+Set-ADAccountControl -Identity 'svc-syntra-api$' -TrustedForDelegation $false -TrustedToAuthForDelegation $false
+```
+
+- `TrustedToAuthForDelegation $false` is the *Use Kerberos only* setting, with no protocol
+  transition.
+- `TrustedForDelegation $false` turns off unconstrained delegation.
+- For a computer account, use `Set-ADComputer WEB01 -Add @{ … }` with the same values. In
+  *Active Directory Users and Computers*, the setting is on the *Delegation* tab: *Trust this
+  user for delegation to specified services only*, then *Use Kerberos only*.
+
+**4. Check.**
+
+```cmd
+setspn -L CORP\svc-syntra-api$
+setspn -Q HTTP/syntra-api.corp.example.com
+setspn -Q MSSQLSvc/sql01.corp.example.com:1433
+setspn -X -F
+```
+
+- `-L` lists the names of an account.
+- `-Q` finds the account that holds a name. Each name must belong to exactly one account.
+- `-X -F` reports duplicates across the forest. It has to report none.
+
+```powershell
+Get-ADServiceAccount svc-syntra-api -Properties msDS-AllowedToDelegateTo, TrustedForDelegation, TrustedToAuthForDelegation
+```
+
+On a client, after a call to the API:
+
+- `klist get HTTP/syntra-api.corp.example.com` has to return a ticket.
+- `klist purge` clears cached tickets after a name or the delegation changed. On the API host,
+  restart the application pool as well.
+
+Changes reach the other domain controllers with replication, and tickets already issued stay
+valid until they expire (10 hours by default). Clear them with `klist purge` rather than
+waiting.
+
 ### Host
 
 - Windows. On Linux a caller authenticated with Negotiate is not a Windows identity that can be
@@ -230,6 +312,268 @@ curl -u "syntra_reader:<password>" "https://syntra-api.example.com/api/VW_S1Sess
   the host limits how often a password can be guessed through the API.
 - The server must allow SQL Server authentication (mixed mode). Azure SQL allows it unless the
   server is set to Entra-only authentication.
+
+## Hosting in IIS
+
+IIS runs the API through the ASP.NET Core Module (`AspNetCoreModuleV2`). IIS does not ship it.
+
+1. **Install the ASP.NET Core Hosting Bundle** for .NET 10 on the server, after IIS. It installs
+   the module, and the runtime too. A self-contained publish still needs the module. Then restart
+   IIS: `net stop was /y`, then `net start w3svc`. Without the module, IIS cannot read the
+   `<aspNetCore>` element in `web.config` and answers every request with **HTTP 500.19, error
+   code `0x8007000d`**. Check that
+   `%windir%\System32\inetsrv\config\schema\aspnetcore_schema_v2.xml` exists.
+2. **Application pool:** `.NET CLR version` set to *No Managed Code*. Its identity is the account
+   of the API: the service account on-premises.
+3. **Site:** HTTPS binding with a certificate, pointing at the publish folder.
+
+`dotnet publish` writes the `web.config`. It holds the `<aspNetCore>` element and nothing else.
+
+### The connection string
+
+The API reads `Database:ConnectionString`, never `<connectionStrings>` in `web.config`. ASP.NET
+Core does not read that section, so a connection string placed there is ignored. Set it in one of
+two places:
+
+- `appsettings.json` in the publish folder, as shown under [Settings](#settings).
+- An environment variable on the `<aspNetCore>` element. The colon becomes a double underscore.
+  Environment variables override `appsettings.json`.
+
+  ```xml
+  <aspNetCore processPath="dotnet" arguments=".\PenguinConverters.Syntra.Api.dll" hostingModel="inprocess">
+    <environmentVariables>
+      <environmentVariable name="Database__ConnectionString" value="Server=sql01.example.com;Database=Syntra;Encrypt=True;" />
+    </environmentVariables>
+  </aspNetCore>
+  ```
+
+  A publish overwrites `web.config` with its own copy, which drops these variables. Set them again
+  after every publish, or keep the connection string in `appsettings.json`.
+
+Either way, the connection string names only the server and the database (see above).
+
+### Authentication in IIS
+
+IIS has to authenticate exactly as the API expects for the chosen `Authentication:Mode`; see
+the table of IIS settings under [Authentication reference](#authentication-reference).
+
+### The log folder
+
+The file logger writes to `Logging:File:Folder` (`Logs` in the publish folder) and creates it at
+start. The account of the pool has no write access to `C:\inetpub\wwwroot`. Without the folder
+and that access, the API fails at start with `UnauthorizedAccessException: Access to the path
+'…\Logs' is denied`, and IIS answers HTTP 500.30. Create the folder and grant the pool account
+*Modify* on it:
+
+```cmd
+mkdir C:\inetpub\wwwroot\Api\Logs
+icacls C:\inetpub\wwwroot\Api\Logs /grant "IIS AppPool\SyntraApi:(OI)(CI)M"
+```
+
+With `ApplicationPoolIdentity`, the account is `IIS AppPool\<name of the pool>`. Otherwise
+grant the service account.
+
+### Kerberos under ApplicationPoolIdentity
+
+On the network, a pool running as `ApplicationPoolIdentity` acts as the computer account
+(`CORP\WEB01$`):
+
+- The host name needs no `HTTP/` service principal name, because `HOST/` covers it.
+- Delegation is set on the computer account:
+
+  ```powershell
+  Set-ADComputer WEB01 -Add @{ 'msDS-AllowedToDelegateTo' = @('MSSQLSvc/sql01.corp.example.com:1433', 'MSSQLSvc/sql01.corp.example.com') }
+  ```
+
+  It is Kerberos only, as for a service account. Every other process that runs as the computer
+  account can then delegate to that database as well. A dedicated service account (gMSA) keeps
+  the API apart, and is the recommended setup outside a lab.
+- After the change, clear the tickets of the computer account so it fetches new ones, then
+  restart the pool:
+
+  ```cmd
+  klist -li 0x3e7 purge
+  klist -li 0x3e4 purge
+  ```
+
+### When it does not start
+
+Set `stdoutLogEnabled="true"` in `web.config`, create the `logs` folder, give the account of the
+pool write access to it, and repeat the request. A start failure, such as a refused connection
+string or a mismatch between `Authentication:Mode` and `Database:Mode`, is written there and to
+the *Application* event log as **HTTP 500.30**. HTTP 500.19 is never the API itself: the error
+comes from IIS, before the API is loaded.
+
+## Authentication reference
+
+Every setting that decides how a caller authenticates and how the caller reaches the database,
+in one place. Two settings choose the configuration, and they must belong together. Any other
+pair is refused when the API starts:
+
+| `Authentication:Mode` | `Database:Mode` | Caller sends |
+|---|---|---|
+| `Entra` (default) | `EntraOnBehalfOf` (default) | `Authorization: Bearer <token for the API>` |
+| `Negotiate` | `KerberosDelegation` | `Authorization: Negotiate <Kerberos ticket>` |
+| `Basic` | `SqlPassword` | `Authorization: Basic <base64 of user:password>`, over HTTPS |
+
+### Settings
+
+| Setting | Default | Used by | Effect |
+|---|---|---|---|
+| `Authentication:Mode` | `Entra` | all | How a caller authenticates: `Entra`, `Negotiate` or `Basic` |
+| `Authentication:Scope` | `user_impersonation` | Entra | Delegated scope a token of a person has to carry |
+| `Authentication:ApplicationRole` | `Syntra.AccessAsApp` | Entra | Application role a token of an application has to carry |
+| `Authentication:Entra:Instance` | none | Entra | Authority host, `https://login.microsoftonline.com/` |
+| `Authentication:Entra:TenantId` | none | Entra | Tenant of the API registration |
+| `Authentication:Entra:ClientId` | none | Entra | Client id of the API registration |
+| `Authentication:Entra:Audience` | none | Entra | Audience the token has to be issued for, `api://<client id>` |
+| `Authentication:Entra:ClientCredentials` | none | Entra | Credential of the API for the on-behalf-of exchange: certificate or federated credential, never a secret in the file |
+| `Authentication:Basic:Realm` | `Syntra` | Basic | Realm named in the `WWW-Authenticate` challenge |
+| `Authentication:Basic:RequireHttps` | `true` | Basic | Refuses credentials that arrive over plain HTTP with status 401 |
+| `Database:Mode` | `EntraOnBehalfOf` | all | How the caller is carried into the session: `EntraOnBehalfOf`, `KerberosDelegation` or `SqlPassword` |
+| `Database:ConnectionString` | none, required | all | Server and database only. A user name, a password or an `Authentication` keyword is refused at start |
+| `Database:SqlScope` | `https://database.windows.net/.default` | Entra | Scope of the database token acquired on behalf of the caller |
+| `Database:AllowApplicationCallers` | `false` | Entra | Lets an application token through, on the identity of the API. Off: status 403 |
+| `Database:RequireKerberos` | `true` | Negotiate | Refuses a caller authenticated with NTLM with status 403, `KerberosRequired` |
+| `Database:ConnectionLifetimeSeconds` | `300` | all | Age after which a pooled session is discarded, which bounds how long a revoked caller keeps working |
+
+`Integrated Security` is set by the API itself: on for `KerberosDelegation`, off otherwise.
+Whatever the connection string says about it is replaced.
+
+### Entra ID
+
+```json
+{
+  "Authentication": {
+    "Mode": "Entra",
+    "Scope": "user_impersonation",
+    "ApplicationRole": "Syntra.AccessAsApp",
+    "Entra": {
+      "Instance": "https://login.microsoftonline.com/",
+      "TenantId": "<tenant id>",
+      "ClientId": "<client id of the API>",
+      "Audience": "api://<client id of the API>",
+      "ClientCredentials": [
+        {
+          "SourceType": "StoreWithThumbprint",
+          "CertificateStorePath": "LocalMachine/My",
+          "CertificateThumbprint": "<thumbprint>"
+        }
+      ]
+    }
+  },
+  "Database": {
+    "Mode": "EntraOnBehalfOf",
+    "ConnectionString": "Server=example.database.windows.net;Database=Syntra;Encrypt=True;",
+    "SqlScope": "https://database.windows.net/.default",
+    "AllowApplicationCallers": false
+  }
+}
+```
+
+- **App registration of the API:** exposes the scope `user_impersonation` and the application
+  role `Syntra.AccessAsApp`; holds the delegated permission `user_impersonation` of *Azure SQL
+  Database*, with admin consent; and has a certificate or a federated credential. On Azure, use
+  `"SourceType": "SignedAssertionFromManagedIdentity"` for a federated credential of a managed
+  identity.
+- **Database:** `CREATE USER [person@example.com] FROM EXTERNAL PROVIDER`, or the same for a
+  group, with grants given to database roles.
+- **Host:** Windows or Linux. In IIS: *Anonymous Authentication* on, *Windows Authentication*
+  off.
+- **Test:** `curl -H "Authorization: Bearer <token>" https://syntra-api.example.com/api/VW_S1Session`
+
+Details: [Cloud: Microsoft Entra ID](#cloud-microsoft-entra-id).
+
+### Kerberos
+
+```json
+{
+  "Authentication": { "Mode": "Negotiate" },
+  "Database": {
+    "Mode": "KerberosDelegation",
+    "ConnectionString": "Server=sql01.corp.example.com;Database=Syntra;Encrypt=True;",
+    "RequireKerberos": true
+  }
+}
+```
+
+- **Directory:** the API runs as a service account, ideally a gMSA. That account carries
+  `HTTP/syntra-api.corp.example.com`. The SQL Server account carries
+  `MSSQLSvc/sql01.corp.example.com:1433`. The API account has constrained delegation to that
+  `MSSQLSvc` name, **Kerberos only**. See [Directory](#directory), and for the `setspn` and
+  delegation commands, [Service principal names and delegation](#service-principal-names-and-delegation).
+- **Database:** `CREATE LOGIN [CORP\Syntra-Users] FROM WINDOWS`, a user in the database, and
+  grants to database roles. The API account gets no login.
+- **Host:** Windows only, HTTP/1.1. In IIS:
+  - application pool identity: the service account;
+  - *Windows Authentication* on, with the *Negotiate* provider (drop *NTLM* if
+    `RequireKerberos` is on);
+  - *Anonymous Authentication* off;
+  - `useAppPoolCredentials="true"` on `windowsAuthentication`, so a ticket for the service
+    principal name of the pool account can be decrypted.
+
+  The *Windows Authentication* role service must be installed:
+  `Install-WindowsFeature Web-Windows-Auth`.
+
+  ```powershell
+  $site = 'IIS:\Sites\Syntra API'
+  Set-WebConfigurationProperty -PSPath $site -Filter system.webServer/security/authentication/anonymousAuthentication -Name enabled -Value $false
+  Set-WebConfigurationProperty -PSPath $site -Filter system.webServer/security/authentication/windowsAuthentication -Name enabled -Value $true
+  Set-WebConfigurationProperty -PSPath $site -Filter system.webServer/security/authentication/windowsAuthentication -Name useAppPoolCredentials -Value $true
+  ```
+
+  These sections are locked at server level by default. Run as administrator, or unlock them
+  with `appcmd unlock config -section:system.webServer/security/authentication/windowsAuthentication`.
+  Do the same for `anonymousAuthentication`.
+- **Test:** `curl --negotiate -u : https://syntra-api.corp.example.com/api/VW_S1Session`, or
+  `Invoke-RestMethod -UseDefaultCredentials`. `AuthScheme` has to read `KERBEROS`.
+  `klist` on the client shows the `HTTP/` ticket.
+- **Test from another computer.** A call from the API host to itself is a loopback logon. Its
+  token belongs to the caller's own logon session, which can reach the database without any
+  delegation. Such a test succeeds even when delegation is missing, and proves nothing.
+- **Setting delegation needs a domain administrator.** Writing `msDS-AllowedToDelegateTo` needs
+  the right *Enable computer and user accounts to be trusted for delegation*, which only Domain
+  Admins hold by default. Without it, the change fails with *Insufficient access rights*
+  (error 8344), even for an account that may otherwise edit the computer object.
+
+Details: [On-premises: Kerberos constrained delegation](#on-premises-kerberos-constrained-delegation).
+
+### SQL Server logins
+
+```json
+{
+  "Authentication": {
+    "Mode": "Basic",
+    "Basic": { "Realm": "Syntra", "RequireHttps": true }
+  },
+  "Database": {
+    "Mode": "SqlPassword",
+    "ConnectionString": "Server=sql01.example.com;Database=Syntra;Encrypt=True;"
+  }
+}
+```
+
+- **Database:** the server allows SQL Server authentication (mixed mode). Create
+  `CREATE LOGIN [syntra_reader] WITH PASSWORD = N'…', CHECK_POLICY = ON;` with a user in the
+  database and grants to database roles.
+- **Host:** Windows or Linux, HTTPS. In IIS: *Anonymous Authentication* on and *Windows
+  Authentication* off. With *Basic Authentication* of IIS on, IIS would check the password
+  against Windows accounts before the API ever saw it.
+- **Test:** `curl -u "syntra_reader:<password>" https://syntra-api.example.com/api/VW_S1Session`
+
+Details: [SQL Server logins: Basic authentication](#sql-server-logins-basic-authentication).
+
+### What a wrong configuration looks like
+
+| Symptom | Cause |
+|---|---|
+| API does not start: `Authentication:Mode 'Entra' belongs with Database:Mode 'EntraOnBehalfOf' …` | The two modes do not belong together |
+| API does not start: `Database:ConnectionString must not carry a user name, a password or an authentication keyword` | `User ID`, `Password` or `Authentication` in the connection string |
+| Negotiate: status 401 at once in IIS | *Windows Authentication* off, or *Anonymous Authentication* on |
+| Negotiate: status 403 `KerberosRequired` | The client fell back to NTLM. The `HTTP/` service principal name is missing or duplicated, or the client called the API by IP address or by a name that has no service principal name |
+| Negotiate: database refuses `NT AUTHORITY\ANONYMOUS LOGON` | Delegation to the `MSSQLSvc/` name is missing on the account of the API |
+| Basic: status 401 although the password is right | The request arrived over HTTP (`RequireHttps`), or *Basic Authentication* of IIS is on |
+| Entra: status 403 | The token carries neither the scope nor the application role, or an application called with `AllowApplicationCallers` off |
 
 ## Checking a deployment
 
