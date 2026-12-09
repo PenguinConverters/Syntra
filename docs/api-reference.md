@@ -27,6 +27,7 @@ How to write database objects for the API is described in
 | `GET` | `api/openapi` | OpenAPI 3.0 description, converted from the same model, as JSON or YAML by the `Accept` header |
 | `GET` | `api/openapi.json` `api/openapi.yaml` | The same OpenAPI description, in the format of the extension |
 | `GET` | `api/$metadata/{object}` | Description of one object: kind, method, key, columns, parameters |
+| `GET` | `swagger/` | Swagger UI over `api/openapi.json`, when `Api:SwaggerUI:Enabled` is on; see [Swagger UI](#swagger-ui) |
 | `GET` | `api/{table or view}` | A page of rows |
 | `GET` | `api/{table or view}({key})` or `api/{table or view}/{key}` | One row |
 | `GET` | `api/{function}({arguments})` | A page of the rows a table-valued function returns |
@@ -331,6 +332,43 @@ with `404`.
 
 `openapi` and `openapi.{extension}` are addresses of the service, so a database object or schema
 named `openapi` cannot be read through the API.
+
+### Swagger UI
+
+A browser page that renders `api/openapi.json` and sends requests from it (*Try it out*). It is
+off by default:
+
+```json
+{
+  "Api": {
+    "SwaggerUI": { "Enabled": true, "RoutePrefix": "swagger" }
+  }
+}
+```
+
+| Setting | Default | Effect |
+|---|---|---|
+| `Api:SwaggerUI:Enabled` | `false` | Serves the page |
+| `Api:SwaggerUI:RoutePrefix` | `swagger` | Path of the page, next to `api`: `https://syntra-api.example.com/swagger/` |
+
+- **Each caller sees only what they may reach.** The page loads the same description every
+  caller gets, so it lists only the objects that caller may reach, and every request from it
+  runs on the caller's own database session.
+- **The page itself is static and holds no data.** The API serves it without authentication.
+  The description it loads, and every request it sends, is authenticated like any other
+  request:
+  - **Negotiate:** the browser signs in with Kerberos by itself. In IIS, Windows Authentication
+    covers the whole site, the page included.
+  - **Basic:** the browser asks for the user name and password of the SQL Server login once,
+    and sends them with every later request.
+  - **Entra:** refused at start. The description requires a bearer token, and the page has no
+    way to obtain one before the description is loaded. Use a client that acquires the token
+    itself, and give it `api/openapi.json`.
+- **The page finds the description by a relative address** (`../api/openapi.json`), so it also
+  works when the API is hosted under a path base, as an IIS application is.
+- The page is served by `Swashbuckle.AspNetCore.SwaggerUI`, without the document generator of
+  Swashbuckle. Microsoft ships no such page: `Microsoft.AspNetCore.OpenApi` only generates a
+  description, and the API writes its own.
 
 ### `GET api/$metadata/{object}`
 

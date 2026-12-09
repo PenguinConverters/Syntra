@@ -42,6 +42,19 @@ public static class Program
         application.UseStatusCodePages(status => ApiErrors.WriteAsync(
             status.HttpContext, ApiErrors.FromStatus(status.HttpContext.Response.StatusCode)));
         application.UseHttpsRedirection();
+
+        SwaggerUISettings swaggerUI = application.Services.GetRequiredService<IOptions<SwaggerUISettings>>().Value;
+
+        if (swaggerUI.Enabled)
+        {
+            application.UseSwaggerUI(options =>
+            {
+                options.RoutePrefix = swaggerUI.RoutePrefix.Trim('/');
+                options.DocumentTitle = "Syntra API";
+                options.SwaggerEndpoint(GetOpenApiUrl(options.RoutePrefix), "Syntra API");
+            });
+        }
+
         application.UseCors();
         application.UseAuthentication();
         application.UseAuthorization();
@@ -73,7 +86,18 @@ public static class Program
                 + "'KerberosDelegation', and 'Basic' with 'SqlPassword'.");
         }
 
+        SwaggerUISettings swaggerUI =
+            configuration.GetSection(SwaggerUISettings.SectionName).Get<SwaggerUISettings>() ?? new SwaggerUISettings();
+
+        if (swaggerUI.Enabled && authentication.Mode == AuthenticationMode.Entra)
+        {
+            throw new InvalidOperationException(
+                "Api:SwaggerUI cannot be enabled with Authentication:Mode 'Entra': the OpenAPI description it loads "
+                + "requires a bearer token, which the page cannot obtain before it has loaded.");
+        }
+
         builder.Services.Configure<ApiSettings>(configuration.GetSection(ApiSettings.SectionName));
+        builder.Services.Configure<SwaggerUISettings>(configuration.GetSection(SwaggerUISettings.SectionName));
         builder.Services.Configure<DatabaseSettings>(configuration.GetSection(DatabaseSettings.SectionName));
         builder.Services.Configure<AuthenticationSettings>(configuration.GetSection(AuthenticationSettings.SectionName));
 
@@ -148,6 +172,19 @@ public static class Program
             AuthenticationMode.Basic => DatabaseAuthenticationMode.SqlPassword,
             _ => DatabaseAuthenticationMode.EntraOnBehalfOf
         };
+    }
+
+    /// <summary>
+    /// Gets the address of the OpenAPI description relative to the Swagger UI page, so the page
+    /// finds it also when the API is hosted under a path base, as an IIS application is.
+    /// </summary>
+    /// <param name="routePrefix">The path the page is served under, without leading or trailing slash.</param>
+    /// <returns>The relative address of <c>api/openapi.json</c>.</returns>
+    internal static string GetOpenApiUrl(string routePrefix)
+    {
+        int depth = routePrefix.Length == 0 ? 0 : routePrefix.Count(character => character == '/') + 1;
+
+        return string.Concat(Enumerable.Repeat("../", depth)) + "api/openapi.json";
     }
 
     /// <summary>

@@ -441,6 +441,7 @@ Both are described in [api-hosting.md](api-hosting.md).
 | GET | `api/$metadata/{object}` | Kind, method, key, columns and parameters of one object |
 | GET | `api/openapi` | OpenAPI 3.0 description; `Accept: application/json` or `application/yaml` chooses the format |
 | GET | `api/openapi.json`, `api/openapi.yaml` | OpenAPI 3.0 description in the format of the extension |
+| GET | `swagger/` | Swagger UI, a browser page to explore and try the API; off unless `Api:SwaggerUI:Enabled` is set, and not available with Entra ID |
 
 ### Reading
 
