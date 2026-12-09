@@ -1,10 +1,11 @@
 using System.Security.Claims;
+using Microsoft.Data.SqlClient;
 
 namespace PenguinConverters.Syntra.Api.Authentication;
 
 /// <summary>
 /// A caller authenticated with the user name and password of a SQL Server login. The password
-/// is held by the credential of the account only, never by a claim.
+/// is held by the credential only, never by a claim.
 /// </summary>
 public sealed class SqlLoginIdentity : ClaimsIdentity
 {
@@ -22,12 +23,12 @@ public sealed class SqlLoginIdentity : ClaimsIdentity
     /// <summary>
     /// Initializes a new instance of the <see cref="SqlLoginIdentity"/> class.
     /// </summary>
-    /// <param name="account">The login the database accepted for the caller.</param>
-    /// <param name="cacheKey">The key under which the account is held.</param>
-    public SqlLoginIdentity(SqlLoginAccount account, string cacheKey)
-        : base([new Claim(ClaimTypes.Name, account.Credential.UserId)], Type)
+    /// <param name="credential">The credential the session of the caller is opened with.</param>
+    /// <param name="cacheKey">The key under which the credential is held.</param>
+    public SqlLoginIdentity(SqlCredential credential, string cacheKey)
+        : base([new Claim(ClaimTypes.Name, credential.UserId)], Type)
     {
-        Account = account;
+        Credential = credential;
         CacheKey = cacheKey;
     }
 
@@ -36,12 +37,12 @@ public sealed class SqlLoginIdentity : ClaimsIdentity
     #region Properties
 
     /// <summary>
-    /// Gets the login the database accepted for the caller.
+    /// Gets the credential the session of the caller is opened with.
     /// </summary>
-    public SqlLoginAccount Account { get; }
+    public SqlCredential Credential { get; }
 
     /// <summary>
-    /// Gets the key under which the account is held, so an account the database no longer
+    /// Gets the key under which the credential is held, so a credential the database no longer
     /// accepts can be forgotten.
     /// </summary>
     public string CacheKey { get; }

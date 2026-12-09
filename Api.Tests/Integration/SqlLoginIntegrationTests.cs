@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
-using PenguinConverters.Syntra.Api.Authentication;
 using PenguinConverters.Syntra.Api.Execution;
 
 namespace PenguinConverters.Syntra.Api.Tests.Integration;
@@ -532,39 +531,6 @@ public class SqlLoginIntegrationTests
             Assert.That(refused, Is.EqualTo(callers.Count(caller => caller == wrong)));
             Assert.That(loginsByConnection.Values.Select(logins => logins.Distinct().Count()), Is.All.EqualTo(1));
             Assert.That(opened, Is.GreaterThan(loginsByConnection.Count * 2), "The pool was not reused.");
-        });
-    }
-
-    /// <summary>
-    /// A session whose login is not the account it was opened for is never handed out: an
-    /// account that pairs the credential of one login with the security identifier of another
-    /// is refused after the open.
-    /// </summary>
-    /// <returns>A task that completes when the test has finished.</returns>
-    [Test]
-    public async Task Open_SessionOfAnotherLogin_IsRefused()
-    {
-        //Arrange
-        ISqlConnectionFactory connections = _factory!.Services.GetRequiredService<ISqlConnectionFactory>();
-        byte[] writerSid = Scalar<byte[]>($"SELECT SUSER_SID(N'{_writer.Name}')");
-        System.Security.SecureString password = new System.Security.SecureString();
-
-        foreach (char character in _reader.Password)
-            password.AppendChar(character);
-
-        password.MakeReadOnly();
-        SqlLoginAccount forged = new SqlLoginAccount(new SqlCredential(_reader.Name, password), writerSid);
-        System.Security.Claims.ClaimsPrincipal caller =
-            new System.Security.Claims.ClaimsPrincipal(new SqlLoginIdentity(forged, "forged"));
-
-        //Act
-        ApiException? failure = await Assert.ThrowsAsync<ApiException>(() => connections.OpenAsync(caller, true, CancellationToken.None));
-
-        //Assert
-        Assert.Multiple(() =>
-        {
-            Assert.That(failure!.StatusCode, Is.EqualTo(500));
-            Assert.That(failure.Code, Is.EqualTo("SessionIdentityMismatch"));
         });
     }
 

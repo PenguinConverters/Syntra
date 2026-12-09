@@ -10,7 +10,6 @@ using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using PenguinConverters.Syntra.Api.Execution;
-using PenguinConverters.Syntra.Api.Settings;
 
 namespace PenguinConverters.Syntra.Api.Authentication;
 
@@ -53,11 +52,6 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
     /// </summary>
     private readonly SqlConnectionStrings _connectionStrings;
 
-    /// <summary>
-    /// The database settings.
-    /// </summary>
-    private readonly DatabaseSettings _database;
-
     #endregion
 
     #region Constructors
@@ -70,18 +64,15 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
     /// <param name="encoder">The URL encoder.</param>
     /// <param name="credentials">The credentials the database has accepted.</param>
     /// <param name="connectionStrings">The connection strings.</param>
-    /// <param name="database">The database settings.</param>
     public SqlLoginAuthenticationHandler(
         IOptionsMonitor<SqlLoginAuthenticationOptions> options,
         ILoggerFactory logger,
         UrlEncoder encoder,
         SqlLoginCredentialCache credentials,
-        SqlConnectionStrings connectionStrings,
-        IOptions<DatabaseSettings> database)
+        SqlConnectionStrings connectionStrings)
         : base(options, logger, encoder)
     {
         _credentials = credentials;
-        _database = database.Value;
         _connectionStrings = connectionStrings;
     }
 
@@ -126,7 +117,7 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
             {
                 key = _credentials.GetKey(decoded);
 
-                if (_credentials.TryGet(key, out SqlLoginAccount? held) && held is not null)
+                if (_credentials.TryGet(key, out SqlCredential? held) && held is not null)
                     return Success(held, key);
 
                 credential = CreateCredential(userName, password);
@@ -141,13 +132,13 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
             CryptographicOperations.ZeroMemory(decoded);
         }
 
-        (SqlLoginAccount? account, string? refusal) = await ProveAsync(credential);
+        string? refusal = await ProveAsync(credential);
 
-        if (account is null)
-            return AuthenticateResult.Fail(refusal ?? "The database refused the login.");
+        if (refusal is not null)
+            return AuthenticateResult.Fail(refusal);
 
-        _credentials.Add(key, account);
-        return Success(account, key);
+        _credentials.Add(key, credential);
+        return Success(credential, key);
     }
 
     /// <inheritdoc />
@@ -258,44 +249,35 @@ public sealed class SqlLoginAuthenticationHandler : AuthenticationHandler<SqlLog
     }
 
     /// <summary>
-    /// Proves a credential by opening a session with it, and reads the security identifier of
-    /// the login the database bound that session to.
+    /// Proves a credential by opening a session with it.
     /// </summary>
     /// <param name="credential">The credential.</param>
-    /// <returns>
-    /// The account when the database accepted the credential; otherwise no account and why.
-    /// </returns>
+    /// <returns><c>null</c> when the database accepted it, otherwise why it did not.</returns>
     /// <exception cref="SqlException">The database could not be reached.</exception>
-    private async Task<(SqlLoginAccount? Account, string? Refusal)> ProveAsync(SqlCredential credential)
+    private async Task<string?> ProveAsync(SqlCredential credential)
     {
         await using SqlConnection connection = new SqlConnection(_connectionStrings.Get(false), credential);
 
         try
         {
             await connection.OpenAsync(Context.RequestAborted);
+            return null;
         }
         catch (SqlException exception) when (SqlLoginConnectionFactory.IsRefusedLogin(exception.Number))
         {
-            return (null, $"The database refused the login (error {exception.Number}).");
+            return $"The database refused the login (error {exception.Number}).";
         }
-
-        byte[]? sid = await SqlLoginConnectionFactory.ReadSessionSidAsync(
-            connection, _database.CommandTimeoutSeconds, Context.RequestAborted);
-
-        return sid is { Length: > 0 }
-            ? (new SqlLoginAccount(credential, sid), null)
-            : (null, "The database reported no security identifier for the login.");
     }
 
     /// <summary>
     /// Creates the result of an authenticated caller.
     /// </summary>
-    /// <param name="account">The account of the caller.</param>
-    /// <param name="key">The key the account is held under.</param>
+    /// <param name="credential">The credential of the caller.</param>
+    /// <param name="key">The key the credential is held under.</param>
     /// <returns>The result.</returns>
-    private AuthenticateResult Success(SqlLoginAccount account, string key)
+    private AuthenticateResult Success(SqlCredential credential, string key)
     {
-        ClaimsPrincipal principal = new ClaimsPrincipal(new SqlLoginIdentity(account, key));
+        ClaimsPrincipal principal = new ClaimsPrincipal(new SqlLoginIdentity(credential, key));
         return AuthenticateResult.Success(new AuthenticationTicket(principal, Scheme.Name));
     }
 
