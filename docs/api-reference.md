@@ -73,6 +73,49 @@ Every value becomes a parameter of the declared type of the column it is compare
 from the request is written into the statement, and no comparison makes the database convert a
 column - which is what keeps an index usable.
 
+**A value has to fit the column it is compared with.** A parameter of the type of the column
+would cut a longer text and round a finer number without a word, and the comparison would then
+select rows nobody asked for. Such a value is refused with status 400 and the reason instead:
+
+| Compared with | Refused |
+|---|---|
+| a character or binary column | a value longer than the column: `code eq 'ABCDEFGHIJK'` on `varchar(10)` |
+| a `decimal` or `money` column | more decimal places than the column holds, or more digits in front of the point: `amount ge 100.004` on `decimal(9,2)` |
+| `datetime2`, `datetimeoffset`, `time` | more decimal places of a second than the column holds |
+| `datetime` | fractions of a millisecond; `smalldatetime`: seconds |
+| a `rowversion` column | a value that is not eight bytes |
+
+The same holds for the key of [one row](#one-row) and for a `$skiptoken`. Write the value as the
+column holds it - `amount ge 100.00`, not `100.004` - and state the boundary with the operator.
+
+### Reading changes
+
+A table that carries a `rowversion` column can be read for what changed since the last read:
+
+```
+GET api/S1Request?$orderby=S1RequestRowVersion&$top=1000
+GET api/S1Request?$orderby=S1RequestRowVersion&$filter=S1RequestRowVersion gt binary'AAAAAAAAB9E='
+```
+
+The first reads everything in the order it was changed; follow `@odata.nextLink` to the end and
+keep the row version of the last row. The second reads what changed after it; keep the row
+version of its last row in turn. A read that returns no row leaves the value as it is. The row
+version column has to be among the selected columns, and the Base64 value is percent-encoded in
+the address (`+`, `/` and `=`).
+
+A read that orders or filters by a row version column **returns only what is committed below the
+oldest change still open** (`MIN_ACTIVE_ROWVERSION()`). A change made by a transaction that is
+still running carries a lower row version than changes committed after it began, and cannot be
+seen yet. Without the bound, a caller would take the row version of a later change as its new
+starting point and never read the earlier one. With it, the later changes are held back until
+the transaction is committed, and the next read returns them all. The consequences:
+
+- A change may appear one read later than it was committed, never out of order and never lost.
+- The bound is that of the whole database: one transaction left open for a long time holds back
+  the changes of every table until it ends.
+- A row that was deleted does not appear. A table whose deletions have to be read marks the row
+  as deleted instead of removing it, as the Syntra tables do with their `Deleted` column.
+
 ### Paging
 
 A page carries links to its neighbours:
@@ -189,6 +232,12 @@ that is no parameter of the procedure is refused.
 
 Each value is sent as a parameter of the declared type. A JSON object or array given for a text
 parameter is passed as JSON text.
+
+A text or binary value longer than its parameter is refused with status 400, and so is a number
+with more digits in front of the decimal point than the parameter holds: the procedure would
+otherwise receive, and store, something else than was sent. Decimal places and fractions of a
+second beyond the scale of the parameter are rounded, as the database rounds them. The same
+holds for the arguments of a table-valued function.
 
 ### Which method
 

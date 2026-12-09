@@ -28,6 +28,12 @@ public static class ReadStatementBuilder
     /// </summary>
     public const string RowNumberColumn = "__S1Row";
 
+    /// <summary>
+    /// Name of the variable that holds the lowest row version a transaction still open has
+    /// taken. A read that orders or filters by a row version returns only rows below it.
+    /// </summary>
+    public const string CommittedBoundVariable = "@S1Committed";
+
     #endregion
 
     #region Methods
@@ -41,6 +47,16 @@ public static class ReadStatementBuilder
     /// <param name="options">The parsed query options.</param>
     /// <returns>The composed read.</returns>
     /// <exception cref="ApiException">The request cannot be turned into a statement.</exception>
+    /// <remarks>
+    /// A read that orders or filters by a row version column is a read of changes. A change
+    /// made by a transaction that is still open carries a lower row version than changes
+    /// committed after it began, and is not visible yet; a caller that remembered the highest
+    /// row version it saw would pass that change and never read it. Such a read therefore
+    /// returns only rows below <c>MIN_ACTIVE_ROWVERSION()</c>: the rows at and above the oldest
+    /// open change are held back until it is committed. The bound is taken by a statement of
+    /// its own in front of the read, so the read sees every change committed below it also when
+    /// the database reads from row versions (read committed snapshot).
+    /// </remarks>
     public static ReadStatement Build(
         CatalogObject catalogObject,
         ResourcePath path,
@@ -105,19 +121,35 @@ public static class ReadStatementBuilder
             }
         }
 
-        string? filter = options.Filter is null
-            ? null
-            : new SqlFilterTranslator(catalogObject, parameters, SourceAlias).Translate(options.Filter);
+        SqlFilterTranslator translator = new SqlFilterTranslator(catalogObject, parameters, SourceAlias);
+        string? filter = options.Filter is null ? null : translator.Translate(options.Filter);
         string? position = seek && token?.Values is not null
             ? BuildSeekPredicate(sort, ReadPosition(sort, token.Values), backward, SourceAlias, parameters)
             : null;
+
+        List<CatalogColumn> rowVersions = options.OrderBy
+            .Select(item => item.Column)
+            .Where(column => column.Type.DbType == System.Data.SqlDbType.Timestamp)
+            .Union(translator.RowVersionColumns)
+            .ToList();
+        string? committed = rowVersions.Count == 0
+            ? null
+            : string.Join(" AND ", rowVersions.Select(column =>
+                $"{SourceAlias}.{SqlIdentifier.Quote(column.Name)} < {CommittedBoundVariable}"));
+        string bound = committed is null
+            ? string.Empty
+            : $"""
+                DECLARE {CommittedBoundVariable} BINARY(8) = MIN_ACTIVE_ROWVERSION();
+
+
+                """;
 
         string count = options.Count
             ? $"""
                 SELECT
                     COUNT_BIG(*)
                 FROM
-                    {source}{BuildWhere("", filter)};
+                    {source}{BuildWhere("", filter, committed)};
 
 
                 """
@@ -125,11 +157,11 @@ public static class ReadStatementBuilder
 
         string take = parameters.Add((long)options.Top + 1);
         string text = backward
-            ? BuildBackwardPage(source, columns, sort, BuildWhere("        ", filter, position), take)
-            : BuildForwardPage(source, columns, sort, BuildWhere("", filter, position), parameters.Add(skip), take);
+            ? BuildBackwardPage(source, columns, sort, BuildWhere("        ", filter, committed, position), take)
+            : BuildForwardPage(source, columns, sort, BuildWhere("", filter, committed, position), parameters.Add(skip), take);
 
         return new ReadStatement(
-            count + text,
+            bound + count + text,
             parameters.Parameters,
             columns,
             visibleCount,
@@ -266,7 +298,7 @@ public static class ReadStatementBuilder
             if (!parameter.IsSupported)
                 throw ApiException.BadRequest($"The parameter '{parameter.EdmName}' cannot be supplied through the API.");
 
-            arguments.Add(parameters.Add(parameter.Type, ConvertLiteral(literal, parameter.Type, parameter.EdmName)));
+            arguments.Add(parameters.Add(parameter.Type, ConvertLiteral(literal, parameter.Type, parameter.EdmName, false)));
         }
 
         foreach (string key in query.Keys)
@@ -312,7 +344,7 @@ public static class ReadStatementBuilder
             if (literal is null || path.NamedArguments.Count > key.Count)
                 throw ApiException.BadRequest($"The key of '{catalogObject.ExposedName}' is ({string.Join(", ", key.Select(column => column.EdmName))}).");
 
-            object? value = ConvertLiteral(literal, key[index].Type, key[index].EdmName);
+            object? value = ConvertLiteral(literal, key[index].Type, key[index].EdmName, true);
             conditions.Add($"{SourceAlias}.{SqlIdentifier.Quote(key[index].Name)} = {parameters.Add(key[index].Type, value)}");
         }
 
@@ -470,7 +502,9 @@ public static class ReadStatementBuilder
         {
             try
             {
-                position.Add(SqlValueConverter.FromText(values[index], sort[index].Column.Type));
+                object? value = SqlValueConverter.FromText(values[index], sort[index].Column.Type);
+                SqlValueConverter.EnsureFits(value, sort[index].Column.Type, true);
+                position.Add(value);
             }
             catch (FormatException)
             {
@@ -487,13 +521,16 @@ public static class ReadStatementBuilder
     /// <param name="literal">The literal.</param>
     /// <param name="type">The declared type.</param>
     /// <param name="name">Name of what the literal is given for.</param>
+    /// <param name="exact">Whether the type has to hold the value exactly, as a value a column is compared with has to.</param>
     /// <returns>The value.</returns>
-    /// <exception cref="ApiException">The literal is not a value of the type.</exception>
-    private static object? ConvertLiteral(string literal, CatalogType type, string name)
+    /// <exception cref="ApiException">The literal is not a value of the type, or does not fit it.</exception>
+    private static object? ConvertLiteral(string literal, CatalogType type, string name, bool exact)
     {
         try
         {
-            return SqlValueConverter.FromLiteral(literal, type);
+            object? value = SqlValueConverter.FromLiteral(literal, type);
+            SqlValueConverter.EnsureFits(value, type, exact);
+            return value;
         }
         catch (FormatException exception)
         {

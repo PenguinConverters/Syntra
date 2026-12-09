@@ -42,6 +42,11 @@ public sealed class SqlFilterTranslator
     /// </summary>
     private readonly string _alias;
 
+    /// <summary>
+    /// The row version columns the translated filter refers to.
+    /// </summary>
+    private readonly HashSet<CatalogColumn> _rowVersionColumns = new HashSet<CatalogColumn>();
+
     #endregion
 
     #region Constructors
@@ -58,6 +63,17 @@ public sealed class SqlFilterTranslator
         _parameters = parameters;
         _alias = alias;
     }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// Gets the row version columns the translated filter refers to. A read that selects rows
+    /// by their row version is a read of changes, and is bounded so that it cannot pass a
+    /// change that is not committed yet.
+    /// </summary>
+    public IReadOnlyCollection<CatalogColumn> RowVersionColumns => _rowVersionColumns;
 
     #endregion
 
@@ -259,6 +275,9 @@ public sealed class SqlFilterTranslator
     /// <returns>The quoted name of the column behind the alias of the object.</returns>
     private string Reference(CatalogColumn column)
     {
+        if (column.Type.DbType == System.Data.SqlDbType.Timestamp)
+            _rowVersionColumns.Add(column);
+
         return _alias + "." + SqlIdentifier.Quote(column.Name);
     }
 
@@ -283,7 +302,9 @@ public sealed class SqlFilterTranslator
 
         try
         {
-            return SqlValueConverter.FromText(text, column.Type);
+            object? converted = SqlValueConverter.FromText(text, column.Type);
+            SqlValueConverter.EnsureFits(converted, column.Type, true);
+            return converted;
         }
         catch (FormatException exception)
         {
