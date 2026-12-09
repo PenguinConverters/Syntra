@@ -333,9 +333,25 @@ IIS runs the API through the ASP.NET Core Module (`AspNetCoreModuleV2`). IIS doe
 
 The API reads `Database:ConnectionString`, never `<connectionStrings>` in `web.config`. ASP.NET
 Core does not read that section, so a connection string placed there is ignored. Set it in one of
-two places:
+these places:
 
-- `appsettings.json` in the publish folder, as shown under [Settings](#settings).
+- **`appsettings.Production.json` in the publish folder (recommended).** IIS runs the API in the
+  `Production` environment, and ASP.NET Core reads that file on top of `appsettings.json`. The
+  project does not ship it, so no publish overwrites it. Keep every setting of the server there,
+  and only those settings:
+
+  ```json
+  {
+    "Database": {
+      "ConnectionString": "Server=sql01.corp.example.com;Database=Syntra;Encrypt=True;",
+      "Mode": "KerberosDelegation"
+    },
+    "Authentication": { "Mode": "Negotiate" }
+  }
+  ```
+
+- `appsettings.json` in the publish folder, as shown under [Settings](#settings). Every publish
+  replaces it with the copy in the project, which holds placeholders.
 - An environment variable on the `<aspNetCore>` element. The colon becomes a double underscore.
   Environment variables override `appsettings.json`.
 
