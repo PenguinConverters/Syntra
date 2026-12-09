@@ -45,7 +45,8 @@
       "Provider.Tenable.Tests/Provider.Tenable.Tests.csproj",
       "Provider.Tenable/Provider.Tenable.csproj",
       "Provider.Tufin.Tests/Provider.Tufin.Tests.csproj",
-      "Provider.Tufin/Provider.Tufin.csproj"
+      "Provider.Tufin/Provider.Tufin.csproj",
+      "tools/ApiDocs/ApiDocs.csproj"
     ]
   }
 }
