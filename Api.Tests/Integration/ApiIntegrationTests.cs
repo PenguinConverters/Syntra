@@ -787,6 +787,177 @@ public class ApiIntegrationTests
     }
 
     /// <summary>
+    /// An error of the database is answered with the status and the code of its kind and a
+    /// message that names nothing of the database, and the log holds the error of the database
+    /// under the trace identifier the caller received.
+    /// </summary>
+    /// <param name="kind">Which error the procedure causes.</param>
+    /// <param name="expectedStatus">The expected status.</param>
+    /// <param name="expectedCode">The expected code.</param>
+    /// <param name="number">The number of the error of the database.</param>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [TestCase("duplicate", 409, "Duplicate", 2627)]
+    [TestCase("required", 400, "ValueRequired", 515)]
+    [TestCase("toolong", 400, "ValueTooLong", 2628)]
+    [TestCase("constraint", 409, "ConstraintViolation", 547)]
+    [TestCase("convert", 400, "InvalidValue", 245)]
+    [TestCase("range", 400, "ValueOutOfRange", 8115)]
+    [TestCase("divide", 500, "ServerError", 8134)]
+    [TestCase("severe", 500, "ServerError", 50000)]
+    public async Task Patch_ProcedureFailingInTheDatabase_AnswersForTheCallerAndLogsTheCause(
+        string kind, int expectedStatus, string expectedCode, int number)
+    {
+        //Arrange
+        string[] internals = ["S1Sample", "dbo.", "PRIMARY KEY", "PK__", "INSERT", "CHECK", "Divide", "Secret", "SqlException"];
+        string body = JsonSerializer.Serialize(new { Kind = kind });
+
+        //Act
+        using HttpResponseMessage response = await SendAsync(HttpMethod.Patch, "api/SP_S1Error_UPDATE", body);
+        string content = await response.Content.ReadAsStringAsync();
+        JsonElement error = JsonDocument.Parse(content).RootElement.GetProperty("error");
+        string traceId = error.GetProperty("innererror").GetProperty("traceId").GetString()!;
+        string? logged = _factory!.Log.Entries.FirstOrDefault(entry => entry.Contains(traceId, StringComparison.Ordinal));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That((int)response.StatusCode, Is.EqualTo(expectedStatus), content);
+            Assert.That(error.GetProperty("code").GetString(), Is.EqualTo(expectedCode));
+            Assert.That(error.GetProperty("message").GetString(), Is.Not.Empty);
+            Assert.That(internals.Where(word => content.Contains(word, StringComparison.OrdinalIgnoreCase)), Is.Empty);
+            Assert.That(traceId, Is.Not.Empty);
+            Assert.That(logged, Does.Contain($"Database error {number},"));
+            Assert.That(logged, Does.StartWith(expectedStatus >= 500 ? "Error" : "Information"));
+        });
+    }
+
+    /// <summary>
+    /// The message of an error a procedure raises on purpose reaches the caller, and only that
+    /// message: the text of an error of the database that follows it stays in the log.
+    /// </summary>
+    /// <param name="kind">Which error the procedure causes.</param>
+    /// <param name="expectedStatus">The expected status.</param>
+    /// <param name="expectedMessage">The expected message.</param>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [TestCase("business", 422, "The amount has to be positive.")]
+    [TestCase("mixed", 400, "The request cannot be decided twice.")]
+    public async Task Patch_ProcedureRaisingItsOwnError_ReturnsOnlyItsOwnMessage(string kind, int expectedStatus, string expectedMessage)
+    {
+        //Arrange
+        string body = JsonSerializer.Serialize(new { Kind = kind });
+
+        //Act
+        using HttpResponseMessage response = await SendAsync(HttpMethod.Patch, "api/SP_S1Error_UPDATE", body);
+        string content = await response.Content.ReadAsStringAsync();
+        JsonElement error = JsonDocument.Parse(content).RootElement.GetProperty("error");
+        string traceId = error.GetProperty("innererror").GetProperty("traceId").GetString()!;
+        string? logged = _factory!.Log.Entries.FirstOrDefault(entry => entry.Contains(traceId, StringComparison.Ordinal));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That((int)response.StatusCode, Is.EqualTo(expectedStatus), content);
+            Assert.That(error.GetProperty("code").GetString(), Is.EqualTo("DatabaseError"));
+            Assert.That(error.GetProperty("message").GetString(), Is.EqualTo(expectedMessage));
+            Assert.That(logged, Does.Contain(expectedMessage));
+
+            if (kind == "mixed")
+                Assert.That(logged, Does.Contain("[2627]"));
+        });
+    }
+
+    /// <summary>
+    /// An address nothing answers to is refused in the format of every other failure.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Get_AddressOutsideTheApi_IsNotFoundWithAnErrorObject()
+    {
+        //Arrange
+        const string address = "nothing/here";
+
+        //Act
+        using HttpResponseMessage response = await _client.GetAsync(address);
+        string content = await response.Content.ReadAsStringAsync();
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            Assert.That(JsonDocument.Parse(content).RootElement.GetProperty("error").GetProperty("code").GetString(), Is.EqualTo("NotFound"));
+        });
+    }
+
+    /// <summary>
+    /// A failure is written to the log file of the configured folder, with the trace identifier
+    /// the caller received and the error of the database.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Patch_ProcedureFailing_IsWrittenToTheLogFile()
+    {
+        //Arrange
+        string folder = Path.Combine(Path.GetTempPath(), "SyntraApiLog_" + Guid.NewGuid().ToString("N"));
+        string traceId;
+
+        try
+        {
+            //Act
+            using (ApiFactory factory = new ApiFactory(
+                @"Server=(localdb)\MSSQLLocalDB;Connect Timeout=60;Encrypt=false;Database=" + _databaseName, folder))
+            using (HttpClient client = factory.CreateClient())
+            {
+                using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Patch, "api/SP_S1Error_UPDATE")
+                {
+                    Content = new StringContent("""{"Kind":"divide"}""", Encoding.UTF8, "application/json")
+                };
+                using HttpResponseMessage response = await client.SendAsync(request);
+                traceId = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement
+                    .GetProperty("error").GetProperty("innererror").GetProperty("traceId").GetString()!;
+            }
+
+            string written = await ReadClosedLogAsync(folder);
+
+            //Assert
+            Assert.Multiple(() =>
+            {
+                Assert.That(written, Does.Contain(traceId));
+                Assert.That(written, Does.Contain("Database error 8134,"));
+                Assert.That(written, Does.Contain("Divide by zero"));
+            });
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+                Directory.Delete(folder, true);
+        }
+    }
+
+    /// <summary>
+    /// Reads the log files of a folder once the hosted API that wrote them has closed them,
+    /// which it does shortly after it is disposed.
+    /// </summary>
+    /// <param name="folder">The folder.</param>
+    /// <returns>The text of the files.</returns>
+    /// <exception cref="IOException">The files were not closed within ten seconds.</exception>
+    private static async Task<string> ReadClosedLogAsync(string folder)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(10);
+
+        while (true)
+        {
+            try
+            {
+                return string.Concat(Directory.GetFiles(folder).Select(File.ReadAllText));
+            }
+            catch (IOException) when (DateTime.UtcNow < deadline)
+            {
+                await Task.Delay(100);
+            }
+        }
+    }
+
+    /// <summary>
     /// Sends a request with a JSON body.
     /// </summary>
     /// <param name="method">The method.</param>

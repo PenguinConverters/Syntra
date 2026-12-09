@@ -92,7 +92,7 @@ public static class SqlValueConverter
                 _ => text
             };
         }
-        catch (Exception exception) when (exception is FormatException or OverflowException)
+        catch (Exception exception) when (exception is FormatException or OverflowException or ArgumentException)
         {
             throw new FormatException($"'{text}' is not a value of type {type.TypeName}.", exception);
         }

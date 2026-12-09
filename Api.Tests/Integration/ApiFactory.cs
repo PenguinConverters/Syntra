@@ -41,6 +41,11 @@ internal sealed class ApiFactory : WebApplicationFactory<ApiSettings>
     /// </summary>
     private readonly string _connectionString;
 
+    /// <summary>
+    /// Folder the file logger of the API writes to, or <c>null</c> for the configured one.
+    /// </summary>
+    private readonly string? _logFolder;
+
     #endregion
 
     #region Constructors
@@ -49,10 +54,21 @@ internal sealed class ApiFactory : WebApplicationFactory<ApiSettings>
     /// Initializes a new instance of the <see cref="ApiFactory"/> class.
     /// </summary>
     /// <param name="connectionString">Connection string of the database the API serves.</param>
-    public ApiFactory(string connectionString)
+    /// <param name="logFolder">Folder the file logger of the API writes to, or <c>null</c> for the configured one.</param>
+    public ApiFactory(string connectionString, string? logFolder = null)
     {
         _connectionString = connectionString;
+        _logFolder = logFolder;
     }
+
+    #endregion
+
+    #region Properties
+
+    /// <summary>
+    /// Gets everything the hosted API logged.
+    /// </summary>
+    public CapturingLoggerProvider Log { get; } = new CapturingLoggerProvider();
 
     #endregion
 
@@ -69,8 +85,12 @@ internal sealed class ApiFactory : WebApplicationFactory<ApiSettings>
         builder.UseSetting("Database:MaxPoolSize", "4");
         builder.UseSetting("Api:CatalogRefreshSeconds", "0");
 
+        if (_logFolder is not null)
+            builder.UseSetting("Logging:File:Folder", _logFolder);
+
         builder.ConfigureTestServices(services =>
         {
+            services.AddSingleton<ILoggerProvider>(Log);
             services.AddAuthentication(TestScheme)
                 .AddScheme<AuthenticationSchemeOptions, CurrentUserHandler>(TestScheme, _ => { });
             services.PostConfigure<AuthenticationOptions>(options =>

@@ -241,6 +241,54 @@ internal static class SampleDatabase
             @name = N'Syntra.Method', @value = N'PUT',
             @level0type = N'SCHEMA', @level0name = N'dbo',
             @level1type = N'PROCEDURE', @level1name = N'SP_S1Sample_Declared';
+        """,
+        """
+        CREATE PROCEDURE dbo.SP_S1Error_UPDATE
+            @Kind VARCHAR(20)
+        As
+        BEGIN
+            SET NOCOUNT ON;
+
+            DECLARE @Checked TABLE (Positive INT NOT NULL CHECK (Positive > 0));
+
+            IF @Kind = 'duplicate'
+                INSERT INTO dbo.S1Sample (S1SampleId, Name, Category, Amount, Created, Active)
+                VALUES ('00000000-0000-0000-0000-000000000001', N'Again', NULL, 1, SYSUTCDATETIME(), 0);
+
+            IF @Kind = 'required'
+                INSERT INTO dbo.S1Sample (S1SampleId, Name, Category, Amount, Created, Active)
+                VALUES (CAST(NEWID() As VARCHAR(36)), NULL, NULL, 1, SYSUTCDATETIME(), 0);
+
+            IF @Kind = 'toolong'
+                INSERT INTO dbo.S1Sample (S1SampleId, Name, Category, Amount, Created, Active)
+                VALUES (CAST(NEWID() As VARCHAR(36)), N'Long', REPLICATE('x', 50), 1, SYSUTCDATETIME(), 0);
+
+            IF @Kind = 'constraint'
+                INSERT INTO @Checked (Positive) VALUES (0);
+
+            IF @Kind = 'convert'
+                SELECT CAST('not a number' As INT) As Converted;
+
+            IF @Kind = 'range'
+                SELECT CAST(99999999999 As INT) As Converted;
+
+            IF @Kind = 'divide'
+                SELECT 1 / (LEN(@Kind) - 6) As Quotient;
+
+            IF @Kind = 'severe'
+                RAISERROR('Secret detail of a severe failure.', 17, 1);
+
+            IF @Kind = 'business'
+                THROW 50422, 'The amount has to be positive.', 1;
+
+            IF @Kind = 'mixed'
+            BEGIN
+                RAISERROR('The request cannot be decided twice.', 16, 1);
+
+                INSERT INTO dbo.S1Sample (S1SampleId, Name, Category, Amount, Created, Active)
+                VALUES ('00000000-0000-0000-0000-000000000001', N'Again', NULL, 1, SYSUTCDATETIME(), 0);
+            END
+        END
         """
     ];
 
