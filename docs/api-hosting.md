@@ -3,21 +3,22 @@
 The API is a transport. It authenticates a caller, opens a database session **as that caller**
 and runs one statement on it. The identity the API itself runs under needs no right to any data.
 
-Two deployments are supported. They are chosen together: the way a caller authenticates decides
+Three deployments are supported. They are chosen together: the way a caller authenticates decides
 the way the caller is carried into the database, and a mismatch is refused when the API starts.
 
-| | Cloud | On-premises |
-|---|---|---|
-| `Authentication:Mode` | `Entra` | `Negotiate` |
-| `Database:Mode` | `EntraOnBehalfOf` | `KerberosDelegation` |
-| Caller presents | Bearer token for the API | Kerberos ticket for the API |
-| Session is opened with | A database token acquired on behalf of the caller | The Windows identity of the caller |
-| Host | Windows or Linux | Windows |
-| Database | Azure SQL, or SQL Server with Entra authentication | SQL Server in the domain |
+| | Cloud | On-premises | SQL Server logins |
+|---|---|---|---|
+| `Authentication:Mode` | `Entra` | `Negotiate` | `Basic` |
+| `Database:Mode` | `EntraOnBehalfOf` | `KerberosDelegation` | `SqlPassword` |
+| Caller presents | Bearer token for the API | Kerberos ticket for the API | User name and password of its SQL Server login, over HTTPS |
+| Session is opened with | A database token acquired on behalf of the caller | The Windows identity of the caller | That user name and password |
+| Host | Windows or Linux | Windows | Windows or Linux |
+| Database | Azure SQL, or SQL Server with Entra authentication | SQL Server in the domain | SQL Server or Azure SQL with SQL authentication enabled |
 
 The connection string names the server and the database, nothing else. A user name, a password
 or an `Authentication` keyword in it is refused at start, because every session is opened with
-the identity of a caller.
+the identity of a caller. That holds for SQL Server logins too: the password comes from the
+caller with each request, never from the configuration.
 
 ## What has been verified
 
@@ -29,6 +30,11 @@ Stated plainly, because a deployment should not rely on what was not run:
 | Session identity read back and compared with the caller after every open | The same tests |
 | No session state, transaction or lock carried from one request to the next on a pooled connection | The same tests, with a pool of four connections |
 | A cancelled read and a failed read leave the pool usable | The same tests |
+| Session opened as the SQL Server login of the caller, with the password the caller sent | Integration tests on SQL Server LocalDB, with three logins of different grants |
+| A wrong password, an unknown login, a password sent over HTTP, malformed credentials: status 401 | The same tests; a wrong password is refused also while the correct one has a pooled session |
+| A changed password and a disabled login stop working within `ConnectionLifetimeSeconds` | The same tests |
+| Two logins at once through a pool of four connections each see only themselves | The same tests |
+| A shape held in the catalog cache is not revealed to a login without a grant | The same tests |
 | Kerberos constrained delegation to a database on another host | **Not run.** Needs a domain, a service account with delegation and a SQL Server in that domain |
 | Entra on-behalf-of for a user | **Not run.** Needs a tenant, an app registration and a database with Entra authentication |
 | Entra application caller | **Not run.** Same |
@@ -158,6 +164,65 @@ a service obtain a ticket for a user who never signed in. Do not use them here.
   somebody else is discarded with its pool, the request fails, and the event is logged as
   critical. This costs one round trip per request and is not optional.
 - Connections are pooled by Windows identity.
+
+## SQL Server logins: Basic authentication
+
+For a database whose callers are SQL Server logins: a database without a domain or a tenant, or
+a service account that exists only in SQL Server.
+
+```json
+{
+  "Authentication": {
+    "Mode": "Basic",
+    "Basic": { "Realm": "Syntra", "RequireHttps": true }
+  },
+  "Database": {
+    "Mode": "SqlPassword",
+    "ConnectionString": "Server=sql01.example.com;Database=Syntra;Encrypt=True;"
+  }
+}
+```
+
+The caller sends `Authorization: Basic <base64 of user:password>`, in UTF-8, on every request.
+The API keeps no list of users and no password: the database is the judge. A credential is
+accepted when a session opened with it succeeds, and the session belongs to that login, with its
+grants.
+
+```
+curl -u "syntra_reader:<password>" "https://syntra-api.example.com/api/VW_S1Session"
+```
+
+### What the API does
+
+- **HTTPS only.** Credentials that arrive over plain HTTP are refused with status 401, even when
+  they are right (`RequireHttps`). Behind a proxy that terminates TLS, apply its forwarded
+  headers so the request counts as encrypted; turn the check off only where nothing but the
+  proxy can reach the API.
+- **The database decides.** A wrong password, an unknown login, a disabled or locked-out login,
+  an expired password and a login without access to the database are all answered with status
+  401 and the challenge `WWW-Authenticate: Basic realm="Syntra", charset="UTF-8"`. The reason is
+  in the log, never in the answer, so the answer does not tell a missing login from a wrong
+  password.
+- **The password never becomes a string.** It is decoded into a buffer that is cleared once the
+  `SqlCredential` is built; the credential holds it in a `SecureString`. It is never written to
+  the connection string, a claim or the log.
+- **Pooling.** SqlClient pools a connection by the instance of its credential. The API keeps one
+  instance per login and password, under a keyed hash of both, for `ConnectionLifetimeSeconds`.
+  A credential is only kept after the database accepted it, and a different password is a
+  different instance, so it never reaches a session opened with the right one.
+- **Revocation.** When the kept credential expires, the next request opens a new physical
+  session, and the database checks the password again. A changed password or a disabled login
+  therefore stops working within `ConnectionLifetimeSeconds` (default 300).
+- **The session is verified.** After the connection is opened, `SUSER_SNAME()` is read back and
+  compared with the login of the caller, as on-premises.
+
+### Database
+
+- `CREATE LOGIN [syntra_reader] WITH PASSWORD = N'…', CHECK_POLICY = ON;` with a user in the
+  database and grants given to database roles. Keep `CHECK_POLICY` on, so the lockout policy of
+  the host limits how often a password can be guessed through the API.
+- The server must allow SQL Server authentication (mixed mode). Azure SQL allows it unless the
+  server is set to Entra-only authentication.
 
 ## Checking a deployment
 

@@ -45,6 +45,12 @@ public sealed class ApiException : Exception
     /// </summary>
     public int? RetryAfterSeconds { get; init; }
 
+    /// <summary>
+    /// Gets or sets the challenge sent in the <c>WWW-Authenticate</c> header, which tells a
+    /// caller answered with status 401 how to authenticate.
+    /// </summary>
+    public string? WwwAuthenticate { get; init; }
+
     #endregion
 
     #region Methods

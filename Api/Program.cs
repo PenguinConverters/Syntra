@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Microsoft.Identity.Web;
+using PenguinConverters.Syntra.Api.Authentication;
 using PenguinConverters.Syntra.Api.Catalog;
 using PenguinConverters.Syntra.Api.Endpoints;
 using PenguinConverters.Syntra.Api.Execution;
@@ -55,12 +56,11 @@ public static class Program
         DatabaseSettings database =
             configuration.GetSection(DatabaseSettings.SectionName).Get<DatabaseSettings>() ?? new DatabaseSettings();
 
-        bool negotiate = authentication.Mode == AuthenticationMode.Negotiate;
-
-        if (negotiate != (database.Mode == DatabaseAuthenticationMode.KerberosDelegation))
+        if (database.Mode != GetDatabaseMode(authentication.Mode))
         {
             throw new InvalidOperationException(
-                "Authentication:Mode 'Negotiate' belongs with Database:Mode 'KerberosDelegation', and 'Entra' with 'EntraOnBehalfOf'.");
+                "Authentication:Mode 'Entra' belongs with Database:Mode 'EntraOnBehalfOf', 'Negotiate' with "
+                + "'KerberosDelegation', and 'Basic' with 'SqlPassword'.");
         }
 
         builder.Services.Configure<ApiSettings>(configuration.GetSection(ApiSettings.SectionName));
@@ -75,10 +75,19 @@ public static class Program
         builder.Services.AddScoped<ProcedureHandler>();
         builder.Services.AddScoped<MetadataHandler>();
 
-        if (negotiate)
+        if (authentication.Mode == AuthenticationMode.Negotiate)
         {
             builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
             builder.Services.AddSingleton<ISqlConnectionFactory, KerberosDelegationConnectionFactory>();
+        }
+        else if (authentication.Mode == AuthenticationMode.Basic)
+        {
+            builder.Services.AddSingleton<SqlLoginCredentialCache>();
+            builder.Services.AddAuthentication(SqlLoginAuthenticationHandler.SchemeName)
+                .AddScheme<SqlLoginAuthenticationOptions, SqlLoginAuthenticationHandler>(
+                    SqlLoginAuthenticationHandler.SchemeName,
+                    options => configuration.GetSection(SqlLoginAuthenticationOptions.SectionName).Bind(options));
+            builder.Services.AddSingleton<ISqlConnectionFactory, SqlLoginConnectionFactory>();
         }
         else
         {
@@ -110,20 +119,36 @@ public static class Program
     }
 
     /// <summary>
+    /// Gets the way a caller is carried into the database that belongs with the way it
+    /// authenticates.
+    /// </summary>
+    /// <param name="mode">How a caller authenticates.</param>
+    /// <returns>How the caller is carried into the database.</returns>
+    internal static DatabaseAuthenticationMode GetDatabaseMode(AuthenticationMode mode)
+    {
+        return mode switch
+        {
+            AuthenticationMode.Negotiate => DatabaseAuthenticationMode.KerberosDelegation,
+            AuthenticationMode.Basic => DatabaseAuthenticationMode.SqlPassword,
+            _ => DatabaseAuthenticationMode.EntraOnBehalfOf
+        };
+    }
+
+    /// <summary>
     /// Configures what a caller has to present.
     /// </summary>
     /// <param name="policy">The policy builder.</param>
     /// <param name="authentication">The authentication settings.</param>
     /// <remarks>
-    /// A caller authenticated by Windows only has to be authenticated. A caller with a bearer
-    /// token has to carry the delegated scope of the API, as a user does, or its application
-    /// role, as an application does.
+    /// A caller authenticated by Windows or by a SQL Server login only has to be authenticated.
+    /// A caller with a bearer token has to carry the delegated scope of the API, as a user does,
+    /// or its application role, as an application does.
     /// </remarks>
     private static void ConfigureCallerPolicy(AuthorizationPolicyBuilder policy, AuthenticationSettings authentication)
     {
         policy.RequireAuthenticatedUser();
 
-        if (authentication.Mode == AuthenticationMode.Negotiate)
+        if (authentication.Mode != AuthenticationMode.Entra)
             return;
 
         policy.RequireAssertion(context =>

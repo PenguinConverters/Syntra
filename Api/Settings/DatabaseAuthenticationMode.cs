@@ -15,5 +15,11 @@ public enum DatabaseAuthenticationMode
     /// The Windows identity of the caller is impersonated while the session is opened, and
     /// Kerberos constrained delegation issues the ticket for the database.
     /// </summary>
-    KerberosDelegation
+    KerberosDelegation,
+
+    /// <summary>
+    /// The session is opened with the user name and password of the SQL Server login the
+    /// caller presented.
+    /// </summary>
+    SqlPassword
 }
