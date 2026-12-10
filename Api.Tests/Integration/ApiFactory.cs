@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using PenguinConverters.Syntra.Api.Authentication;
 using PenguinConverters.Syntra.Api.Settings;
 
 namespace PenguinConverters.Syntra.Api.Tests.Integration;
@@ -70,6 +71,11 @@ internal sealed class ApiFactory : WebApplicationFactory<ApiSettings>
     /// </summary>
     public CapturingLoggerProvider Log { get; } = new CapturingLoggerProvider();
 
+    /// <summary>
+    /// Gets settings applied after the fixture's own, such as <c>Authentication:Modes:0</c>.
+    /// </summary>
+    public Dictionary<string, string> Settings { get; } = new Dictionary<string, string>();
+
     #endregion
 
     #region Methods
@@ -88,11 +94,23 @@ internal sealed class ApiFactory : WebApplicationFactory<ApiSettings>
         if (_logFolder is not null)
             builder.UseSetting("Logging:File:Folder", _logFolder);
 
+        foreach (KeyValuePair<string, string> setting in Settings)
+            builder.UseSetting(setting.Key, setting.Value);
+
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<ILoggerProvider>(Log);
-            services.AddAuthentication(TestScheme)
+
+            // The stand-in takes the place of the Negotiate scheme only, behind the caller scheme
+            // of the API, so a request is still routed exactly as in a deployment: without an
+            // Authorization header to Windows, with a Basic header to the SQL Server login.
+            services.AddAuthentication()
                 .AddScheme<AuthenticationSchemeOptions, CurrentUserHandler>(TestScheme, _ => { });
+            services.PostConfigure<CallerAuthenticationOptions>(CallerAuthenticationHandler.SchemeName, options =>
+            {
+                if (options.Schemes.ContainsKey(AuthenticationMode.Negotiate))
+                    options.Schemes[AuthenticationMode.Negotiate] = TestScheme;
+            });
             services.PostConfigure<AuthenticationOptions>(options =>
             {
                 if (options.Schemes is IList<AuthenticationSchemeBuilder> schemes
@@ -100,10 +118,6 @@ internal sealed class ApiFactory : WebApplicationFactory<ApiSettings>
                 {
                     schemes.Remove(negotiate);
                 }
-
-                options.DefaultAuthenticateScheme = TestScheme;
-                options.DefaultChallengeScheme = TestScheme;
-                options.DefaultScheme = TestScheme;
             });
         });
     }
