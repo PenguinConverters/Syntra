@@ -174,24 +174,15 @@ public class Worker
             }
         }
 
-        if (consumer.HadErrors || provider.HadErrors)
-        {
-            _logger.LogWarning("Synchronization completed with errors");
+        bool hadErrors = consumer.HadErrors || provider.HadErrors;
 
-            if (lease is not null)
-            {
-                _logger.LogWarning("Data not saved to {Location}; the next run starts from the previous state.", lease.Location);
-            }
-        }
+        if (hadErrors)
+            _logger.LogWarning("Synchronization completed with errors");
         else
-        {
             _logger.LogInformation("Synchronization completed successfully");
 
-            if (lease is not null)
-            {
-                await StoreDataAsync(lease, provider.Metadata, cancellationToken).ConfigureAwait(false);
-            }
-        }
+        if (lease is not null)
+            await StoreDataAsync(lease, hadErrors, target.SaveDeltaStateOnErrors, provider.Metadata, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -246,22 +237,32 @@ public class Worker
     }
 
     /// <summary>
-    /// Stores the data a successful run leaves for the next one, under the hold of the lease.
+    /// Stores the data a run leaves for the next one, under the hold of the lease, when
+    /// <see cref="DeltaState"/> allows it.
     /// </summary>
     /// <param name="lease">The lease on the data.</param>
+    /// <param name="hadErrors">Whether the provider or the consumer reported an error.</param>
+    /// <param name="saveOnErrors">Whether the target lets the data of a run with errors be stored.</param>
     /// <param name="metadata">The metadata the provider reports after the run.</param>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
-    /// <returns>A task that completes when the data is stored.</returns>
-    private async Task StoreDataAsync(IDataLease lease, byte[]? metadata, CancellationToken cancellationToken)
+    /// <returns>A task that completes when the data is stored or kept.</returns>
+    private async Task StoreDataAsync(
+        IDataLease lease, bool hadErrors, bool saveOnErrors, byte[]? metadata, CancellationToken cancellationToken)
     {
-        if (metadata is null)
+        string? refusal = DeltaState.Refusal(hadErrors, saveOnErrors, metadata);
+
+        if (refusal is not null)
         {
-            _logger.LogWarning("The provider reported no data; nothing was stored in {Location}.", lease.Location);
+            _logger.LogWarning("Data not saved to {Location}, because {Reason}; the next run starts from the previous state.", lease.Location, refusal);
             return;
         }
 
-        await lease.WriteAsync(metadata, cancellationToken).ConfigureAwait(false);
-        _logger.LogInformation("Saved data to {Location}", lease.Location);
+        await lease.WriteAsync(metadata!, cancellationToken).ConfigureAwait(false);
+
+        if (hadErrors)
+            _logger.LogWarning("Saved data to {Location} despite the errors, because {Setting} is on.", lease.Location, DeltaState.SaveOnErrorsKey);
+        else
+            _logger.LogInformation("Saved data to {Location}", lease.Location);
     }
 
     /// <summary>

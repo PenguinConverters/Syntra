@@ -667,6 +667,14 @@
             }
           ]
         },
+        "SaveDeltaStateOnErrors": {
+          "description": "Gets or sets a value indicating whether the delta state of a run that reported errors is stored for the next run. Defaults to `false`: a run with errors keeps the state it started from, so the next delta run reads the same changes again.\n\nThe host reads this setting, not the connector. When it is on, an object that failed to be written is not read again by the next delta run. A state the source withdrew because its own read failed, and the state of a run that stopped with an exception, are never stored.",
+          "type": "boolean",
+          "default": false,
+          "examples": [
+            false
+          ]
+        },
         "PropertiesToLoad": {
           "description": "Gets or sets additional LDAP attributes to load when searching for existing objects.",
           "type": [
@@ -848,6 +856,14 @@
             {
               "DeletePercent": 10
             }
+          ]
+        },
+        "SaveDeltaStateOnErrors": {
+          "description": "Gets or sets a value indicating whether the delta state of a run that reported errors is stored for the next run. Defaults to `false`: a run with errors keeps the state it started from, so the next delta run reads the same changes again.\n\nThe host reads this setting, not the connector. When it is on, a row that failed to be written is not read again by the next delta run. A state the source withdrew because its own read failed, and the state of a run that stopped with an exception, are never stored.",
+          "type": "boolean",
+          "default": false,
+          "examples": [
+            false
           ]
         },
         "MaxDegreeOfParallelism": {

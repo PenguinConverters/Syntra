@@ -236,6 +236,98 @@ public class ConnectorSectionTests
         });
     }
 
+    /// <summary>
+    /// A target that does not set saveDeltaStateOnErrors keeps the state of a run with errors.
+    /// </summary>
+    [Test]
+    public void Read_WithoutSaveDeltaStateOnErrors_IsOff()
+    {
+        //Arrange
+
+        //Act
+        ConnectorSection target = ConnectorSection.Read(Job, "target")!;
+
+        //Assert
+        Assert.That(target.SaveDeltaStateOnErrors, Is.False);
+    }
+
+    /// <summary>
+    /// The setting is read in any casing, beside thresholds, and is still handed to the connector.
+    /// </summary>
+    /// <param name="line">The line that sets it in the target section.</param>
+    /// <param name="expected">The value the host reads.</param>
+    [TestCase("saveDeltaStateOnErrors: true", true)]
+    [TestCase("SaveDeltaStateOnErrors: True", true)]
+    [TestCase("saveDeltaStateOnErrors: false", false)]
+    [TestCase("SAVEDELTASTATEONERRORS: \"true\"", true)]
+    public void Read_SaveDeltaStateOnErrors_IsReadBesideThresholds(string line, bool expected)
+    {
+        //Arrange
+        string document = $"""
+            Source:
+              Type: "Example.Provider"
+            Target:
+              Type: "Example.Consumer"
+              Thresholds:
+                DeletePercent: 10
+              {line}
+            """;
+
+        //Act
+        ConnectorSection target = ConnectorSection.Read(document, "target")!;
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(target.SaveDeltaStateOnErrors, Is.EqualTo(expected));
+            Assert.That(Encoding.UTF8.GetString(target.Content), Does.Contain(line.Split(':')[0]));
+        });
+    }
+
+    /// <summary>
+    /// A value that is not a boolean stops the job before it runs, rather than being read as off.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    [TestCase("yes")]
+    [TestCase("1")]
+    [TestCase("[true]")]
+    public void Read_SaveDeltaStateOnErrorsNotABoolean_IsRefused(string value)
+    {
+        //Arrange
+        string document = $"""
+            Target:
+              Type: "Example.Consumer"
+              saveDeltaStateOnErrors: {value}
+            """;
+
+        //Act
+        InvalidOperationException? refused = Assert.Throws<InvalidOperationException>(() => ConnectorSection.Read(document, "target"));
+
+        //Assert
+        Assert.That(refused!.Message, Does.Contain("target.saveDeltaStateOnErrors"));
+    }
+
+    /// <summary>
+    /// A section handed to another connector keeps the setting.
+    /// </summary>
+    [Test]
+    public void Retarget_SaveDeltaStateOnErrors_IsKept()
+    {
+        //Arrange
+        const string document = """
+            Target:
+              Type: "Example.Consumer"
+              saveDeltaStateOnErrors: true
+            """;
+        ConnectorSection target = ConnectorSection.Read(document, "target")!;
+
+        //Act
+        ConnectorSection retargeted = target.Retarget("Example.Designer");
+
+        //Assert
+        Assert.That(retargeted.SaveDeltaStateOnErrors, Is.True);
+    }
+
     #endregion
 
     #region Nested Types

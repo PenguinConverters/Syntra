@@ -344,6 +344,11 @@ membership.
   already been applied.
 - With `DeleteObjects: true` a full synchronization deletes the objects in scope the source did
   not deliver, under the same threshold. It is off by default.
+- A refused removal and a failed write are errors of the run, so its delta state is not stored
+  and the next delta run offers the same changes again. `SaveDeltaStateOnErrors: true` stores it
+  anyway: the refused removals and failed writes are then not offered again until the source
+  changes those objects or a full run passes. It does not make reconciliation run after an
+  error. See [A run with errors](user-guide.md#a-run-with-errors).
 
 ## Tests against a live directory
 

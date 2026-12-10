@@ -239,7 +239,7 @@ file that holds the full log.
 
 ## Data files
 
-After every run without errors, the console and service hosts write what the provider reports for
+After every run without errors (see [A run with errors](#a-run-with-errors)), the console and service hosts write what the provider reports for
 the next run to `Data/<configuration-file-name>.data`, beside the executable. A job in `Lab.yaml`
 stores `Data/Lab.data`.
 
@@ -250,6 +250,39 @@ The root `Delta` setting decides whether the stored data is used:
   is still stored, so a later delta run resumes from it.
 
 Schema mode writes nothing and neither reads nor stores data.
+
+### A run with errors
+
+By default a run that reports an error keeps the data it started from. The next delta run reads
+the same changes again, so an entity that failed to be written gets another chance. That is the
+safe choice and what the engine has always done.
+
+`saveDeltaStateOnErrors`, set on the target beside `thresholds`, stores the data of such a run
+anyway:
+
+```yaml
+target:
+  type: PenguinConverters.Syntra.Consumer.AzureSQL
+  tableName: dbo.ADUser
+  thresholds:
+    DeletePercent: 10
+  saveDeltaStateOnErrors: true
+```
+
+Use it where reading the same changes again costs more than losing a few: a source with millions
+of changes a day, where one entity that never fits would otherwise hold every later run on the
+same window. An entity that failed is then not read again until it changes at the source, or until
+a full run. The log of each such run says `Saved data to ... despite the errors`.
+
+Some data is never stored, whatever the setting says:
+
+| The run | What happens |
+|---|---|
+| stopped with an exception | the source was not read to its end; nothing is stored |
+| had a source that could not read everything | the source withdraws its data, and nothing is stored; the Entra ID and REST sources do this |
+| reported empty data | nothing is stored; the next run would otherwise start from nothing |
+
+The value has to be `true` or `false`; anything else stops the job before it runs.
 
 ### The data is locked for the whole run
 

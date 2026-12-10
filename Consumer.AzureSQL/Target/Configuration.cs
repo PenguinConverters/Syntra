@@ -139,6 +139,19 @@ public class Configuration
     public Dictionary<string, int>? Thresholds { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the delta state of a run that reported errors is
+    /// stored for the next run. Defaults to <c>false</c>: a run with errors keeps the state it
+    /// started from, so the next delta run reads the same changes again.
+    /// </summary>
+    /// <remarks>
+    /// The host reads this setting, not the connector. When it is on, a row that failed to be
+    /// written is not read again by the next delta run. A state the source withdrew because its
+    /// own read failed, and the state of a run that stopped with an exception, are never stored.
+    /// </remarks>
+    /// <example>false</example>
+    public bool SaveDeltaStateOnErrors { get; set; }
+
+    /// <summary>
     /// Gets or sets the maximum degree of parallelism for MERGE operations.
     /// Defaults to <c>4</c>.
     /// </summary>
