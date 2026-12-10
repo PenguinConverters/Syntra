@@ -394,6 +394,112 @@ public class ConsumerIntegrationTests
     }
 
     /// <summary>
+    /// With TruncateText, the batch is merged under SET ANSI_WARNINGS OFF: a value longer than its
+    /// column is cut, and the rest of the batch is written.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_TextLongerThanItsColumn_IsCutAndTheBatchIsWritten()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Cut (Id INT NOT NULL PRIMARY KEY, Name VARCHAR(5) NULL, Data VARBINARY(2) NULL);");
+        Configuration configuration = Configure("Cut", "Tests.Cut", new[] { "Id" }, "Id", "Name", "Data");
+
+        //Act
+        Consumer consumer = await RunAsync(configuration,
+            Entity(("Id", 1), ("Name", "abcdefgh"), ("Data", new byte[] { 1, 2, 3 })),
+            Entity(("Id", 2), ("Name", "short"), ("Data", new byte[] { 4 })));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Cut"), Is.EqualTo(2));
+            Assert.That(Scalar<string>("SELECT Name FROM dbo.Cut WHERE Id = 1"), Is.EqualTo("abcde"));
+            Assert.That(Scalar<byte[]>("SELECT Data FROM dbo.Cut WHERE Id = 1"), Is.EqualTo(new byte[] { 1, 2 }));
+            Assert.That(Scalar<string>("SELECT Name FROM dbo.Cut WHERE Id = 2"), Is.EqualTo("short"));
+        });
+    }
+
+    /// <summary>
+    /// With TruncateText off, a value longer than its column fails the batch and the run, as
+    /// before the setting existed.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_TruncateTextOff_FailsAsBefore()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Strict (Id INT NOT NULL PRIMARY KEY, Name VARCHAR(5) NULL);");
+        Configuration configuration = Configure("Strict", "Tests.Strict", new[] { "Id" }, "Id", "Name");
+        configuration.TruncateText = false;
+
+        //Act
+        SqlException? failure = await Assert.ThrowsAsync<SqlException>(() => RunAsync(configuration,
+            Entity(("Id", 1), ("Name", "abcdefgh")),
+            Entity(("Id", 2), ("Name", "fits"))));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(failure, Is.Not.Null);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Strict"), Is.EqualTo(0));
+        });
+    }
+
+    /// <summary>
+    /// A primary key column keeps its declaration in the staging table, so a key longer than its
+    /// column still fails the batch and is never cut.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_KeyLongerThanItsColumn_IsNeverCut()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.LongKey (Code VARCHAR(3) NOT NULL PRIMARY KEY, Name VARCHAR(10) NULL);");
+        Configuration configuration = Configure("LongKey", "Tests.LongKey", new[] { "Code" }, "Code", "Name");
+
+        //Act
+        SqlException? failure = await Assert.ThrowsAsync<SqlException>(() =>
+            RunAsync(configuration, Entity(("Code", "abcd"), ("Name", "x"))));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(failure, Is.Not.Null);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.LongKey"), Is.EqualTo(0));
+        });
+    }
+
+    /// <summary>
+    /// A target with a filtered index refuses a merge under SET ANSI_WARNINGS OFF; with
+    /// TruncateText off it is written.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_FilteredIndex_RefusesTheMergeUnderTruncateText()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Filtered (Id INT NOT NULL PRIMARY KEY, Name VARCHAR(10) NULL);");
+        ExecuteOnDatabase("CREATE INDEX IX_Filtered_Name ON dbo.Filtered (Name) WHERE Name IS NOT NULL;");
+        Configuration truncating = Configure("Filtered", "Tests.Filtered", new[] { "Id" }, "Id", "Name");
+        Configuration strict = Configure("Filtered", "Tests.Filtered", new[] { "Id" }, "Id", "Name");
+        strict.TruncateText = false;
+
+        //Act
+        SqlException? refused = await Assert.ThrowsAsync<SqlException>(() => RunAsync(truncating, Entity(("Id", 1), ("Name", "x"))));
+        Consumer written = await RunAsync(strict, Entity(("Id", 1), ("Name", "x")));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(refused!.Number, Is.EqualTo(1934));
+            Assert.That(written.HadErrors, Is.False);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Filtered"), Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
     /// The staging table exists under the synchronization name while entities are read and is
     /// gone once the run has ended, whether it succeeded or failed.
     /// </summary>

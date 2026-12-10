@@ -60,6 +60,16 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     private const int MaxMergeAttempts = 3;
 
     /// <summary>
+    /// Statement that lets the merge cut a value longer than its column instead of failing.
+    /// </summary>
+    private const string AnsiWarningsOff = "SET ANSI_WARNINGS OFF;";
+
+    /// <summary>
+    /// Statement that restores the default of the session after the merge.
+    /// </summary>
+    private const string AnsiWarningsOn = "SET ANSI_WARNINGS ON;";
+
+    /// <summary>
     /// Time, in seconds, allowed for dropping the staging table when the session is released.
     /// </summary>
     private const int ReleaseTimeoutSeconds = 30;
@@ -404,8 +414,15 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             _configuration.CommandTimeoutSeconds,
             cancellationToken).ConfigureAwait(false);
 
+        HashSet<string> keySet = new HashSet<string>(primaryKeys, StringComparer.OrdinalIgnoreCase);
+        HashSet<string>? unbounded = _configuration.TruncateText
+            ? _columns.Where(column => !keySet.Contains(column.Name) && column.UnboundedDeclaration != column.Declaration)
+                .Select(column => column.Name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : null;
+
         await ExecuteAsync(
-            SqlStatementBuilder.BuildCreateTempTable(_stagingTable, _columns),
+            SqlStatementBuilder.BuildCreateTempTable(_stagingTable, _columns, unbounded),
             _configuration.CommandTimeoutSeconds,
             cancellationToken).ConfigureAwait(false);
 
@@ -1007,18 +1024,37 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     /// Applies the staged batch to the target, repeating the statement when the session is chosen
     /// as a deadlock victim or another session inserted one of the staged keys first.
     /// </summary>
+    /// <remarks>
+    /// With <see cref="Configuration.TruncateText"/> the statement runs under
+    /// <c>SET ANSI_WARNINGS OFF</c>, and the setting is turned on again afterwards, also when the
+    /// statement fails: the rest of the run - staging the next batch, reconciliation - uses the
+    /// same session.
+    /// </remarks>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns>The number of target rows inserted, updated or deleted.</returns>
     private async Task<int> MergeAsync(CancellationToken cancellationToken)
     {
+        bool truncate = _configuration!.TruncateText;
+
         for (int attempt = 1; ; attempt++)
         {
             try
             {
-                return await ExecuteAsync(
-                    _mergeStatement!,
-                    _configuration!.CommandTimeoutSeconds,
-                    cancellationToken).ConfigureAwait(false);
+                if (truncate)
+                    await ExecuteAsync(AnsiWarningsOff, _configuration.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+
+                try
+                {
+                    return await ExecuteAsync(
+                        _mergeStatement!,
+                        _configuration.CommandTimeoutSeconds,
+                        cancellationToken).ConfigureAwait(false);
+                }
+                finally
+                {
+                    if (truncate && _connection?.State == ConnectionState.Open)
+                        await ExecuteAsync(AnsiWarningsOn, _configuration.CommandTimeoutSeconds, CancellationToken.None).ConfigureAwait(false);
+                }
             }
             catch (SqlException ex) when (attempt < MaxMergeAttempts && IsRepeatable(ex))
             {

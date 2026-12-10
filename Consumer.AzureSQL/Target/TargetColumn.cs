@@ -53,5 +53,18 @@ internal sealed class TargetColumn
     /// </summary>
     public short MaxLength { get; }
 
+    /// <summary>
+    /// Gets the declaration of the same kind of data without a length limit: <c>VARCHAR(MAX)</c>,
+    /// <c>NVARCHAR(MAX)</c> or <c>VARBINARY(MAX)</c> for a character or binary column, and the
+    /// declaration itself for any other.
+    /// </summary>
+    public string UnboundedDeclaration => BaseType switch
+    {
+        "CHAR" or "VARCHAR" => "VARCHAR(MAX)",
+        "NCHAR" or "NVARCHAR" => "NVARCHAR(MAX)",
+        "BINARY" or "VARBINARY" => "VARBINARY(MAX)",
+        _ => Declaration
+    };
+
     #endregion
 }

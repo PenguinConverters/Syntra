@@ -444,20 +444,33 @@ internal static class SqlStatementBuilder
     /// </summary>
     /// <param name="tempTableName">The staging table name.</param>
     /// <param name="columns">The target columns the staging table mirrors.</param>
+    /// <param name="unbounded">
+    /// The columns staged without a length limit, as <see cref="TargetColumn.UnboundedDeclaration"/>;
+    /// <c>null</c> for none.
+    /// </param>
     /// <returns>
     /// A statement declaring every given column nullable with the type and collation of its target
     /// column, followed by the <see cref="DeletedFlagColumn"/> control column.
     /// </returns>
     /// <exception cref="ArgumentException">Thrown when no columns are supplied.</exception>
-    public static string BuildCreateTempTable(string tempTableName, IReadOnlyList<TargetColumn> columns)
+    public static string BuildCreateTempTable(
+        string tempTableName,
+        IReadOnlyList<TargetColumn> columns,
+        IReadOnlySet<string>? unbounded = null)
     {
         if (columns is null || columns.Count == 0)
             throw new ArgumentException("At least one column is required.", nameof(columns));
 
         string declarations = string.Join(",\n    ", columns.Select(column =>
-            string.IsNullOrWhiteSpace(column.Collation)
-                ? $"{QuoteIdentifier(column.Name)} {column.Declaration} NULL"
-                : $"{QuoteIdentifier(column.Name)} {column.Declaration} COLLATE {column.Collation} NULL"));
+        {
+            string declaration = unbounded is not null && unbounded.Contains(column.Name)
+                ? column.UnboundedDeclaration
+                : column.Declaration;
+
+            return string.IsNullOrWhiteSpace(column.Collation)
+                ? $"{QuoteIdentifier(column.Name)} {declaration} NULL"
+                : $"{QuoteIdentifier(column.Name)} {declaration} COLLATE {column.Collation} NULL";
+        }));
 
         return $"""
             CREATE TABLE

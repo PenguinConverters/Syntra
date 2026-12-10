@@ -395,6 +395,29 @@ the rest of the run (`OPTION (KEEPFIXED PLAN)`), so a larger batch is not needed
 compilations. A run into an empty or small target compiles the statement again as the target
 grows, so the plan keeps seeking the staged keys instead of reading the whole table.
 
+`TruncateText` (on by default) merges every batch under `SET ANSI_WARNINGS OFF`, so a text or
+binary value longer than its column is cut to fit and written. Without it, one `nvarchar(50)`
+that is too short for one value fails the whole batch, and with it the run.
+
+```yaml
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  # ...
+  TruncateText: true    # the default; false fails the batch and the run, as before
+```
+
+- **The staging table** declares its `char`, `varchar`, `nchar`, `nvarchar`, `binary` and
+  `varbinary` columns as `MAX`: the bulk copy into it refuses an over-long value whatever
+  `ANSI_WARNINGS` says. Primary key columns keep their declaration, so a key longer than its
+  column still fails the batch and is never cut.
+- **`ANSI_WARNINGS` is turned on again** after every merge, also when it fails, for the rest of
+  the run on the same session.
+- **A value is cut without a message.** Widen the column to keep it whole.
+- **Triggers** on the target run under the same setting, so a trigger writing into a shorter
+  column cuts as well.
+- **A target with a filtered index, an indexed view or an index on a computed column** refuses
+  the merge under `ANSI_WARNINGS OFF` with error 1934. Set `TruncateText: false` for such a table.
+
 A full synchronization can also remove the rows the source no longer returns:
 
 ```yaml
@@ -564,6 +587,6 @@ Logic Apps or other automation tools poll S1Transaction for new records and exec
 ### Consumers (Destinations)
 | Connector | System | Features |
 |-----------|--------|----------|
-| AzureSQL | SQL Server / Azure SQL | MERGE, soft delete, thresholds |
+| AzureSQL | SQL Server / Azure SQL | MERGE, soft delete, thresholds, ANSI_WARNINGS OFF (TruncateText) |
 | ActiveDirectory | On-premises AD (LDAP) | Attribute modification, object creation, reconciliation |
 | SchemaDesigner | Console output | Profiles a source and recommends a schema; see [Schema Designer](schema-designer.md) |

@@ -866,6 +866,14 @@
             false
           ]
         },
+        "TruncateText": {
+          "description": "Gets or sets a value indicating whether each batch is merged under `SET ANSI_WARNINGS OFF`, so a text or binary value longer than its column is cut to fit instead of failing the whole batch and the run. Defaults to `true`.\n\nThe text and binary columns of the staging table are declared `MAX`, because the bulk copy into it refuses an over-long value whatever `ANSI_WARNINGS` says; primary key columns keep their declaration. `ANSI_WARNINGS` is set back on after every merge. A value is cut without a message. Triggers on the target run under the same setting. A target with a filtered index, an indexed view or an index on a computed column refuses the merge under it (error 1934): set this to `false` for such a table.",
+          "type": "boolean",
+          "default": true,
+          "examples": [
+            true
+          ]
+        },
         "MaxDegreeOfParallelism": {
           "description": "Gets or sets the maximum degree of parallelism for MERGE operations. Defaults to `4`.\n\nNo longer used by this consumer. Writes go through a session-scoped temporary staging table, which requires a single connection held open for the run, and `SqlConnection` is not thread-safe. Parallelism previously served to hide per-row round-trip latency; bulk loading removes the per-row round-trip, so there is nothing left to hide. Retained so existing configuration files continue to bind. Use `BatchSize` to tune throughput.",
           "type": "integer",
