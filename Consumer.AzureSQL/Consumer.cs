@@ -140,6 +140,22 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     private string? _mergeStatement;
 
     /// <summary>
+    /// The columns whose values are cut to the length of the target column, in staging order;
+    /// empty when <see cref="Configuration.TruncateText"/> is off or no column is length-bound.
+    /// </summary>
+    private List<TargetColumn> _truncatedColumns = new List<TargetColumn>();
+
+    /// <summary>
+    /// The query that counts, per batch, the values the merge cuts; <c>null</c> when none is cut.
+    /// </summary>
+    private string? _truncationCountStatement;
+
+    /// <summary>
+    /// The number of values cut so far in this run, per column.
+    /// </summary>
+    private long[] _truncatedValues = [];
+
+    /// <summary>
     /// The in-memory buffer of rows awaiting the next bulk copy.
     /// </summary>
     private DataTable? _batch;
@@ -269,6 +285,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             _streamCompleted = true;
 
             WarnAboutColumnsWithoutSource();
+            WarnAboutTruncatedColumns();
 
             Logger.LogInformation(
                 "Azure SQL synchronization completed: {Staged} row(s) staged, {Affected} target row(s) written, " +
@@ -404,8 +421,16 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             _configuration.CommandTimeoutSeconds,
             cancellationToken).ConfigureAwait(false);
 
+        HashSet<string> keySet = new HashSet<string>(primaryKeys, StringComparer.OrdinalIgnoreCase);
+        _truncatedColumns = _configuration.TruncateText
+            ? _columns.Where(column => column.IsLengthBound && !keySet.Contains(column.Name)).ToList()
+            : new List<TargetColumn>();
+        _truncatedValues = new long[_truncatedColumns.Count];
+        HashSet<string> truncated = new HashSet<string>(
+            _truncatedColumns.Select(column => column.Name), StringComparer.OrdinalIgnoreCase);
+
         await ExecuteAsync(
-            SqlStatementBuilder.BuildCreateTempTable(_stagingTable, _columns),
+            SqlStatementBuilder.BuildCreateTempTable(_stagingTable, _columns, truncated),
             _configuration.CommandTimeoutSeconds,
             cancellationToken).ConfigureAwait(false);
 
@@ -413,7 +438,10 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         bool keepPlan = targetRows >= (long)_configuration.BatchSize * KeepPlanBatches;
 
         _mergeStatement = SqlStatementBuilder.BuildMerge(
-            targetObject, _stagingTable, _columns, primaryKeys, softDeleteColumn, keepPlan);
+            targetObject, _stagingTable, _columns, primaryKeys, softDeleteColumn, keepPlan, truncated);
+        _truncationCountStatement = _truncatedColumns.Count == 0
+            ? null
+            : SqlStatementBuilder.BuildTruncationCount(_stagingTable, _truncatedColumns);
 
         Logger.LogDebug(
             "Target {Target} holds {Rows} row(s); the merge plan is {Plan}.",
@@ -736,6 +764,67 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     }
 
     /// <summary>
+    /// Counts, per column, the staged values of the batch that the merge cuts to fit.
+    /// </summary>
+    /// <param name="cancellationToken">A token to signal cancellation.</param>
+    /// <returns>A task that completes when the counts are added; immediately when no column is cut.</returns>
+    private async Task CountTruncationsAsync(CancellationToken cancellationToken)
+    {
+        if (_truncationCountStatement is null)
+            return;
+
+        await using SqlCommand command = new SqlCommand(_truncationCountStatement, _connection)
+        {
+            CommandTimeout = _configuration!.CommandTimeoutSeconds
+        };
+        await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
+
+        if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+            return;
+
+        for (int i = 0; i < _truncatedColumns.Count; i++)
+        {
+            if (await reader.IsDBNullAsync(i, cancellationToken).ConfigureAwait(false))
+                continue;
+
+            int cut = reader.GetInt32(i);
+
+            if (cut == 0)
+                continue;
+
+            _truncatedValues[i] += cut;
+            Logger.LogDebug(
+                "{Count} value(s) of column '{Column}' ({Declaration}) cut to fit in this batch of '{TableName}'.",
+                cut,
+                _truncatedColumns[i].Name,
+                _truncatedColumns[i].Declaration,
+                _configuration.TableName);
+        }
+    }
+
+    /// <summary>
+    /// Logs, once per run, every column whose values were cut to fit, with how many. Cutting is
+    /// the default, so it must never go unnoticed: a column too short for its data is a design
+    /// fault of the table, and this is where it shows.
+    /// </summary>
+    private void WarnAboutTruncatedColumns()
+    {
+        for (int i = 0; i < _truncatedColumns.Count; i++)
+        {
+            if (_truncatedValues[i] == 0)
+                continue;
+
+            Logger.LogWarning(
+                "{Count} value(s) of column '{Column}' ({Declaration}) in '{TableName}' were longer than the column and were " +
+                "cut to fit (TruncateText). Widen the column to keep them whole.",
+                _truncatedValues[i],
+                _truncatedColumns[i].Name,
+                _truncatedColumns[i].Declaration,
+                _configuration!.TableName);
+        }
+    }
+
+    /// <summary>
     /// Logs the columns that were to be filled from a source property of the same name and never
     /// were, which is how a column name that matches nothing in the source becomes visible.
     /// </summary>
@@ -954,6 +1043,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         int rows = _batch.Rows.Count;
 
         await BulkCopyAsync(cancellationToken).ConfigureAwait(false);
+        await CountTruncationsAsync(cancellationToken).ConfigureAwait(false);
 
         int affected = await MergeAsync(cancellationToken).ConfigureAwait(false);
 

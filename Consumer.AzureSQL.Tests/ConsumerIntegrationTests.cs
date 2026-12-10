@@ -394,6 +394,164 @@ public class ConsumerIntegrationTests
     }
 
     /// <summary>
+    /// A value longer than its column is cut to the length of the column and written, with the
+    /// rest of the batch; the run reports no error and logs one warning per column cut.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_TextLongerThanItsColumn_IsCutAndTheBatchIsWritten()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Cut (Id INT NOT NULL PRIMARY KEY, Name VARCHAR(5) NULL, Label NVARCHAR(3) NULL, Code VARCHAR(10) NULL);");
+        Configuration configuration = Configure("Cut", "Tests.Cut", new[] { "Id" }, "Id", "Name", "Label", "Code");
+
+        //Act
+        Consumer consumer = await RunAsync(configuration,
+            Entity(("Id", 1), ("Name", "abcdefgh"), ("Label", "äöüß"), ("Code", "fits")),
+            Entity(("Id", 2), ("Name", "short"), ("Label", "ok"), ("Code", "fits")),
+            Entity(("Id", 3), ("Name", "123456"), ("Label", "x"), ("Code", "fits")));
+
+        //Assert
+        List<string> warnings = _logger.Messages(LogLevel.Warning);
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Cut"), Is.EqualTo(3));
+            Assert.That(Scalar<string>("SELECT Name FROM dbo.Cut WHERE Id = 1"), Is.EqualTo("abcde"));
+            Assert.That(Scalar<string>("SELECT Label FROM dbo.Cut WHERE Id = 1"), Is.EqualTo("äöü"));
+            Assert.That(Scalar<string>("SELECT Name FROM dbo.Cut WHERE Id = 2"), Is.EqualTo("short"));
+            Assert.That(Scalar<string>("SELECT Name FROM dbo.Cut WHERE Id = 3"), Is.EqualTo("12345"));
+            Assert.That(warnings.Where(message => message.Contains("'Name'", StringComparison.Ordinal)).ToList(),
+                Has.Count.EqualTo(1).And.All.Contains("2 value(s)").And.All.Contains("VARCHAR(5)"));
+            Assert.That(warnings.Where(message => message.Contains("'Label'", StringComparison.Ordinal)).ToList(),
+                Has.Count.EqualTo(1).And.All.Contains("1 value(s)"));
+            Assert.That(warnings.Where(message => message.Contains("'Code'", StringComparison.Ordinal)), Is.Empty);
+        });
+    }
+
+    /// <summary>
+    /// A column of a UTF-8 collation is cut by the bytes it holds, never in the middle of a
+    /// character.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_Utf8ColumnTooShort_IsCutWithoutSplittingACharacter()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Utf8 (Id INT NOT NULL PRIMARY KEY, Name VARCHAR(5) COLLATE Latin1_General_100_CI_AS_SC_UTF8 NULL);");
+        Configuration configuration = Configure("Utf8", "Tests.Utf8", new[] { "Id" }, "Id", "Name");
+
+        //Act
+        Consumer consumer = await RunAsync(configuration, Entity(("Id", 1), ("Name", "äöü")));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(Scalar<string>("SELECT Name FROM dbo.Utf8 WHERE Id = 1"), Is.EqualTo("äö"));
+        });
+    }
+
+    /// <summary>
+    /// A row whose only difference from the source lies beyond the length of a column is not
+    /// written again on the next run: its row version stays as it is, so nothing that watches
+    /// the row version sees a change.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_CutValueUnchanged_IsNotWrittenAgain()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Stable (Id INT NOT NULL PRIMARY KEY, Name VARCHAR(5) NULL, Data VARBINARY(2) NULL, StableRowVersion ROWVERSION NOT NULL);");
+        Configuration configuration = Configure("Stable", "Tests.Stable", new[] { "Id" }, "Id", "Name", "Data");
+        await RunAsync(configuration, Entity(("Id", 1), ("Name", "abcdefgh"), ("Data", new byte[] { 1, 2, 3 })));
+        byte[] first = Scalar<byte[]>("SELECT StableRowVersion FROM dbo.Stable WHERE Id = 1");
+
+        //Act
+        Consumer consumer = await RunAsync(configuration, Entity(("Id", 1), ("Name", "abcdefgh"), ("Data", new byte[] { 1, 2, 3 })));
+        byte[] second = Scalar<byte[]>("SELECT StableRowVersion FROM dbo.Stable WHERE Id = 1");
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(second, Is.EqualTo(first));
+        });
+    }
+
+    /// <summary>
+    /// A primary key is never cut: a key longer than its column fails the batch as it always did,
+    /// and nothing is written under the cut key.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_KeyLongerThanItsColumn_IsNeverCut()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.LongKey (Code VARCHAR(3) NOT NULL PRIMARY KEY, Name VARCHAR(10) NULL);");
+        Configuration configuration = Configure("LongKey", "Tests.LongKey", new[] { "Code" }, "Code", "Name");
+
+        //Act
+        SqlException? failure = await Assert.ThrowsAsync<SqlException>(() =>
+            RunAsync(configuration, Entity(("Code", "abcd"), ("Name", "x"))));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(failure, Is.Not.Null);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.LongKey"), Is.EqualTo(0));
+        });
+    }
+
+    /// <summary>
+    /// With TruncateText off, a value longer than its column fails the batch and the run, as
+    /// before the setting existed.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_TruncateTextOff_FailsAsBefore()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Strict (Id INT NOT NULL PRIMARY KEY, Name VARCHAR(5) NULL);");
+        Configuration configuration = Configure("Strict", "Tests.Strict", new[] { "Id" }, "Id", "Name");
+        configuration.TruncateText = false;
+
+        //Act
+        SqlException? failure = await Assert.ThrowsAsync<SqlException>(() => RunAsync(configuration,
+            Entity(("Id", 1), ("Name", "abcdefgh")),
+            Entity(("Id", 2), ("Name", "fits"))));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(failure, Is.Not.Null);
+            Assert.That(Scalar<int>("SELECT COUNT(*) FROM dbo.Strict"), Is.EqualTo(0));
+        });
+    }
+
+    /// <summary>
+    /// A binary value longer than its column is cut like text.
+    /// </summary>
+    /// <returns>A task that completes when the test has finished.</returns>
+    [Test]
+    public async Task Synchronize_BinaryLongerThanItsColumn_IsCut()
+    {
+        //Arrange
+        ExecuteOnDatabase("CREATE TABLE dbo.Bytes (Id INT NOT NULL PRIMARY KEY, Data VARBINARY(2) NULL);");
+        Configuration configuration = Configure("Bytes", "Tests.Bytes", new[] { "Id" }, "Id", "Data");
+
+        //Act
+        Consumer consumer = await RunAsync(configuration, Entity(("Id", 1), ("Data", new byte[] { 1, 2, 3, 4 })));
+
+        //Assert
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumer.HadErrors, Is.False);
+            Assert.That(Scalar<byte[]>("SELECT Data FROM dbo.Bytes WHERE Id = 1"), Is.EqualTo(new byte[] { 1, 2 }));
+        });
+    }
+
+    /// <summary>
     /// The staging table exists under the synchronization name while entities are read and is
     /// gone once the run has ended, whether it succeeded or failed.
     /// </summary>

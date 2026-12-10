@@ -866,6 +866,14 @@
             false
           ]
         },
+        "TruncateText": {
+          "description": "Gets or sets a value indicating whether a text or binary value longer than its column is cut to the length of the column and written, instead of failing the whole batch and the run. Defaults to `true`.\n\nApplies to `char`, `varchar`, `nchar`, `nvarchar`, `binary` and `varbinary` columns of a declared length, never to a primary key column: two keys cut to the same value would become one row. Each column cut in a run is logged as a warning with the number of values. No session option is changed.",
+          "type": "boolean",
+          "default": true,
+          "examples": [
+            true
+          ]
+        },
         "MaxDegreeOfParallelism": {
           "description": "Gets or sets the maximum degree of parallelism for MERGE operations. Defaults to `4`.\n\nNo longer used by this consumer. Writes go through a session-scoped temporary staging table, which requires a single connection held open for the run, and `SqlConnection` is not thread-safe. Parallelism previously served to hide per-row round-trip latency; bulk loading removes the per-row round-trip, so there is nothing left to hide. Retained so existing configuration files continue to bind. Use `BatchSize` to tune throughput.",
           "type": "integer",

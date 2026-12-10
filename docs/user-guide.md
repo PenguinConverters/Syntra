@@ -395,6 +395,37 @@ the rest of the run (`OPTION (KEEPFIXED PLAN)`), so a larger batch is not needed
 compilations. A run into an empty or small target compiles the statement again as the target
 grows, so the plan keeps seeking the staged keys instead of reading the whole table.
 
+A value longer than its column is cut to the length of the column and written
+(`TruncateText`, on by default). Without that, one `nvarchar(50)` that is too short for one
+value fails the whole batch, and with it the run: no row of that run is written.
+
+```yaml
+Target:
+  Type: "PenguinConverters.Syntra.Consumer.AzureSQL"
+  # ...
+  TruncateText: true    # the default; false fails the batch and the run, as before
+```
+
+- **Which columns.** `char`, `varchar`, `nchar`, `nvarchar`, `binary` and `varbinary` of a
+  declared length. A `MAX` column holds any length anyway. Numbers, dates and every other type
+  are not affected.
+- **Never a primary key.** Two keys cut to the same value would become one row. A key longer
+  than its column still fails the batch.
+- **Cut to what the column holds.** A `varchar` of a UTF-8 or double-byte collation is cut by
+  the bytes it holds, never in the middle of a character: `'äöü'` into `varchar(5)` of a UTF-8
+  collation stores `'äö'`.
+- **Not written again.** A row whose only difference from the source lies beyond the length of
+  a column is unchanged after the cut, so the next run leaves it, and its row version, as they
+  are.
+- **Logged.** At the end of the run, every column that was cut is logged as a warning, once,
+  with the number of values: `2 value(s) of column 'Name' (VARCHAR(5)) in 'ADUser' were longer
+  than the column and were cut to fit (TruncateText). Widen the column to keep them whole.` A
+  column too short for its data is a design fault of the table; this is where it shows.
+
+How it works: the staging table holds these columns without a length limit, so the bulk copy
+accepts any value, and the `MERGE` reads them as `CAST(<column> AS <declared type>)`. No session
+option is changed.
+
 A full synchronization can also remove the rows the source no longer returns:
 
 ```yaml
@@ -564,6 +595,6 @@ Logic Apps or other automation tools poll S1Transaction for new records and exec
 ### Consumers (Destinations)
 | Connector | System | Features |
 |-----------|--------|----------|
-| AzureSQL | SQL Server / Azure SQL | MERGE, soft delete, thresholds |
+| AzureSQL | SQL Server / Azure SQL | MERGE, soft delete, thresholds, text cut to fit its column |
 | ActiveDirectory | On-premises AD (LDAP) | Attribute modification, object creation, reconciliation |
 | SchemaDesigner | Console output | Profiles a source and recommends a schema; see [Schema Designer](schema-designer.md) |

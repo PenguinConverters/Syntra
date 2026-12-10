@@ -152,6 +152,20 @@ public class Configuration
     public bool SaveDeltaStateOnErrors { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether a text or binary value longer than its column is
+    /// cut to the length of the column and written, instead of failing the whole batch and the
+    /// run. Defaults to <c>true</c>.
+    /// </summary>
+    /// <remarks>
+    /// Applies to <c>char</c>, <c>varchar</c>, <c>nchar</c>, <c>nvarchar</c>, <c>binary</c> and
+    /// <c>varbinary</c> columns of a declared length, never to a primary key column: two keys cut
+    /// to the same value would become one row. Each column cut in a run is logged as a warning
+    /// with the number of values. No session option is changed.
+    /// </remarks>
+    /// <example>true</example>
+    public bool TruncateText { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the maximum degree of parallelism for MERGE operations.
     /// Defaults to <c>4</c>.
     /// </summary>
