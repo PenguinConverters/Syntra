@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Host.Service](README.md)  
 Assembly: [svcsyntra](../assemblies/svcsyntra.md)  
-Source: [Host.Service/Worker.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Service/Worker.cs#L19)
+Source: [Host.Service/Worker.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Service/Worker.cs#L19)
 
 Background service that loads synchronization configurations from the Configuration/ directory, schedules them via cron expressions, and runs them on timer-based intervals. Each run holds the data of its configuration exclusively, a locked data file or a leased blob, so two runs of the same configuration never overlap.
 
@@ -36,7 +36,7 @@ public Worker(ILogger<Worker> logger, IDataLeaseProvider dataLeases)
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger-1 "Microsoft.Extensions.Logging.ILogger<TCategoryName>")&lt;[Worker](Worker.md "PenguinConverters.Syntra.Host.Service.Worker")&gt; | The logger instance. |
 | `dataLeases` | [IDataLeaseProvider](../PenguinConverters.Syntra.Lease/IDataLeaseProvider.md "PenguinConverters.Syntra.Lease.IDataLeaseProvider") | The store that holds the data each run leaves for the next one. |
 
-Source: [Host.Service/Worker.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Service/Worker.cs#L39)
+Source: [Host.Service/Worker.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Service/Worker.cs#L39)
 
 ## Methods
 
@@ -58,7 +58,7 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Host.Service/Worker.cs line 434](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Service/Worker.cs#L434)
+Source: [Host.Service/Worker.cs line 445](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Service/Worker.cs#L445)
 
 <a id="startasync-system-threading-cancellationtoken"></a>
 
@@ -80,7 +80,7 @@ public Task StartAsync(CancellationToken cancellationToken)
 
 Implements: [`IHostedService.StartAsync`](https://learn.microsoft.com/dotnet/api/microsoft.extensions.hosting.ihostedservice.startasync)
 
-Source: [Host.Service/Worker.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Service/Worker.cs#L55)
+Source: [Host.Service/Worker.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Service/Worker.cs#L55)
 
 <a id="stopasync-system-threading-cancellationtoken"></a>
 
@@ -102,4 +102,4 @@ public Task StopAsync(CancellationToken cancellationToken)
 
 Implements: [`IHostedService.StopAsync`](https://learn.microsoft.com/dotnet/api/microsoft.extensions.hosting.ihostedservice.stopasync)
 
-Source: [Host.Service/Worker.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Service/Worker.cs#L75)
+Source: [Host.Service/Worker.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Service/Worker.cs#L75)

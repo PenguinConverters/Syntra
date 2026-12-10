@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.ActiveDirectory.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.ActiveDirectory](../assemblies/PenguinConverters.Syntra.Provider.ActiveDirectory.md)  
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 218](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L218)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 218](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L218)
 
 A level below the objects of the search: the values of one multi-valued attribute of each object, such as the members of a group, or the rights of the security descriptor an attribute of security descriptor syntax holds, such as `nTSecurityDescriptor`.
 
@@ -40,7 +40,7 @@ public bool Inherited { get; set; }
 
 true
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 239](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L239)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 239](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L239)
 
 <a id="properties"></a>
 
@@ -58,7 +58,7 @@ public SortedList<string, object>? Properties { get; set; }
 
 { memberDistinguishedName: "&lt;%member%&gt;" }
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 247](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L247)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 247](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L247)
 
 <a id="property"></a>
 
@@ -76,4 +76,4 @@ public string? Property { get; set; }
 
 member
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 230](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L230)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 230](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L230)

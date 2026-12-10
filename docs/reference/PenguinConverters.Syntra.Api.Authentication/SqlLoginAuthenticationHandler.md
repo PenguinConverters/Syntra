@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L20)
+Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L20)
 
 Authenticates a caller with the user name and password of a SQL Server login, sent with HTTP Basic authentication. The database is the judge of the credentials: they are accepted when a session opened with them succeeds. The API keeps no list of users or passwords and no credential between requests.
 
@@ -38,7 +38,7 @@ public SqlLoginAuthenticationHandler(IOptionsMonitor<SqlLoginAuthenticationOptio
 | `encoder` | [UrlEncoder](https://learn.microsoft.com/dotnet/api/system.text.encodings.web.urlencoder "System.Text.Encodings.Web.UrlEncoder") | The URL encoder. |
 | `connectionStrings` | [SqlConnectionStrings](../PenguinConverters.Syntra.Api.Execution/SqlConnectionStrings.md "PenguinConverters.Syntra.Api.Execution.SqlConnectionStrings") | The connection strings. |
 
-Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L60)
+Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L60)
 
 ## Fields
 
@@ -58,7 +58,7 @@ public const string SchemeName = "Basic"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L27)
+Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L27)
 
 ## Methods
 
@@ -86,7 +86,7 @@ public static string GetChallenge(string realm)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The value of the `WWW-Authenticate` header.
 
-Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 127](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L127)
+Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 127](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L127)
 
 <a id="handleauthenticateasync"></a>
 
@@ -106,7 +106,7 @@ Overrides: [`AuthenticationHandler<SqlLoginAuthenticationOptions>.HandleAuthenti
 
 The credentials are proved by opening a session with them. With pooling on, SqlClient hands out the pooled session of that login and password when there is one, and the same session then serves the request; a login or password without a pool is checked by the database.
 
-Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L81)
+Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L81)
 
 <a id="handlechallengeasync-microsoft-aspnetcore-authentication-authenticationproperties"></a>
 
@@ -128,4 +128,4 @@ protected override Task HandleChallengeAsync(AuthenticationProperties properties
 
 Overrides: [`AuthenticationHandler<SqlLoginAuthenticationOptions>.HandleChallengeAsync`](https://learn.microsoft.com/dotnet/api/microsoft.aspnetcore.authentication.authenticationhandler-1.handlechallengeasync)
 
-Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 115](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L115)
+Source: [Api/Authentication/SqlLoginAuthenticationHandler.cs line 115](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationHandler.cs#L115)

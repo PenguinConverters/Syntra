@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L20)
+Source: [Provider.RESTful/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L20)
 
 Describes one REST endpoint: where it is, how it is authenticated, how its response is shaped and how it is continued past the first page.
 
@@ -52,7 +52,7 @@ public const int DefaultConnectTimeoutSeconds = 120
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L79)
+Source: [Provider.RESTful/Source/Configuration.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L79)
 
 <a id="defaultdeletedvalue"></a>
 
@@ -66,7 +66,7 @@ public const string DefaultDeletedValue = "true"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L59)
+Source: [Provider.RESTful/Source/Configuration.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L59)
 
 <a id="defaultfiltercombineformat"></a>
 
@@ -80,7 +80,7 @@ public const string DefaultFilterCombineFormat = "({0}) AND {1}"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L49)
+Source: [Provider.RESTful/Source/Configuration.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L49)
 
 <a id="defaulthttpmethod"></a>
 
@@ -94,7 +94,7 @@ public const string DefaultHttpMethod = "GET"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L27)
+Source: [Provider.RESTful/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L27)
 
 <a id="defaultmaxconnectionsperserver"></a>
 
@@ -108,7 +108,7 @@ public const int DefaultMaxConnectionsPerServer = 10
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L90)
+Source: [Provider.RESTful/Source/Configuration.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L90)
 
 <a id="defaultmaxdegreeofparallelism"></a>
 
@@ -122,7 +122,7 @@ public const int DefaultMaxDegreeOfParallelism = 5
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L74)
+Source: [Provider.RESTful/Source/Configuration.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L74)
 
 <a id="defaultmediatype"></a>
 
@@ -136,7 +136,7 @@ public const string DefaultMediaType = "application/json"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L32)
+Source: [Provider.RESTful/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L32)
 
 <a id="defaultoffsetformat"></a>
 
@@ -150,7 +150,7 @@ public const string DefaultOffsetFormat = "yyyy-MM-ddTHH:mm:ss.fffZ"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L54)
+Source: [Provider.RESTful/Source/Configuration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L54)
 
 <a id="defaultpooledconnectionlifetimeseconds"></a>
 
@@ -164,7 +164,7 @@ public const int DefaultPooledConnectionLifetimeSeconds = 120
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L95)
+Source: [Provider.RESTful/Source/Configuration.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L95)
 
 <a id="defaultpropertiesformat"></a>
 
@@ -178,7 +178,7 @@ public const string DefaultPropertiesFormat = "{0}"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L43)
+Source: [Provider.RESTful/Source/Configuration.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L43)
 
 <a id="defaultpropertiesseparator"></a>
 
@@ -192,7 +192,7 @@ public const string DefaultPropertiesSeparator = ","
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L37)
+Source: [Provider.RESTful/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L37)
 
 <a id="defaultreadretrydelayseconds"></a>
 
@@ -206,7 +206,7 @@ public const int DefaultReadRetryDelaySeconds = 5
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L69)
+Source: [Provider.RESTful/Source/Configuration.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L69)
 
 <a id="defaultreadretrymaxcount"></a>
 
@@ -220,7 +220,7 @@ public const int DefaultReadRetryMaxCount = 3
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L64)
+Source: [Provider.RESTful/Source/Configuration.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L64)
 
 <a id="defaultrequesttimeoutseconds"></a>
 
@@ -234,7 +234,7 @@ public const int DefaultRequestTimeoutSeconds = 600
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L85)
+Source: [Provider.RESTful/Source/Configuration.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L85)
 
 <a id="placeholderprefix"></a>
 
@@ -248,7 +248,7 @@ public const string PlaceholderPrefix = "<%"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L100)
+Source: [Provider.RESTful/Source/Configuration.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L100)
 
 <a id="placeholdersuffix"></a>
 
@@ -262,7 +262,7 @@ public const string PlaceholderSuffix = "%>"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/Configuration.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L105)
+Source: [Provider.RESTful/Source/Configuration.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L105)
 
 ## Properties
 
@@ -326,7 +326,7 @@ public string Accept { get; set; }
 
 application/json
 
-Source: [Provider.RESTful/Source/Configuration.cs line 173](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L173)
+Source: [Provider.RESTful/Source/Configuration.cs line 173](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L173)
 
 <a id="authentication"></a>
 
@@ -344,7 +344,7 @@ public AuthenticationSettings? Authentication { get; set; }
 
 { Mode: Basic, Username: { Value: "svc-syntra", Protected: false }, Password: { Value: "&lt;ciphertext&gt;", Protected: true } }
 
-Source: [Provider.RESTful/Source/Configuration.cs line 343](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L343)
+Source: [Provider.RESTful/Source/Configuration.cs line 343](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L343)
 
 <a id="baseurl"></a>
 
@@ -362,7 +362,7 @@ public string? BaseUrl { get; set; }
 
 https://api.contoso.com/v2
 
-Source: [Provider.RESTful/Source/Configuration.cs line 116](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L116)
+Source: [Provider.RESTful/Source/Configuration.cs line 116](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L116)
 
 <a id="body"></a>
 
@@ -380,7 +380,7 @@ public string? Body { get; set; }
 
 "{\\"filter\\": \\"active\\", \\"limit\\": 500}"
 
-Source: [Provider.RESTful/Source/Configuration.cs line 160](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L160)
+Source: [Provider.RESTful/Source/Configuration.cs line 160](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L160)
 
 <a id="children"></a>
 
@@ -398,7 +398,7 @@ public Configuration[]? Children { get; set; }
 
 \[ { EndPoint: "devices/&lt;%id%&gt;/policies", IdentityProperty: id } \]
 
-Source: [Provider.RESTful/Source/Configuration.cs line 271](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L271)
+Source: [Provider.RESTful/Source/Configuration.cs line 271](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L271)
 
 <a id="connecttimeoutseconds"></a>
 
@@ -416,7 +416,7 @@ public int ConnectTimeoutSeconds { get; set; }
 
 60
 
-Source: [Provider.RESTful/Source/Configuration.cs line 394](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L394)
+Source: [Provider.RESTful/Source/Configuration.cs line 394](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L394)
 
 <a id="contenttype"></a>
 
@@ -434,7 +434,7 @@ public string ContentType { get; set; }
 
 application/x-www-form-urlencoded
 
-Source: [Provider.RESTful/Source/Configuration.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L167)
+Source: [Provider.RESTful/Source/Configuration.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L167)
 
 <a id="deletedproperty"></a>
 
@@ -452,7 +452,7 @@ public string? DeletedProperty { get; set; }
 
 isDeleted
 
-Source: [Provider.RESTful/Source/Configuration.cs line 329](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L329)
+Source: [Provider.RESTful/Source/Configuration.cs line 329](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L329)
 
 <a id="deletedvalue"></a>
 
@@ -470,7 +470,7 @@ public string DeletedValue { get; set; }
 
 "1"
 
-Source: [Provider.RESTful/Source/Configuration.cs line 336](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L336)
+Source: [Provider.RESTful/Source/Configuration.cs line 336](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L336)
 
 <a id="delta"></a>
 
@@ -488,7 +488,7 @@ public bool Delta { get; set; }
 
 true
 
-Source: [Provider.RESTful/Source/Configuration.cs line 288](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L288)
+Source: [Provider.RESTful/Source/Configuration.cs line 288](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L288)
 
 <a id="endpoint"></a>
 
@@ -506,7 +506,7 @@ public string? EndPoint { get; set; }
 
 api/v1/devices
 
-Source: [Provider.RESTful/Source/Configuration.cs line 146](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L146)
+Source: [Provider.RESTful/Source/Configuration.cs line 146](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L146)
 
 <a id="entrypath"></a>
 
@@ -524,7 +524,7 @@ public string? EntryPath { get; set; }
 
 values
 
-Source: [Provider.RESTful/Source/Configuration.cs line 240](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L240)
+Source: [Provider.RESTful/Source/Configuration.cs line 240](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L240)
 
 <a id="filtercombineformat"></a>
 
@@ -542,7 +542,7 @@ public string FilterCombineFormat { get; set; }
 
 "({0}) and {1}"
 
-Source: [Provider.RESTful/Source/Configuration.cs line 316](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L316)
+Source: [Provider.RESTful/Source/Configuration.cs line 316](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L316)
 
 <a id="filterformat"></a>
 
@@ -560,7 +560,7 @@ public string? FilterFormat { get; set; }
 
 "{0} gt {1}"
 
-Source: [Provider.RESTful/Source/Configuration.cs line 308](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L308)
+Source: [Provider.RESTful/Source/Configuration.cs line 308](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L308)
 
 <a id="filterparameter"></a>
 
@@ -578,7 +578,7 @@ public string? FilterParameter { get; set; }
 
 $filter
 
-Source: [Provider.RESTful/Source/Configuration.cs line 301](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L301)
+Source: [Provider.RESTful/Source/Configuration.cs line 301](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L301)
 
 <a id="host"></a>
 
@@ -596,7 +596,7 @@ public string? Host { get; set; }
 
 api.contoso.com
 
-Source: [Provider.RESTful/Source/Configuration.cs line 123](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L123)
+Source: [Provider.RESTful/Source/Configuration.cs line 123](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L123)
 
 <a id="httpheaders"></a>
 
@@ -614,7 +614,7 @@ public SortedList<string, string>? HttpHeaders { get; set; }
 
 { X-Tenant: contoso, User-Agent: Syntra }
 
-Source: [Provider.RESTful/Source/Configuration.cs line 187](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L187)
+Source: [Provider.RESTful/Source/Configuration.cs line 187](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L187)
 
 <a id="httpmethod"></a>
 
@@ -632,7 +632,7 @@ public string HttpMethod { get; set; }
 
 POST
 
-Source: [Provider.RESTful/Source/Configuration.cs line 153](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L153)
+Source: [Provider.RESTful/Source/Configuration.cs line 153](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L153)
 
 <a id="identityproperty"></a>
 
@@ -650,7 +650,7 @@ public string? IdentityProperty { get; set; }
 
 id
 
-Source: [Provider.RESTful/Source/Configuration.cs line 247](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L247)
+Source: [Provider.RESTful/Source/Configuration.cs line 247](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L247)
 
 <a id="maxconnectionsperserver"></a>
 
@@ -668,7 +668,7 @@ public int MaxConnectionsPerServer { get; set; }
 
 20
 
-Source: [Provider.RESTful/Source/Configuration.cs line 408](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L408)
+Source: [Provider.RESTful/Source/Configuration.cs line 408](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L408)
 
 <a id="maxdegreeofparallelism"></a>
 
@@ -686,7 +686,7 @@ public int MaxDegreeOfParallelism { get; set; }
 
 10
 
-Source: [Provider.RESTful/Source/Configuration.cs line 387](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L387)
+Source: [Provider.RESTful/Source/Configuration.cs line 387](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L387)
 
 <a id="offsetformat"></a>
 
@@ -704,7 +704,7 @@ public string OffsetFormat { get; set; }
 
 yyyy-MM-ddTHH:mm:ssZ
 
-Source: [Provider.RESTful/Source/Configuration.cs line 323](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L323)
+Source: [Provider.RESTful/Source/Configuration.cs line 323](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L323)
 
 <a id="offsetproperty"></a>
 
@@ -722,7 +722,7 @@ public string? OffsetProperty { get; set; }
 
 lastModifiedDateTime
 
-Source: [Provider.RESTful/Source/Configuration.cs line 294](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L294)
+Source: [Provider.RESTful/Source/Configuration.cs line 294](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L294)
 
 <a id="pagination"></a>
 
@@ -740,7 +740,7 @@ public PaginationSettings? Pagination { get; set; }
 
 { Mode: NextLink, NextLinkPath: "@odata.nextLink" }
 
-Source: [Provider.RESTful/Source/Configuration.cs line 349](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L349)
+Source: [Provider.RESTful/Source/Configuration.cs line 349](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L349)
 
 <a id="parameters"></a>
 
@@ -758,7 +758,7 @@ public SortedList<string, object>? Parameters { get; set; }
 
 { "api-version": "2023-01-01", status: active }
 
-Source: [Provider.RESTful/Source/Configuration.cs line 181](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L181)
+Source: [Provider.RESTful/Source/Configuration.cs line 181](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L181)
 
 <a id="pooledconnectionlifetimeseconds"></a>
 
@@ -776,7 +776,7 @@ public int PooledConnectionLifetimeSeconds { get; set; }
 
 300
 
-Source: [Provider.RESTful/Source/Configuration.cs line 416](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L416)
+Source: [Provider.RESTful/Source/Configuration.cs line 416](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L416)
 
 <a id="port"></a>
 
@@ -794,7 +794,7 @@ public int Port { get; set; }
 
 8443
 
-Source: [Provider.RESTful/Source/Configuration.cs line 137](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L137)
+Source: [Provider.RESTful/Source/Configuration.cs line 137](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L137)
 
 <a id="properties"></a>
 
@@ -816,7 +816,7 @@ A value written as `<%property%>` is that property of the object, or a value a l
 
 { deviceId: "&lt;%id%&gt;", tenant: "&lt;%Source:Host%&gt;" }
 
-Source: [Provider.RESTful/Source/Configuration.cs line 262](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L262)
+Source: [Provider.RESTful/Source/Configuration.cs line 262](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L262)
 
 <a id="propertiesformat"></a>
 
@@ -834,7 +834,7 @@ public string PropertiesFormat { get; set; }
 
 "values({0})"
 
-Source: [Provider.RESTful/Source/Configuration.cs line 217](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L217)
+Source: [Provider.RESTful/Source/Configuration.cs line 217](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L217)
 
 <a id="propertiesparameter"></a>
 
@@ -852,7 +852,7 @@ public string? PropertiesParameter { get; set; }
 
 fields
 
-Source: [Provider.RESTful/Source/Configuration.cs line 209](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L209)
+Source: [Provider.RESTful/Source/Configuration.cs line 209](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L209)
 
 <a id="propertiesseparator"></a>
 
@@ -870,7 +870,7 @@ public string PropertiesSeparator { get; set; }
 
 ";"
 
-Source: [Provider.RESTful/Source/Configuration.cs line 224](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L224)
+Source: [Provider.RESTful/Source/Configuration.cs line 224](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L224)
 
 <a id="propertiestoignore"></a>
 
@@ -888,7 +888,7 @@ public string[]? PropertiesToIgnore { get; set; }
 
 \[ links, thumbnail \]
 
-Source: [Provider.RESTful/Source/Configuration.cs line 201](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L201)
+Source: [Provider.RESTful/Source/Configuration.cs line 201](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L201)
 
 <a id="propertiestoload"></a>
 
@@ -906,7 +906,7 @@ public string[]? PropertiesToLoad { get; set; }
 
 \[ id, name, mail \]
 
-Source: [Provider.RESTful/Source/Configuration.cs line 194](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L194)
+Source: [Provider.RESTful/Source/Configuration.cs line 194](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L194)
 
 <a id="property"></a>
 
@@ -924,7 +924,7 @@ public string? Property { get; set; }
 
 members
 
-Source: [Provider.RESTful/Source/Configuration.cs line 280](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L280)
+Source: [Provider.RESTful/Source/Configuration.cs line 280](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L280)
 
 <a id="proxy"></a>
 
@@ -942,7 +942,7 @@ public ProxySettings? Proxy { get; set; }
 
 { Enabled: true, Address: "http://proxy.contoso.com:8080" }
 
-Source: [Provider.RESTful/Source/Configuration.cs line 356](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L356)
+Source: [Provider.RESTful/Source/Configuration.cs line 356](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L356)
 
 <a id="readretrydelayseconds"></a>
 
@@ -960,7 +960,7 @@ public int ReadRetryDelaySeconds { get; set; }
 
 10
 
-Source: [Provider.RESTful/Source/Configuration.cs line 380](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L380)
+Source: [Provider.RESTful/Source/Configuration.cs line 380](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L380)
 
 <a id="readretrymaxcount"></a>
 
@@ -978,7 +978,7 @@ public int ReadRetryMaxCount { get; set; }
 
 5
 
-Source: [Provider.RESTful/Source/Configuration.cs line 373](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L373)
+Source: [Provider.RESTful/Source/Configuration.cs line 373](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L373)
 
 <a id="remotecertificatevalidation"></a>
 
@@ -996,7 +996,7 @@ public bool RemoteCertificateValidation { get; set; }
 
 true
 
-Source: [Provider.RESTful/Source/Configuration.cs line 365](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L365)
+Source: [Provider.RESTful/Source/Configuration.cs line 365](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L365)
 
 <a id="requesttimeoutseconds"></a>
 
@@ -1014,7 +1014,7 @@ public int RequestTimeoutSeconds { get; set; }
 
 900
 
-Source: [Provider.RESTful/Source/Configuration.cs line 401](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L401)
+Source: [Provider.RESTful/Source/Configuration.cs line 401](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L401)
 
 <a id="resultpath"></a>
 
@@ -1032,7 +1032,7 @@ public string? ResultPath { get; set; }
 
 entries
 
-Source: [Provider.RESTful/Source/Configuration.cs line 233](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L233)
+Source: [Provider.RESTful/Source/Configuration.cs line 233](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L233)
 
 <a id="scheme"></a>
 
@@ -1050,7 +1050,7 @@ public string Scheme { get; set; }
 
 https
 
-Source: [Provider.RESTful/Source/Configuration.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L130)
+Source: [Provider.RESTful/Source/Configuration.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L130)
 
 ## Methods
 
@@ -1082,7 +1082,7 @@ public void AddHttpHeader(string key, string value, bool overwrite = true)
 | `value` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The header value. |
 | `overwrite` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | `true` to replace a value already configured under `key`; `false` to leave the configured value in place. Defaults to `true`. |
 
-Source: [Provider.RESTful/Source/Configuration.cs line 576](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L576)
+Source: [Provider.RESTful/Source/Configuration.cs line 576](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L576)
 
 <a id="addparameter-system-string-system-object-system-boolean"></a>
 
@@ -1102,7 +1102,7 @@ public void AddParameter(string key, object value, bool overwrite = true)
 | `value` | [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object") | The parameter value. |
 | `overwrite` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | `true` to replace a value already configured under `key`; `false` to leave the configured value in place. Defaults to `true`. |
 
-Source: [Provider.RESTful/Source/Configuration.cs line 551](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L551)
+Source: [Provider.RESTful/Source/Configuration.cs line 551](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L551)
 
 <a id="applydefaults"></a>
 
@@ -1120,7 +1120,7 @@ A deserializer fills an object it is given rather than merging into one, so a ne
 
 A derived configuration overrides this to restore the defaults of any nested section it sets, filling in only what is still unset so that a configured value always wins. It runs once, after deserialization, whichever serializer the host uses.
 
-Source: [Provider.RESTful/Source/Configuration.cs line 438](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L438)
+Source: [Provider.RESTful/Source/Configuration.cs line 438](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L438)
 
 <a id="bind-penguinconverters-syntra-core-mapping-placeholderresolver"></a>
 
@@ -1150,7 +1150,7 @@ public Configuration Bind(PlaceholderResolver resolve)
 
 A value put into [`Configuration.EndPoint`](#endpoint) is escaped segment by segment, so an identifier that is itself a path - `/subscriptions/…/resourceGroups/…` - extends the path it is put into. A value put into [`Configuration.Body`](#body) is escaped for a JSON string. The endpoint itself is left as configured, because it is addressed again for every object. A placeholder that calls a function of the connector is left as written for the connector.
 
-Source: [Provider.RESTful/Source/Configuration.cs line 459](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L459)
+Source: [Provider.RESTful/Source/Configuration.cs line 459](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L459)
 
 <a id="bind-penguinconverters-syntra-core-mapping-placeholderresolver-system-boolean"></a>
 
@@ -1177,7 +1177,7 @@ public Configuration Bind(PlaceholderResolver resolve, bool strict)
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when `strict` is set and a placeholder cannot be resolved. |
 
-Source: [Provider.RESTful/Source/Configuration.cs line 477](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L477)
+Source: [Provider.RESTful/Source/Configuration.cs line 477](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L477)
 
 <a id="getbaseurl"></a>
 
@@ -1191,7 +1191,7 @@ public string? GetBaseUrl()
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - The service root without a trailing slash, or `null` when neither is configured.
 
-Source: [Provider.RESTful/Source/Configuration.cs line 600](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L600)
+Source: [Provider.RESTful/Source/Configuration.cs line 600](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L600)
 
 <a id="gethttpmethod"></a>
 
@@ -1205,4 +1205,4 @@ public HttpMethod GetHttpMethod()
 
 **Returns:** [HttpMethod](https://learn.microsoft.com/dotnet/api/system.net.http.httpmethod "System.Net.Http.HttpMethod") - The method, falling back to [`HttpMethod.Get`](https://learn.microsoft.com/dotnet/api/system.net.http.httpmethod.get) when the configured name does not name one.
 
-Source: [Provider.RESTful/Source/Configuration.cs line 629](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/Configuration.cs#L629)
+Source: [Provider.RESTful/Source/Configuration.cs line 629](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/Configuration.cs#L629)

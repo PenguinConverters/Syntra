@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.AzureSQL.Target](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.AzureSQL](../assemblies/PenguinConverters.Syntra.Consumer.AzureSQL.md)  
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 212](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L212)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 225](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L225)
 
 States where one column of the target table takes its value from.
 
@@ -35,7 +35,7 @@ public bool PrimaryKey { get; set; }
 
 true
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 229](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L229)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 242](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L242)
 
 <a id="value"></a>
 
@@ -53,4 +53,4 @@ public string? Value { get; set; }
 
 "&lt;%proxyMail%&gt;"
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 222](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L222)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 235](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L235)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/CatalogReader.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogReader.cs#L12)
+Source: [Api/Catalog/CatalogReader.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogReader.cs#L12)
 
 Reads the shape of database objects from the catalog views, on the session of the caller. The catalog shows a caller only the objects that caller holds a permission on, so what is read is what the caller may reach.
 
@@ -40,7 +40,7 @@ public static Task<IReadOnlyList<CatalogObject>> ReadAllAsync(SqlConnection conn
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[CatalogObject](CatalogObject.md "PenguinConverters.Syntra.Api.Catalog.CatalogObject")&gt;&gt; - The objects, ordered by schema and name.
 
-Source: [Api/Catalog/CatalogReader.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogReader.cs#L62)
+Source: [Api/Catalog/CatalogReader.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogReader.cs#L62)
 
 <a id="readasync-microsoft-data-sqlclient-sqlconnection-system-collections-generic-ireadonlylist-system-string-system-string-system-string-system-int32-system-threading-cancellationtoken"></a>
 
@@ -65,4 +65,4 @@ public static Task<CatalogObject?> ReadAsync(SqlConnection connection, IReadOnly
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[CatalogObject](CatalogObject.md "PenguinConverters.Syntra.Api.Catalog.CatalogObject")?&gt; - The object, or `null` when the caller can see none of that name.
 
-Source: [Api/Catalog/CatalogReader.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogReader.cs#L40)
+Source: [Api/Catalog/CatalogReader.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogReader.cs#L40)

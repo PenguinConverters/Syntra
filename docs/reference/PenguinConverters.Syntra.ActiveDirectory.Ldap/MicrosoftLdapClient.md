@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L14)
+Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L14)
 
 An [`ILdapClient`](ILdapClient.md) carried by `System.DirectoryServices.Protocols`.
 
@@ -50,7 +50,7 @@ public Task AddAsync(string distinguishedName, IReadOnlyList<AttributeChange> at
 
 Implements: [`ILdapClient.AddAsync`](ILdapClient.md#addasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 160](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L160)
+Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 160](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L160)
 
 <a id="connectasync-penguinconverters-syntra-activedirectory-ldap-ldapclientsettings-system-net-networkcredential-system-threading-cancellationtoken"></a>
 
@@ -74,7 +74,7 @@ public Task ConnectAsync(LdapClientSettings settings, NetworkCredential? credent
 
 Implements: [`ILdapClient.ConnectAsync`](ILdapClient.md#connectasync-penguinconverters-syntra-activedirectory-ldap-ldapclientsettings-system-net-networkcredential-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L34)
+Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L34)
 
 <a id="deleteasync-system-string-system-threading-cancellationtoken"></a>
 
@@ -97,7 +97,7 @@ public Task DeleteAsync(string distinguishedName, CancellationToken cancellation
 
 Implements: [`ILdapClient.DeleteAsync`](ILdapClient.md#deleteasync-system-string-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 210](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L210)
+Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 210](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L210)
 
 <a id="disposeasync"></a>
 
@@ -113,7 +113,7 @@ public ValueTask DisposeAsync()
 
 Implements: [`IAsyncDisposable.DisposeAsync`](https://learn.microsoft.com/dotnet/api/system.iasyncdisposable.disposeasync)
 
-Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 219](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L219)
+Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 219](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L219)
 
 <a id="modifyasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken"></a>
 
@@ -137,7 +137,7 @@ public Task ModifyAsync(string distinguishedName, IReadOnlyList<AttributeChange>
 
 Implements: [`ILdapClient.ModifyAsync`](ILdapClient.md#modifyasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 180](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L180)
+Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 180](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L180)
 
 <a id="searchasync-penguinconverters-syntra-activedirectory-ldap-searchquery-system-byte-system-threading-cancellationtoken"></a>
 
@@ -161,4 +161,4 @@ public Task<SearchPage> SearchAsync(SearchQuery query, byte[]? cookie, Cancellat
 
 Implements: [`ILdapClient.SearchAsync`](ILdapClient.md#searchasync-penguinconverters-syntra-activedirectory-ldap-searchquery-system-byte-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L90)
+Source: [ActiveDirectory/Ldap/MicrosoftLdapClient.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/MicrosoftLdapClient.cs#L90)

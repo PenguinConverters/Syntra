@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Lease](README.md)  
 Assembly: [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md)  
-Source: [Lease/DataStoreOptions.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L8)
+Source: [Lease/DataStoreOptions.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L8)
 
 Where the data of synchronizations is kept, bound from the `Data` section of the host configuration.
 
@@ -32,7 +32,7 @@ public const string AzureBlobStore = "AzureBlob"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/DataStoreOptions.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L20)
+Source: [Lease/DataStoreOptions.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L20)
 
 <a id="defaultfolder"></a>
 
@@ -46,7 +46,7 @@ public const string DefaultFolder = "Data"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/DataStoreOptions.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L25)
+Source: [Lease/DataStoreOptions.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L25)
 
 <a id="filestore"></a>
 
@@ -60,7 +60,7 @@ public const string FileStore = "File"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/DataStoreOptions.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L15)
+Source: [Lease/DataStoreOptions.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L15)
 
 ## Properties
 
@@ -83,7 +83,7 @@ public string? ContainerUri { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Lease/DataStoreOptions.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L44)
+Source: [Lease/DataStoreOptions.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L44)
 
 <a id="folder"></a>
 
@@ -97,7 +97,7 @@ public string Folder { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/DataStoreOptions.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L39)
+Source: [Lease/DataStoreOptions.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L39)
 
 <a id="leaseseconds"></a>
 
@@ -111,7 +111,7 @@ public int LeaseSeconds { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Lease/DataStoreOptions.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L49)
+Source: [Lease/DataStoreOptions.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L49)
 
 <a id="store"></a>
 
@@ -125,7 +125,7 @@ public string Store { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/DataStoreOptions.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L34)
+Source: [Lease/DataStoreOptions.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L34)
 
 ## Methods
 
@@ -152,7 +152,7 @@ public IDataLeaseProvider CreateProvider()
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when the store is unknown or not fully configured. |
 
-Source: [Lease/DataStoreOptions.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L74)
+Source: [Lease/DataStoreOptions.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L74)
 
 <a id="fromconfiguration-microsoft-extensions-configuration-iconfiguration"></a>
 
@@ -172,4 +172,4 @@ public static DataStoreOptions FromConfiguration(IConfiguration section)
 
 **Returns:** [DataStoreOptions](DataStoreOptions.md "PenguinConverters.Syntra.Lease.DataStoreOptions") - The bound options.
 
-Source: [Lease/DataStoreOptions.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/DataStoreOptions.cs#L60)
+Source: [Lease/DataStoreOptions.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/DataStoreOptions.cs#L60)

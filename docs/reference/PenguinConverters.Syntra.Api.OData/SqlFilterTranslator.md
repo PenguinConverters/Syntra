@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/SqlFilterTranslator.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlFilterTranslator.cs#L12)
+Source: [Api/OData/SqlFilterTranslator.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlFilterTranslator.cs#L12)
 
 Translates a parsed filter into a condition of a statement. Every value becomes a parameter of the type of the column it is compared with, and every name is one the catalog returned.
 
@@ -36,7 +36,7 @@ public SqlFilterTranslator(CatalogObject catalogObject, SqlParameterList paramet
 | `parameters` | [SqlParameterList](SqlParameterList.md "PenguinConverters.Syntra.Api.OData.SqlParameterList") | The parameters of the statement. |
 | `alias` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The alias the object carries in the statement. |
 
-Source: [Api/OData/SqlFilterTranslator.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlFilterTranslator.cs#L60)
+Source: [Api/OData/SqlFilterTranslator.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlFilterTranslator.cs#L60)
 
 ## Properties
 
@@ -56,7 +56,7 @@ public IReadOnlyCollection<CatalogColumn> RowVersionColumns { get; }
 
 **Type:** [IReadOnlyCollection](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1 "System.Collections.Generic.IReadOnlyCollection<T>")&lt;[CatalogColumn](../PenguinConverters.Syntra.Api.Catalog/CatalogColumn.md "PenguinConverters.Syntra.Api.Catalog.CatalogColumn")&gt;
 
-Source: [Api/OData/SqlFilterTranslator.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlFilterTranslator.cs#L76)
+Source: [Api/OData/SqlFilterTranslator.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlFilterTranslator.cs#L76)
 
 ## Methods
 
@@ -88,4 +88,4 @@ public string Translate(FilterClause filter)
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The filter uses something that is not supported. |
 
-Source: [Api/OData/SqlFilterTranslator.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlFilterTranslator.cs#L88)
+Source: [Api/OData/SqlFilterTranslator.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlFilterTranslator.cs#L88)

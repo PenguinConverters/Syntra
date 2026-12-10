@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Extensions](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Extensions/UrlResolver.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/UrlResolver.cs#L21)
+Source: [Core/Extensions/UrlResolver.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/UrlResolver.cs#L21)
 
 Resolves the URLs a configuration and an API response state, which may be absolute or relative.
 
@@ -44,7 +44,7 @@ public static bool IsAbsolute(string? url, out Uri? absolute)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the URL is an absolute web URL; otherwise, `false`.
 
-Source: [Core/Extensions/UrlResolver.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/UrlResolver.cs#L31)
+Source: [Core/Extensions/UrlResolver.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/UrlResolver.cs#L31)
 
 <a id="resolve-system-string-system-string"></a>
 
@@ -65,4 +65,4 @@ public static string Resolve(string baseUrl, string url)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The absolute URL.
 
-Source: [Core/Extensions/UrlResolver.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/UrlResolver.cs#L55)
+Source: [Core/Extensions/UrlResolver.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/UrlResolver.cs#L55)

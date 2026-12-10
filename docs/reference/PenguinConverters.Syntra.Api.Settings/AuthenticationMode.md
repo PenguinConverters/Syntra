@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Settings/AuthenticationMode.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/AuthenticationMode.cs#L6)
+Source: [Api/Settings/AuthenticationMode.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/AuthenticationMode.cs#L6)
 
 The ways a caller authenticates to the API.
 

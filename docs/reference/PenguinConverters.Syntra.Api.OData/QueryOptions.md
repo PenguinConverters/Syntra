@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/QueryOptions.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L12)
+Source: [Api/OData/QueryOptions.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L12)
 
 The query options of a read, parsed against the shape of the object that is read.
 
@@ -40,7 +40,7 @@ public QueryOptions(FilterClause? filter, IReadOnlyList<SortColumn> orderBy, IRe
 | `count` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether the number of matching rows is requested. |
 | `skipToken` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The continuation token, or `null` when the request carries none. |
 
-Source: [Api/OData/QueryOptions.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L38)
+Source: [Api/OData/QueryOptions.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L38)
 
 ## Properties
 
@@ -66,7 +66,7 @@ public bool Count { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/QueryOptions.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L88)
+Source: [Api/OData/QueryOptions.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L88)
 
 <a id="filter"></a>
 
@@ -80,7 +80,7 @@ public FilterClause? Filter { get; }
 
 **Type:** [FilterClause](https://learn.microsoft.com/dotnet/api/microsoft.odata.uriparser.filterclause "Microsoft.OData.UriParser.FilterClause")?
 
-Source: [Api/OData/QueryOptions.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L63)
+Source: [Api/OData/QueryOptions.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L63)
 
 <a id="orderby"></a>
 
@@ -94,7 +94,7 @@ public IReadOnlyList<SortColumn> OrderBy { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[SortColumn](SortColumn.md "PenguinConverters.Syntra.Api.OData.SortColumn")&gt;
 
-Source: [Api/OData/QueryOptions.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L68)
+Source: [Api/OData/QueryOptions.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L68)
 
 <a id="select"></a>
 
@@ -108,7 +108,7 @@ public IReadOnlyList<CatalogColumn>? Select { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[CatalogColumn](../PenguinConverters.Syntra.Api.Catalog/CatalogColumn.md "PenguinConverters.Syntra.Api.Catalog.CatalogColumn")&gt;?
 
-Source: [Api/OData/QueryOptions.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L73)
+Source: [Api/OData/QueryOptions.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L73)
 
 <a id="skip"></a>
 
@@ -122,7 +122,7 @@ public long? Skip { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")?
 
-Source: [Api/OData/QueryOptions.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L83)
+Source: [Api/OData/QueryOptions.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L83)
 
 <a id="skiptoken"></a>
 
@@ -136,7 +136,7 @@ public string? SkipToken { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Api/OData/QueryOptions.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L93)
+Source: [Api/OData/QueryOptions.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L93)
 
 <a id="top"></a>
 
@@ -150,7 +150,7 @@ public int Top { get; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/OData/QueryOptions.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L78)
+Source: [Api/OData/QueryOptions.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L78)
 
 ## Methods
 
@@ -184,4 +184,4 @@ public static QueryOptions Parse(CatalogObject catalogObject, IQueryCollection q
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | An option is not supported, names something the object does not have, or holds a value outside its range. |
 
-Source: [Api/OData/QueryOptions.cs line 110](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/QueryOptions.cs#L110)
+Source: [Api/OData/QueryOptions.cs line 110](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/QueryOptions.cs#L110)

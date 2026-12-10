@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L6)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L6)
 
 How a collection response is continued past its first page.
 
@@ -30,7 +30,7 @@ public const int DefaultMaximumPages = 100000
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L14)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L14)
 
 ## Properties
 
@@ -64,7 +64,7 @@ public int FirstPage { get; set; }
 
 0
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L88)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L88)
 
 <a id="maximumpages"></a>
 
@@ -82,7 +82,7 @@ public int MaximumPages { get; set; }
 
 1000
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L95)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L95)
 
 <a id="mode"></a>
 
@@ -100,7 +100,7 @@ public PaginationMode Mode { get; set; }
 
 NextLink
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L24)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L24)
 
 <a id="nextlinkpath"></a>
 
@@ -118,7 +118,7 @@ public string? NextLinkPath { get; set; }
 
 "@odata.nextLink"
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L32)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L32)
 
 <a id="offsetparameter"></a>
 
@@ -136,7 +136,7 @@ public string? OffsetParameter { get; set; }
 
 offset
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L60)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L60)
 
 <a id="pageparameter"></a>
 
@@ -154,7 +154,7 @@ public string? PageParameter { get; set; }
 
 page
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L66)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L66)
 
 <a id="pagesize"></a>
 
@@ -172,7 +172,7 @@ public int PageSize { get; set; }
 
 500
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L81)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L81)
 
 <a id="pagesizeparameter"></a>
 
@@ -190,7 +190,7 @@ public string? PageSizeParameter { get; set; }
 
 limit
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L72)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L72)
 
 <a id="tokenparameter"></a>
 
@@ -208,7 +208,7 @@ public string? TokenParameter { get; set; }
 
 page\_id
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L45)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L45)
 
 <a id="tokenpath"></a>
 
@@ -226,7 +226,7 @@ public string? TokenPath { get; set; }
 
 next\_page\_id
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L39)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L39)
 
 <a id="tokenreplacesquery"></a>
 
@@ -244,4 +244,4 @@ public bool TokenReplacesQuery { get; set; }
 
 false
 
-Source: [Provider.RESTful/Source/PaginationSettings.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/PaginationSettings.cs#L54)
+Source: [Provider.RESTful/Source/PaginationSettings.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/PaginationSettings.cs#L54)

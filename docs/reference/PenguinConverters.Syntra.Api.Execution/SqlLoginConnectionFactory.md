@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/SqlLoginConnectionFactory.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlLoginConnectionFactory.cs#L14)
+Source: [Api/Execution/SqlLoginConnectionFactory.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlLoginConnectionFactory.cs#L14)
 
 Opens sessions with the user name and password of the SQL Server login the caller presented. The account the API runs under needs no login. Pooling is that of SqlClient alone: a connection is pooled by its exact connection string, which holds the login and the password, so a pooled session is only ever reused for the login and password it was opened with.
 
@@ -36,7 +36,7 @@ public SqlLoginConnectionFactory(SqlConnectionStrings connectionStrings, IOption
 | `connectionStrings` | [SqlConnectionStrings](SqlConnectionStrings.md "PenguinConverters.Syntra.Api.Execution.SqlConnectionStrings") | The connection strings. |
 | `authentication` | [IOptionsMonitor](https://learn.microsoft.com/dotnet/api/microsoft.extensions.options.ioptionsmonitor-1 "Microsoft.Extensions.Options.IOptionsMonitor<TOptions>")&lt;[SqlLoginAuthenticationOptions](../PenguinConverters.Syntra.Api.Authentication/SqlLoginAuthenticationOptions.md "PenguinConverters.Syntra.Api.Authentication.SqlLoginAuthenticationOptions")&gt; | The options of the authentication scheme. |
 
-Source: [Api/Execution/SqlLoginConnectionFactory.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlLoginConnectionFactory.cs#L37)
+Source: [Api/Execution/SqlLoginConnectionFactory.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlLoginConnectionFactory.cs#L37)
 
 ## Methods
 
@@ -63,7 +63,7 @@ public static bool IsRefusedLogin(int number)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` for a failed login (18456), a login not allowed for SQL Server authentication (18452), a disabled login (18470), a locked-out login (18486), an expired password (18487, 18488) and a login without access to the database (4060).
 
-Source: [Api/Execution/SqlLoginConnectionFactory.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlLoginConnectionFactory.cs#L100)
+Source: [Api/Execution/SqlLoginConnectionFactory.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlLoginConnectionFactory.cs#L100)
 
 <a id="openasync-system-security-claims-claimsprincipal-system-boolean-system-threading-cancellationtoken"></a>
 
@@ -97,4 +97,4 @@ Implements: [`ISqlConnectionFactory.OpenAsync`](ISqlConnectionFactory.md#openasy
 
 A login the database refuses - a changed password, a disabled login - is answered with status 401, so the caller signs in again.
 
-Source: [Api/Execution/SqlLoginConnectionFactory.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlLoginConnectionFactory.cs#L54)
+Source: [Api/Execution/SqlLoginConnectionFactory.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlLoginConnectionFactory.cs#L54)

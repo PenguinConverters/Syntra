@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Design](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Design/SchemaAdvisor.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/SchemaAdvisor.cs#L17)
+Source: [Consumer.SchemaDesigner/Design/SchemaAdvisor.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/SchemaAdvisor.cs#L17)
 
 Turns the profile of a source into a recommendation: a type for every property, a key, and what in the data a reader should look at before taking either over.
 
@@ -42,7 +42,7 @@ public static TableProposal Propose(SourceProfile profile, Configuration configu
 
 **Returns:** [TableProposal](TableProposal.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Design.TableProposal") - The recommendation.
 
-Source: [Consumer.SchemaDesigner/Design/SchemaAdvisor.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/SchemaAdvisor.cs#L61)
+Source: [Consumer.SchemaDesigner/Design/SchemaAdvisor.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/SchemaAdvisor.cs#L61)
 
 <a id="roundlength-system-int32-system-int32"></a>
 
@@ -63,4 +63,4 @@ public static int? RoundLength(int longest, int marginPercent)
 
 **Returns:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")? - The recommended length, or `null` when the value is longer than any bounded length.
 
-Source: [Consumer.SchemaDesigner/Design/SchemaAdvisor.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/SchemaAdvisor.cs#L117)
+Source: [Consumer.SchemaDesigner/Design/SchemaAdvisor.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/SchemaAdvisor.cs#L117)

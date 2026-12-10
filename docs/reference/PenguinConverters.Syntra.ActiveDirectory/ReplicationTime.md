@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/ReplicationTime.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplicationTime.cs#L10)
+Source: [ActiveDirectory/ReplicationTime.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplicationTime.cs#L10)
 
 Reads the timestamps carried by replication metadata. A domain controller writes them as ISO 8601 text such as `2026-06-05T23:47:28Z`, with `1601-01-01T00:00:00Z` standing for no time at all; a 64-bit file time is accepted as well.
 
@@ -37,4 +37,4 @@ public static bool TryParse(string? value, out DateTime timestamp)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the text denotes a point in time; `false` when it is empty, unreadable, or the value that stands for no time.
 
-Source: [ActiveDirectory/ReplicationTime.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplicationTime.cs#L23)
+Source: [ActiveDirectory/ReplicationTime.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplicationTime.cs#L23)

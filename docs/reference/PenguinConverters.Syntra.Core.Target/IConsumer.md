@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Target](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Target/IConsumer.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/IConsumer.cs#L8)
+Source: [Core/Target/IConsumer.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/IConsumer.cs#L8)
 
 Defines a destination consumer that writes entities to an external system.
 
@@ -30,7 +30,7 @@ bool HadErrors { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Core/Target/IConsumer.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/IConsumer.cs#L15)
+Source: [Core/Target/IConsumer.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/IConsumer.cs#L15)
 
 ## Methods
 
@@ -58,7 +58,7 @@ Task FinalizeAsync(IProvider provider, CancellationToken cancellationToken = def
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when finalization has finished.
 
-Source: [Core/Target/IConsumer.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/IConsumer.cs#L35)
+Source: [Core/Target/IConsumer.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/IConsumer.cs#L35)
 
 <a id="synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -79,4 +79,4 @@ Task SynchronizeAsync(IProvider provider, CancellationToken cancellationToken = 
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when synchronization has finished.
 
-Source: [Core/Target/IConsumer.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/IConsumer.cs#L27)
+Source: [Core/Target/IConsumer.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/IConsumer.cs#L27)

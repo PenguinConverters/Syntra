@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/ExtendedProperty.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ExtendedProperty.cs#L6)
+Source: [Api/Catalog/ExtendedProperty.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ExtendedProperty.cs#L6)
 
 Names of the extended properties that describe a database object to the API.
 
@@ -35,7 +35,7 @@ public const string Description = "MS_Description"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/ExtendedProperty.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ExtendedProperty.cs#L13)
+Source: [Api/Catalog/ExtendedProperty.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ExtendedProperty.cs#L13)
 
 <a id="displayname"></a>
 
@@ -49,7 +49,7 @@ public const string DisplayName = "Syntra.DisplayName"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/ExtendedProperty.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ExtendedProperty.cs#L18)
+Source: [Api/Catalog/ExtendedProperty.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ExtendedProperty.cs#L18)
 
 <a id="key"></a>
 
@@ -63,7 +63,7 @@ public const string Key = "Syntra.Key"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/ExtendedProperty.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ExtendedProperty.cs#L28)
+Source: [Api/Catalog/ExtendedProperty.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ExtendedProperty.cs#L28)
 
 <a id="method"></a>
 
@@ -77,7 +77,7 @@ public const string Method = "Syntra.Method"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/ExtendedProperty.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ExtendedProperty.cs#L33)
+Source: [Api/Catalog/ExtendedProperty.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ExtendedProperty.cs#L33)
 
 <a id="pattern"></a>
 
@@ -91,7 +91,7 @@ public const string Pattern = "Syntra.Pattern"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/ExtendedProperty.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ExtendedProperty.cs#L23)
+Source: [Api/Catalog/ExtendedProperty.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ExtendedProperty.cs#L23)
 
 <a id="required"></a>
 
@@ -105,4 +105,4 @@ public const string Required = "Syntra.Required"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/ExtendedProperty.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ExtendedProperty.cs#L38)
+Source: [Api/Catalog/ExtendedProperty.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ExtendedProperty.cs#L38)

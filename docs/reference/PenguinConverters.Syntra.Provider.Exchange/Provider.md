@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Exchange](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Exchange](../assemblies/PenguinConverters.Syntra.Provider.Exchange.md)  
-Source: [Provider.Exchange/Provider.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Exchange/Provider.cs#L12)
+Source: [Provider.Exchange/Provider.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Exchange/Provider.cs#L12)
 
 Exchange Online source provider that retrieves entities via the Microsoft Graph API. Supports querying Exchange mailbox data such as mail folders, messages, and calendar items.
 
@@ -40,4 +40,4 @@ public override IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Overrides: [`Provider.RetrieveAsync`](../PenguinConverters.Syntra.Core.Source/Provider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.Exchange/Provider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Exchange/Provider.cs#L45)
+Source: [Provider.Exchange/Provider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Exchange/Provider.cs#L45)

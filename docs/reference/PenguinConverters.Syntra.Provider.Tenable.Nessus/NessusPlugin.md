@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L15)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L15)
 
 One row of a Nessus export: the host that was scanned, the plugin that ran against it, and the text that plugin produced.
 
@@ -42,7 +42,7 @@ public const string ColumnDNSName = "DNS Name"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L27)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L27)
 
 <a id="columnfirstdiscovered"></a>
 
@@ -56,7 +56,7 @@ public const string ColumnFirstDiscovered = "First Discovered"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L52)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L52)
 
 <a id="columnipaddress"></a>
 
@@ -70,7 +70,7 @@ public const string ColumnIPAddress = "IP Address"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L22)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L22)
 
 <a id="columnlastobserved"></a>
 
@@ -84,7 +84,7 @@ public const string ColumnLastObserved = "Last Observed"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L57)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L57)
 
 <a id="columnplugin"></a>
 
@@ -98,7 +98,7 @@ public const string ColumnPlugin = "Plugin"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L47)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L47)
 
 <a id="columnpluginname"></a>
 
@@ -112,7 +112,7 @@ public const string ColumnPluginName = "Plugin Name"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L32)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L32)
 
 <a id="columnpluginoutput"></a>
 
@@ -126,7 +126,7 @@ public const string ColumnPluginOutput = "Plugin Output"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L37)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L37)
 
 <a id="columnport"></a>
 
@@ -140,7 +140,7 @@ public const string ColumnPort = "Port"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L42)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L42)
 
 <a id="dateformat"></a>
 
@@ -154,7 +154,7 @@ public const string DateFormat = "MMM d, yyyy HH:mm:ss 'UTC'"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L62)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L62)
 
 ## Properties
 
@@ -182,7 +182,7 @@ public string DNSName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L76)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L76)
 
 <a id="firstdiscovered"></a>
 
@@ -196,7 +196,7 @@ public DateOnly? FirstDiscovered { get; set; }
 
 **Type:** [DateOnly](https://learn.microsoft.com/dotnet/api/system.dateonly "System.DateOnly")?
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L101)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L101)
 
 <a id="ipaddress"></a>
 
@@ -210,7 +210,7 @@ public string IPAddress { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L71)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L71)
 
 <a id="lastobserved"></a>
 
@@ -224,7 +224,7 @@ public DateOnly? LastObserved { get; set; }
 
 **Type:** [DateOnly](https://learn.microsoft.com/dotnet/api/system.dateonly "System.DateOnly")?
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L106)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L106)
 
 <a id="plugin"></a>
 
@@ -238,7 +238,7 @@ public long? Plugin { get; set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")?
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L96)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L96)
 
 <a id="pluginname"></a>
 
@@ -252,7 +252,7 @@ public string PluginName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L81)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L81)
 
 <a id="pluginoutput"></a>
 
@@ -266,7 +266,7 @@ public string PluginOutput { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L86)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L86)
 
 <a id="port"></a>
 
@@ -280,7 +280,7 @@ public int Port { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 91](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L91)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 91](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L91)
 
 <a id="shortname"></a>
 
@@ -294,7 +294,7 @@ public string? ShortName { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L111)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L111)
 
 ## Methods
 
@@ -320,4 +320,4 @@ public static NessusPlugin FromRow(QuickDictionary row)
 
 **Returns:** [NessusPlugin](NessusPlugin.md "PenguinConverters.Syntra.Provider.Tenable.Nessus.NessusPlugin") - The plugin record.
 
-Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 122](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusPlugin.cs#L122)
+Source: [Provider.Tenable/Nessus/NessusPlugin.cs line 122](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusPlugin.cs#L122)

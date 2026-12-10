@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L18)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L18)
 
 Describes how an [`ILdapClient`](ILdapClient.md) reaches and authenticates against one directory server.
 
@@ -41,7 +41,7 @@ public LdapClientSettings(string Server, int Port, bool SecureSocketLayer, AuthT
 | `Timeout` | [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan "System.TimeSpan") | The longest a single request may take before it is abandoned. |
 | `FullyQualifiedDnsHostName` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether `Server` names one host. `false` lets a client that can locate domain controllers treat the name as a domain and connect to one of its controllers. |
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L18)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L18)
 
 ## Properties
 
@@ -67,7 +67,7 @@ public AuthType AuthenticationType { get; init; }
 
 **Type:** [AuthType](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.authtype "System.DirectoryServices.Protocols.AuthType")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L22)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L22)
 
 <a id="fullyqualifieddnshostname"></a>
 
@@ -81,7 +81,7 @@ public bool FullyQualifiedDnsHostName { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L25)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L25)
 
 <a id="port"></a>
 
@@ -95,7 +95,7 @@ public int Port { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L20)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L20)
 
 <a id="referralchasing"></a>
 
@@ -109,7 +109,7 @@ public ReferralChasingOptions ReferralChasing { get; init; }
 
 **Type:** [ReferralChasingOptions](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.referralchasingoptions "System.DirectoryServices.Protocols.ReferralChasingOptions")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L23)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L23)
 
 <a id="securesocketlayer"></a>
 
@@ -123,7 +123,7 @@ public bool SecureSocketLayer { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L21)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L21)
 
 <a id="server"></a>
 
@@ -137,7 +137,7 @@ public string Server { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L19)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L19)
 
 <a id="timeout"></a>
 
@@ -151,4 +151,4 @@ public TimeSpan Timeout { get; init; }
 
 **Type:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan "System.TimeSpan")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L24)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L24)

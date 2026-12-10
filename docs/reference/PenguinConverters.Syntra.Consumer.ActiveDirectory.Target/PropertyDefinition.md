@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.ActiveDirectory.Target](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.ActiveDirectory](../assemblies/PenguinConverters.Syntra.Consumer.ActiveDirectory.md)  
-Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 247](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Target/Configuration.cs#L247)
+Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 260](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Target/Configuration.cs#L260)
 
 Defines a target AD attribute and its mapping from source entities.
 
@@ -39,7 +39,7 @@ public bool Array { get; set; }
 
 true
 
-Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 280](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Target/Configuration.cs#L280)
+Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 293](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Target/Configuration.cs#L293)
 
 <a id="guid"></a>
 
@@ -57,7 +57,7 @@ public bool Guid { get; set; }
 
 true
 
-Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 294](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Target/Configuration.cs#L294)
+Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 307](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Target/Configuration.cs#L307)
 
 <a id="immutable"></a>
 
@@ -75,7 +75,7 @@ public bool Immutable { get; set; }
 
 true
 
-Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 287](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Target/Configuration.cs#L287)
+Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 300](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Target/Configuration.cs#L300)
 
 <a id="name"></a>
 
@@ -93,7 +93,7 @@ public string? Name { get; set; }
 
 sAMAccountName
 
-Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 256](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Target/Configuration.cs#L256)
+Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 269](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Target/Configuration.cs#L269)
 
 <a id="primarykey"></a>
 
@@ -111,7 +111,7 @@ public bool PrimaryKey { get; set; }
 
 true
 
-Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 273](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Target/Configuration.cs#L273)
+Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 286](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Target/Configuration.cs#L286)
 
 <a id="value"></a>
 
@@ -129,4 +129,4 @@ public string? Value { get; set; }
 
 "&lt;%mailNickname%&gt;"
 
-Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 264](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Target/Configuration.cs#L264)
+Source: [Consumer.ActiveDirectory/Target/Configuration.cs line 277](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Target/Configuration.cs#L277)

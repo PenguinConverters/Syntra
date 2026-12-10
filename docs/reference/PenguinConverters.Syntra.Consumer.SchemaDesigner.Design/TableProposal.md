@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Design](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L8)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L8)
 
 The schema recommended for the entities of one source.
 
@@ -35,7 +35,7 @@ public TableProposal(string name, SourceProfile profile)
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The name of the table or object the entities are meant for. |
 | `profile` | [SourceProfile](../PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis/SourceProfile.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.SourceProfile") | The profile the recommendation rests on. |
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L17)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L17)
 
 ## Properties
 
@@ -61,7 +61,7 @@ public List<ColumnProposal> Columns { get; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[ColumnProposal](ColumnProposal.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Design.ColumnProposal")&gt;
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L41)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L41)
 
 <a id="key"></a>
 
@@ -75,7 +75,7 @@ public List<ColumnProposal> Key { get; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[ColumnProposal](ColumnProposal.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Design.ColumnProposal")&gt;
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L62)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L62)
 
 <a id="keycandidates"></a>
 
@@ -89,7 +89,7 @@ public List<string> KeyCandidates { get; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L51)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L51)
 
 <a id="keyorigin"></a>
 
@@ -103,7 +103,7 @@ public KeyOrigin KeyOrigin { get; set; }
 
 **Type:** [KeyOrigin](KeyOrigin.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Design.KeyOrigin")
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L46)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L46)
 
 <a id="name"></a>
 
@@ -117,7 +117,7 @@ public string Name { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L30)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L30)
 
 <a id="notes"></a>
 
@@ -131,7 +131,7 @@ public List<string> Notes { get; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L56)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L56)
 
 <a id="profile"></a>
 
@@ -145,4 +145,4 @@ public SourceProfile Profile { get; }
 
 **Type:** [SourceProfile](../PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis/SourceProfile.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.SourceProfile")
 
-Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L35)
+Source: [Consumer.SchemaDesigner/Design/TableProposal.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/TableProposal.cs#L35)

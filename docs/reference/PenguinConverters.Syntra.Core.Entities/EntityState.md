@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Entities](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Entities/EntityState.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/EntityState.cs#L6)
+Source: [Core/Entities/EntityState.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/EntityState.cs#L6)
 
 Represents the synchronization state of an entity.
 

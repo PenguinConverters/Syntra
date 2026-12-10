@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Authentication/AuthenticationHandler.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/AuthenticationHandler.cs#L21)
+Source: [Provider.RESTful/Authentication/AuthenticationHandler.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/AuthenticationHandler.cs#L21)
 
 Applies a Kiota authentication provider to every request leaving the pipeline.
 
@@ -47,7 +47,7 @@ public AuthenticationHandler(IAuthenticationProvider authenticationProvider)
 |---|---|
 | [ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception "System.ArgumentNullException") | Thrown when `authenticationProvider` is `null`. |
 
-Source: [Provider.RESTful/Authentication/AuthenticationHandler.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/AuthenticationHandler.cs#L38)
+Source: [Provider.RESTful/Authentication/AuthenticationHandler.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/AuthenticationHandler.cs#L38)
 
 ## Methods
 
@@ -83,4 +83,4 @@ protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage reques
 
 Overrides: [`DelegatingHandler.SendAsync`](https://learn.microsoft.com/dotnet/api/system.net.http.delegatinghandler.sendasync)
 
-Source: [Provider.RESTful/Authentication/AuthenticationHandler.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/AuthenticationHandler.cs#L49)
+Source: [Provider.RESTful/Authentication/AuthenticationHandler.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/AuthenticationHandler.cs#L49)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/SqlValueConverter.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L14)
+Source: [Api/Execution/SqlValueConverter.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L14)
 
 Converts values between the request, the database and the response. A value sent to the database always takes the declared type of the column or parameter it is meant for, so no comparison or assignment in a statement converts implicitly.
 
@@ -44,7 +44,7 @@ public static SqlParameter CreateParameter(string name, CatalogType type, object
 
 **Returns:** [SqlParameter](https://learn.microsoft.com/dotnet/api/microsoft.data.sqlclient.sqlparameter "Microsoft.Data.SqlClient.SqlParameter") - A parameter carrying the type, length, precision and scale of the declaration.
 
-Source: [Api/Execution/SqlValueConverter.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L49)
+Source: [Api/Execution/SqlValueConverter.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L49)
 
 <a id="ensurefits-system-object-penguinconverters-syntra-api-catalog-catalogtype-system-boolean"></a>
 
@@ -70,7 +70,7 @@ public static void EnsureFits(object? value, CatalogType type, bool exact)
 |---|---|
 | [FormatException](https://learn.microsoft.com/dotnet/api/system.formatexception "System.FormatException") | The value does not fit; the message says why. |
 
-Source: [Api/Execution/SqlValueConverter.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L141)
+Source: [Api/Execution/SqlValueConverter.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L141)
 
 <a id="fromjson-system-text-json-jsonelement-penguinconverters-syntra-api-catalog-catalogtype"></a>
 
@@ -97,7 +97,7 @@ public static object? FromJson(JsonElement element, CatalogType type)
 |---|---|
 | [FormatException](https://learn.microsoft.com/dotnet/api/system.formatexception "System.FormatException") | The JSON value is not a value of the declared type. |
 
-Source: [Api/Execution/SqlValueConverter.cs line 212](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L212)
+Source: [Api/Execution/SqlValueConverter.cs line 212](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L212)
 
 <a id="fromliteral-system-string-penguinconverters-syntra-api-catalog-catalogtype"></a>
 
@@ -124,7 +124,7 @@ public static object? FromLiteral(string literal, CatalogType type)
 |---|---|
 | [FormatException](https://learn.microsoft.com/dotnet/api/system.formatexception "System.FormatException") | The literal is not a value of the declared type. |
 
-Source: [Api/Execution/SqlValueConverter.cs line 192](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L192)
+Source: [Api/Execution/SqlValueConverter.cs line 192](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L192)
 
 <a id="fromtext-system-string-penguinconverters-syntra-api-catalog-catalogtype"></a>
 
@@ -151,7 +151,7 @@ public static object? FromText(string? text, CatalogType type)
 |---|---|
 | [FormatException](https://learn.microsoft.com/dotnet/api/system.formatexception "System.FormatException") | The text is not a value of the declared type. |
 
-Source: [Api/Execution/SqlValueConverter.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L90)
+Source: [Api/Execution/SqlValueConverter.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L90)
 
 <a id="totext-system-object"></a>
 
@@ -171,7 +171,7 @@ public static string? ToText(object? value)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - Text [`SqlValueConverter.FromText`](#fromtext-system-string-penguinconverters-syntra-api-catalog-catalogtype) converts back to the same value, or `null`.
 
-Source: [Api/Execution/SqlValueConverter.cs line 242](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L242)
+Source: [Api/Execution/SqlValueConverter.cs line 242](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L242)
 
 <a id="writejson-system-text-json-utf8jsonwriter-system-object"></a>
 
@@ -194,4 +194,4 @@ public static void WriteJson(Utf8JsonWriter writer, object? value)
 
 A date and time without an offset is written as coordinated universal time. Binary data is written in Base64.
 
-Source: [Api/Execution/SqlValueConverter.cs line 269](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlValueConverter.cs#L269)
+Source: [Api/Execution/SqlValueConverter.cs line 269](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlValueConverter.cs#L269)

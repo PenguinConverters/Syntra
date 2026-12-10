@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/HandlerBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L11)
+Source: [Core/HandlerBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L11)
 
 Builds a [`Handler`](Handler.md) instance with all required dependencies.
 
@@ -43,7 +43,7 @@ public Handler Build()
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when required configuration is missing. |
 
-Source: [Core/HandlerBuilder.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L114)
+Source: [Core/HandlerBuilder.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L114)
 
 <a id="withconfiguration-penguinconverters-syntra-core-settings-configuration"></a>
 
@@ -63,7 +63,7 @@ public HandlerBuilder WithConfiguration(Configuration configuration)
 
 **Returns:** [HandlerBuilder](HandlerBuilder.md "PenguinConverters.Syntra.Core.HandlerBuilder") - This builder instance for fluent chaining.
 
-Source: [Core/HandlerBuilder.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L32)
+Source: [Core/HandlerBuilder.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L32)
 
 <a id="withdecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -87,7 +87,7 @@ public HandlerBuilder WithDecryptor(Decryptor decryptor)
 
 Supply a decryptor to share one vault key across several handlers; the caller keeps ownership and disposes it. When none is supplied, the handler builds one for the run from [`Configuration.Keyra`](../PenguinConverters.Syntra.Core.Settings/Configuration.md#keyra) and disposes it when the run ends.
 
-Source: [Core/HandlerBuilder.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L81)
+Source: [Core/HandlerBuilder.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L81)
 
 <a id="withdeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -107,7 +107,7 @@ public HandlerBuilder WithDeserializer(Func<byte[], Type, object> deserializer)
 
 **Returns:** [HandlerBuilder](HandlerBuilder.md "PenguinConverters.Syntra.Core.HandlerBuilder") - This builder instance for fluent chaining.
 
-Source: [Core/HandlerBuilder.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L65)
+Source: [Core/HandlerBuilder.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L65)
 
 <a id="withlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -127,7 +127,7 @@ public HandlerBuilder WithLogger(ILogger logger)
 
 **Returns:** [HandlerBuilder](HandlerBuilder.md "PenguinConverters.Syntra.Core.HandlerBuilder") - This builder instance for fluent chaining.
 
-Source: [Core/HandlerBuilder.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L92)
+Source: [Core/HandlerBuilder.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L92)
 
 <a id="withpublickey-system-byte"></a>
 
@@ -147,7 +147,7 @@ public HandlerBuilder WithPublicKey(byte[] publicKey)
 
 **Returns:** [HandlerBuilder](HandlerBuilder.md "PenguinConverters.Syntra.Core.HandlerBuilder") - This builder instance for fluent chaining.
 
-Source: [Core/HandlerBuilder.cs line 103](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L103)
+Source: [Core/HandlerBuilder.cs line 103](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L103)
 
 <a id="withsourcemetadata-system-byte"></a>
 
@@ -167,7 +167,7 @@ public HandlerBuilder WithSourceMetadata(byte[]? metadata)
 
 **Returns:** [HandlerBuilder](HandlerBuilder.md "PenguinConverters.Syntra.Core.HandlerBuilder") - This builder instance for fluent chaining.
 
-Source: [Core/HandlerBuilder.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L43)
+Source: [Core/HandlerBuilder.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L43)
 
 <a id="withtargetmetadata-system-byte"></a>
 
@@ -187,4 +187,4 @@ public HandlerBuilder WithTargetMetadata(byte[]? metadata)
 
 **Returns:** [HandlerBuilder](HandlerBuilder.md "PenguinConverters.Syntra.Core.HandlerBuilder") - This builder instance for fluent chaining.
 
-Source: [Core/HandlerBuilder.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/HandlerBuilder.cs#L54)
+Source: [Core/HandlerBuilder.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/HandlerBuilder.cs#L54)

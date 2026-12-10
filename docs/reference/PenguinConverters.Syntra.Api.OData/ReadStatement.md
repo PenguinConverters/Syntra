@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/ReadStatement.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L10)
+Source: [Api/OData/ReadStatement.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L10)
 
 A composed read: the statement, its parameters, and what is needed to turn its result into a page and the links to the neighbouring pages.
 
@@ -45,7 +45,7 @@ public ReadStatement(string text, IReadOnlyList<SqlParameter> parameters, IReadO
 | `skip` | [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64") | Number of rows passed over. |
 | `isSingle` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether the statement reads one row by its key. |
 
-Source: [Api/OData/ReadStatement.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L29)
+Source: [Api/OData/ReadStatement.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L29)
 
 ## Properties
 
@@ -76,7 +76,7 @@ public bool Backward { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/ReadStatement.cs line 108](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L108)
+Source: [Api/OData/ReadStatement.cs line 108](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L108)
 
 <a id="columns"></a>
 
@@ -90,7 +90,7 @@ public IReadOnlyList<CatalogColumn> Columns { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[CatalogColumn](../PenguinConverters.Syntra.Api.Catalog/CatalogColumn.md "PenguinConverters.Syntra.Api.Catalog.CatalogColumn")&gt;
 
-Source: [Api/OData/ReadStatement.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L74)
+Source: [Api/OData/ReadStatement.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L74)
 
 <a id="hascount"></a>
 
@@ -104,7 +104,7 @@ public bool HasCount { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/ReadStatement.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L96)
+Source: [Api/OData/ReadStatement.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L96)
 
 <a id="issingle"></a>
 
@@ -118,7 +118,7 @@ public bool IsSingle { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/ReadStatement.cs line 124](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L124)
+Source: [Api/OData/ReadStatement.cs line 124](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L124)
 
 <a id="pagesize"></a>
 
@@ -132,7 +132,7 @@ public int PageSize { get; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/OData/ReadStatement.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L114)
+Source: [Api/OData/ReadStatement.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L114)
 
 <a id="parameters"></a>
 
@@ -146,7 +146,7 @@ public IReadOnlyList<SqlParameter> Parameters { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[SqlParameter](https://learn.microsoft.com/dotnet/api/microsoft.data.sqlclient.sqlparameter "Microsoft.Data.SqlClient.SqlParameter")&gt;
 
-Source: [Api/OData/ReadStatement.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L69)
+Source: [Api/OData/ReadStatement.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L69)
 
 <a id="seek"></a>
 
@@ -160,7 +160,7 @@ public bool Seek { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/ReadStatement.cs line 102](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L102)
+Source: [Api/OData/ReadStatement.cs line 102](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L102)
 
 <a id="skip"></a>
 
@@ -174,7 +174,7 @@ public long Skip { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Api/OData/ReadStatement.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L119)
+Source: [Api/OData/ReadStatement.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L119)
 
 <a id="sort"></a>
 
@@ -188,7 +188,7 @@ public IReadOnlyList<SortColumn> Sort { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[SortColumn](SortColumn.md "PenguinConverters.Syntra.Api.OData.SortColumn")&gt;
 
-Source: [Api/OData/ReadStatement.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L85)
+Source: [Api/OData/ReadStatement.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L85)
 
 <a id="sortordinals"></a>
 
@@ -202,7 +202,7 @@ public IReadOnlyList<int> SortOrdinals { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")&gt;
 
-Source: [Api/OData/ReadStatement.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L90)
+Source: [Api/OData/ReadStatement.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L90)
 
 <a id="text"></a>
 
@@ -216,7 +216,7 @@ public string Text { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/ReadStatement.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L64)
+Source: [Api/OData/ReadStatement.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L64)
 
 <a id="visiblecount"></a>
 
@@ -230,4 +230,4 @@ public int VisibleCount { get; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/OData/ReadStatement.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatement.cs#L80)
+Source: [Api/OData/ReadStatement.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatement.cs#L80)

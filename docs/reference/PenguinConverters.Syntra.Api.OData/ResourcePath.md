@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/ResourcePath.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ResourcePath.cs#L7)
+Source: [Api/OData/ResourcePath.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ResourcePath.cs#L7)
 
 The part of a request address that follows the root of the API: the object, and either the arguments of a function or the key of one row.
 
@@ -34,7 +34,7 @@ public bool HasArguments { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/ResourcePath.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ResourcePath.cs#L58)
+Source: [Api/OData/ResourcePath.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ResourcePath.cs#L58)
 
 <a id="name"></a>
 
@@ -48,7 +48,7 @@ public string Name { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/ResourcePath.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ResourcePath.cs#L42)
+Source: [Api/OData/ResourcePath.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ResourcePath.cs#L42)
 
 <a id="namedarguments"></a>
 
@@ -62,7 +62,7 @@ public IReadOnlyDictionary<string, string> NamedArguments { get; }
 
 **Type:** [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Api/OData/ResourcePath.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ResourcePath.cs#L47)
+Source: [Api/OData/ResourcePath.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ResourcePath.cs#L47)
 
 <a id="positionalarguments"></a>
 
@@ -76,7 +76,7 @@ public IReadOnlyList<string> PositionalArguments { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Api/OData/ResourcePath.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ResourcePath.cs#L53)
+Source: [Api/OData/ResourcePath.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ResourcePath.cs#L53)
 
 <a id="schema"></a>
 
@@ -90,7 +90,7 @@ public string? Schema { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Api/OData/ResourcePath.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ResourcePath.cs#L37)
+Source: [Api/OData/ResourcePath.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ResourcePath.cs#L37)
 
 ## Methods
 
@@ -122,4 +122,4 @@ public static ResourcePath Parse(string path)
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The path is malformed. |
 
-Source: [Api/OData/ResourcePath.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ResourcePath.cs#L73)
+Source: [Api/OData/ResourcePath.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ResourcePath.cs#L73)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Logging.File](README.md)  
 Assembly: [PenguinConverters.Syntra.Logging.File](../assemblies/PenguinConverters.Syntra.Logging.File.md)  
-Source: [Logging.File/FileLoggerOptions.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L9)
+Source: [Logging.File/FileLoggerOptions.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L9)
 
 Options of the file logger, bound from the `Logging:File` section of the configuration.
 
@@ -33,7 +33,7 @@ public const string DefaultFolder = "Logs"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Logging.File/FileLoggerOptions.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L26)
+Source: [Logging.File/FileLoggerOptions.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L26)
 
 <a id="defaultformattername"></a>
 
@@ -47,7 +47,7 @@ public const string DefaultFormatterName = "default"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Logging.File/FileLoggerOptions.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L16)
+Source: [Logging.File/FileLoggerOptions.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L16)
 
 <a id="defaulttimestampformatter"></a>
 
@@ -61,7 +61,7 @@ public const string DefaultTimestampFormatter = "yyyyMMdd-HHmm"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Logging.File/FileLoggerOptions.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L31)
+Source: [Logging.File/FileLoggerOptions.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L31)
 
 <a id="jsonformattername"></a>
 
@@ -75,7 +75,7 @@ public const string JsonFormatterName = "json"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Logging.File/FileLoggerOptions.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L21)
+Source: [Logging.File/FileLoggerOptions.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L21)
 
 ## Properties
 
@@ -103,7 +103,7 @@ public Dictionary<string, object> CustomInfo { get; set; }
 
 **Type:** [Dictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2 "System.Collections.Generic.Dictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")&gt;
 
-Source: [Logging.File/FileLoggerOptions.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L66)
+Source: [Logging.File/FileLoggerOptions.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L66)
 
 <a id="folder"></a>
 
@@ -117,7 +117,7 @@ public string? Folder { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Logging.File/FileLoggerOptions.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L41)
+Source: [Logging.File/FileLoggerOptions.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L41)
 
 <a id="formattername"></a>
 
@@ -131,7 +131,7 @@ public string FormatterName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Logging.File/FileLoggerOptions.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L56)
+Source: [Logging.File/FileLoggerOptions.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L56)
 
 <a id="formatteroptions"></a>
 
@@ -145,7 +145,7 @@ public FileLoggerFormatterOptions FormatterOptions { get; set; }
 
 **Type:** [FileLoggerFormatterOptions](FileLoggerFormatterOptions.md "PenguinConverters.Syntra.Logging.File.FileLoggerFormatterOptions")
 
-Source: [Logging.File/FileLoggerOptions.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L61)
+Source: [Logging.File/FileLoggerOptions.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L61)
 
 <a id="maxfilesizeinmb"></a>
 
@@ -159,7 +159,7 @@ public int MaxFileSizeInMB { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Logging.File/FileLoggerOptions.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L46)
+Source: [Logging.File/FileLoggerOptions.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L46)
 
 <a id="queuecapacity"></a>
 
@@ -173,7 +173,7 @@ public int QueueCapacity { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Logging.File/FileLoggerOptions.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L82)
+Source: [Logging.File/FileLoggerOptions.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L82)
 
 <a id="retainpolicyfilecount"></a>
 
@@ -187,7 +187,7 @@ public int RetainPolicyFileCount { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Logging.File/FileLoggerOptions.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L51)
+Source: [Logging.File/FileLoggerOptions.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L51)
 
 <a id="timestampformatter"></a>
 
@@ -201,7 +201,7 @@ public string TimestampFormatter { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Logging.File/FileLoggerOptions.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L76)
+Source: [Logging.File/FileLoggerOptions.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L76)
 
 <a id="timestampinutc"></a>
 
@@ -215,7 +215,7 @@ public bool TimestampInUtc { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Logging.File/FileLoggerOptions.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L71)
+Source: [Logging.File/FileLoggerOptions.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L71)
 
 ## Methods
 
@@ -244,7 +244,7 @@ public static FileLoggerOptions FromConfiguration(IConfiguration section)
 
 **Returns:** [FileLoggerOptions](FileLoggerOptions.md "PenguinConverters.Syntra.Logging.File.FileLoggerOptions") - The bound options.
 
-Source: [Logging.File/FileLoggerOptions.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L128)
+Source: [Logging.File/FileLoggerOptions.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L128)
 
 <a id="isjson"></a>
 
@@ -258,7 +258,7 @@ public bool IsJson()
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the formatter is `json`.
 
-Source: [Logging.File/FileLoggerOptions.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L141)
+Source: [Logging.File/FileLoggerOptions.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L141)
 
 <a id="resolvefolder"></a>
 
@@ -272,7 +272,7 @@ public string ResolveFolder()
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The absolute folder path.
 
-Source: [Logging.File/FileLoggerOptions.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L92)
+Source: [Logging.File/FileLoggerOptions.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L92)
 
 <a id="validate"></a>
 
@@ -290,4 +290,4 @@ public void Validate()
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when an option is out of range or unknown. |
 
-Source: [Logging.File/FileLoggerOptions.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L101)
+Source: [Logging.File/FileLoggerOptions.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L101)

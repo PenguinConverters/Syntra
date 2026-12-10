@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.ServiceNow.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.ServiceNow](../assemblies/PenguinConverters.Syntra.Provider.ServiceNow.md)  
-Source: [Provider.ServiceNow/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Source/Configuration.cs#L10)
+Source: [Provider.ServiceNow/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Source/Configuration.cs#L10)
 
 Configuration settings for the ServiceNow source provider. Defines REST API connection parameters with JWT authentication.
 
@@ -39,7 +39,7 @@ public string? ClientId { get; set; }
 
 "00000000000000000000000000000000"
 
-Source: [Provider.ServiceNow/Source/Configuration.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Source/Configuration.cs#L43)
+Source: [Provider.ServiceNow/Source/Configuration.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Source/Configuration.cs#L43)
 
 <a id="clientsecret"></a>
 
@@ -57,7 +57,7 @@ public Secret? ClientSecret { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.ServiceNow/Source/Configuration.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Source/Configuration.cs#L50)
+Source: [Provider.ServiceNow/Source/Configuration.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Source/Configuration.cs#L50)
 
 <a id="deletedproperty"></a>
 
@@ -75,7 +75,7 @@ public string? DeletedProperty { get; set; }
 
 sys\_deleted
 
-Source: [Provider.ServiceNow/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Source/Configuration.cs#L37)
+Source: [Provider.ServiceNow/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Source/Configuration.cs#L37)
 
 <a id="endpoint"></a>
 
@@ -93,7 +93,7 @@ public string? Endpoint { get; set; }
 
 /api/now/table/sys\_user
 
-Source: [Provider.ServiceNow/Source/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Source/Configuration.cs#L24)
+Source: [Provider.ServiceNow/Source/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Source/Configuration.cs#L24)
 
 <a id="host"></a>
 
@@ -111,7 +111,7 @@ public string? Host { get; set; }
 
 contoso.service-now.com
 
-Source: [Provider.ServiceNow/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Source/Configuration.cs#L18)
+Source: [Provider.ServiceNow/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Source/Configuration.cs#L18)
 
 <a id="parameters"></a>
 
@@ -129,4 +129,4 @@ public string? Parameters { get; set; }
 
 "sysparm\_query=active=true&amp;sysparm\_limit=1000"
 
-Source: [Provider.ServiceNow/Source/Configuration.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Source/Configuration.cs#L30)
+Source: [Provider.ServiceNow/Source/Configuration.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Source/Configuration.cs#L30)

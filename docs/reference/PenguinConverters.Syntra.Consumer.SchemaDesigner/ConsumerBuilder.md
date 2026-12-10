@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L11)
+Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L11)
 
 Builds the schema designer [`IConsumer`](../PenguinConverters.Syntra.Core.Target/IConsumer.md) from the target section of a job and the settings a host adds to it.
 
@@ -42,7 +42,7 @@ public void AddConfiguration(byte[] configuration)
 
 Implements: [`IConsumerBuilder.AddConfiguration`](../PenguinConverters.Syntra.Core.Target/IConsumerBuilder.md#addconfiguration-system-byte)
 
-Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L25)
+Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L25)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -62,7 +62,7 @@ public void AddDecryptor(Decryptor decryptor)
 
 Implements: [`IConsumerBuilder.AddDecryptor`](../PenguinConverters.Syntra.Core.Target/IConsumerBuilder.md#adddecryptor-penguinconverters-keyra-decryptor)
 
-Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L39)
+Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L39)
 
 <a id="adddeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -82,7 +82,7 @@ public void AddDeserializer(Func<byte[], Type, object> deserializer)
 
 Implements: [`IConsumerBuilder.AddDeserializer`](../PenguinConverters.Syntra.Core.Target/IConsumerBuilder.md#adddeserializer-system-func-system-byte-system-type-system-object)
 
-Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L33)
+Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L33)
 
 <a id="addlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -102,7 +102,7 @@ public void AddLogger(ILogger logger)
 
 Implements: [`IConsumerBuilder.AddLogger`](../PenguinConverters.Syntra.Core.Target/IConsumerBuilder.md#addlogger-microsoft-extensions-logging-ilogger)
 
-Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L36)
+Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L36)
 
 <a id="addmetadata-system-byte"></a>
 
@@ -122,7 +122,7 @@ public void AddMetadata(byte[]? metadata)
 
 Implements: [`IConsumerBuilder.AddMetadata`](../PenguinConverters.Syntra.Core.Target/IConsumerBuilder.md#addmetadata-system-byte)
 
-Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L28)
+Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L28)
 
 <a id="build"></a>
 
@@ -138,4 +138,4 @@ public IConsumer Build()
 
 Implements: [`IConsumerBuilder.Build`](../PenguinConverters.Syntra.Core.Target/IConsumerBuilder.md#build)
 
-Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L44)
+Source: [Consumer.SchemaDesigner/ConsumerBuilder.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/ConsumerBuilder.cs#L44)

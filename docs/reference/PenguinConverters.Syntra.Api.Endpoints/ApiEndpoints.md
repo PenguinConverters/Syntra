@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Endpoints](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Endpoints/ApiEndpoints.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ApiEndpoints.cs#L6)
+Source: [Api/Endpoints/ApiEndpoints.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ApiEndpoints.cs#L6)
 
 Maps the addresses of the API to their handlers.
 
@@ -31,7 +31,7 @@ public const string CallerPolicy = "SyntraCaller"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Endpoints/ApiEndpoints.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ApiEndpoints.cs#L18)
+Source: [Api/Endpoints/ApiEndpoints.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ApiEndpoints.cs#L18)
 
 <a id="root"></a>
 
@@ -45,7 +45,7 @@ public const string Root = "api"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Endpoints/ApiEndpoints.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ApiEndpoints.cs#L13)
+Source: [Api/Endpoints/ApiEndpoints.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ApiEndpoints.cs#L13)
 
 ## Methods
 
@@ -75,4 +75,4 @@ public static RouteGroupBuilder MapSyntraApi(this IEndpointRouteBuilder endpoint
 
 A `GET` reaches a table, a view or a table-valued function, and never a stored procedure. `POST`, `PATCH`, `PUT` and `DELETE` reach a stored procedure, and nothing else.
 
-Source: [Api/Endpoints/ApiEndpoints.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ApiEndpoints.cs#L43)
+Source: [Api/Endpoints/ApiEndpoints.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ApiEndpoints.cs#L43)

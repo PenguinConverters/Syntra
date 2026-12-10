@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Infoblox](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Infoblox](../assemblies/PenguinConverters.Syntra.Provider.Infoblox.md)  
-Source: [Provider.Infoblox/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/ProviderBuilder.cs#L6)
+Source: [Provider.Infoblox/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/ProviderBuilder.cs#L6)
 
 Builds an Infoblox [`Provider`](Provider.md).
 
@@ -33,4 +33,4 @@ protected override Provider CreateProvider()
 
 Overrides: [`ProviderBuilder.CreateProvider`](../PenguinConverters.Syntra.Provider.RESTful/ProviderBuilder.md#createprovider)
 
-Source: [Provider.Infoblox/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/ProviderBuilder.cs#L11)
+Source: [Provider.Infoblox/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/ProviderBuilder.cs#L11)

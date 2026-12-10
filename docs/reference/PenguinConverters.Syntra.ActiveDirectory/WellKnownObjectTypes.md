@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/WellKnownObjectTypes.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/WellKnownObjectTypes.cs#L20)
+Source: [ActiveDirectory/WellKnownObjectTypes.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/WellKnownObjectTypes.cs#L20)
 
 Names the GUIDs an access control entry limits its rights by when the directory itself does not: the `schemaIDGUID` of the classes and attributes of the base schema an access control list commonly names, by LDAP display name, and the `rightsGuid` of every extended right, property set and validated write Windows Server defines, by common name.
 
@@ -34,7 +34,7 @@ public static IReadOnlyDictionary<Guid, string> Names { get; }
 
 **Type:** [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[Guid](https://learn.microsoft.com/dotnet/api/system.guid "System.Guid"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [ActiveDirectory/WellKnownObjectTypes.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/WellKnownObjectTypes.cs#L182)
+Source: [ActiveDirectory/WellKnownObjectTypes.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/WellKnownObjectTypes.cs#L182)
 
 ## Methods
 
@@ -61,4 +61,4 @@ public static bool TryGetName(Guid objectType, out string? name)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the GUID is well known.
 
-Source: [ActiveDirectory/WellKnownObjectTypes.cs line 195](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/WellKnownObjectTypes.cs#L195)
+Source: [ActiveDirectory/WellKnownObjectTypes.cs line 195](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/WellKnownObjectTypes.cs#L195)

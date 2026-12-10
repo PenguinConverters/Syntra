@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L9)
+Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L9)
 
 Reads the TLS cipher suite plugin output: the suites a host offers, grouped under the protocol version each was offered on.
 
@@ -31,7 +31,7 @@ public const string Protocol = "TCP"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L21)
+Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L21)
 
 <a id="versionmarker"></a>
 
@@ -45,7 +45,7 @@ public const string VersionMarker = "SSL Version : "
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L16)
+Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L16)
 
 ## Methods
 
@@ -72,4 +72,4 @@ public static List<CipherSuite> Parse(string? output, NessusPlugin? plugin = nul
 
 **Returns:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[CipherSuite](CipherSuite.md "PenguinConverters.Syntra.Provider.Tenable.Nessus.CipherSuite")&gt; - One record per suite per protocol version.
 
-Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L33)
+Source: [Provider.Tenable/Nessus/TransportLayerSecurityParser.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/TransportLayerSecurityParser.cs#L33)

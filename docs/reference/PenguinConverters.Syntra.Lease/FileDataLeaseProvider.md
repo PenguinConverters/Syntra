@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Lease](README.md)  
 Assembly: [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md)  
-Source: [Lease/FileDataLeaseProvider.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/FileDataLeaseProvider.cs#L8)
+Source: [Lease/FileDataLeaseProvider.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/FileDataLeaseProvider.cs#L8)
 
 Holds the data of a synchronization in a file of a local folder, `<configuration-file-name>.data`. The file is opened exclusively for the length of the run, so the file itself is the lock: no other run, and no other process, can read or change it until the lease is released.
 
@@ -35,7 +35,7 @@ public FileDataLeaseProvider(string folder)
 |---|---|---|
 | `folder` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The absolute folder the data files are kept in. |
 
-Source: [Lease/FileDataLeaseProvider.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/FileDataLeaseProvider.cs#L31)
+Source: [Lease/FileDataLeaseProvider.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/FileDataLeaseProvider.cs#L31)
 
 ## Fields
 
@@ -55,7 +55,7 @@ public const string DataExtension = ".data"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/FileDataLeaseProvider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/FileDataLeaseProvider.cs#L15)
+Source: [Lease/FileDataLeaseProvider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/FileDataLeaseProvider.cs#L15)
 
 ## Methods
 
@@ -84,7 +84,7 @@ public string Describe(DataKey key)
 
 Implements: [`IDataLeaseProvider.Describe`](IDataLeaseProvider.md#describe-penguinconverters-syntra-lease-datakey)
 
-Source: [Lease/FileDataLeaseProvider.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/FileDataLeaseProvider.cs#L89)
+Source: [Lease/FileDataLeaseProvider.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/FileDataLeaseProvider.cs#L89)
 
 <a id="tryacquireasync-penguinconverters-syntra-lease-datakey-system-threading-cancellationtoken"></a>
 
@@ -107,4 +107,4 @@ public Task<IDataLease?> TryAcquireAsync(DataKey key, CancellationToken cancella
 
 Implements: [`IDataLeaseProvider.TryAcquireAsync`](IDataLeaseProvider.md#tryacquireasync-penguinconverters-syntra-lease-datakey-system-threading-cancellationtoken)
 
-Source: [Lease/FileDataLeaseProvider.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/FileDataLeaseProvider.cs#L48)
+Source: [Lease/FileDataLeaseProvider.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/FileDataLeaseProvider.cs#L48)

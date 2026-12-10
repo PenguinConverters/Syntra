@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/ProviderBuilder.cs#L6)
+Source: [Provider.Tenable/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/ProviderBuilder.cs#L6)
 
 Builds a Tenable [`Provider`](Provider.md).
 
@@ -33,4 +33,4 @@ protected override Provider CreateProvider()
 
 Overrides: [`ProviderBuilder.CreateProvider`](../PenguinConverters.Syntra.Provider.RESTful/ProviderBuilder.md#createprovider)
 
-Source: [Provider.Tenable/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/ProviderBuilder.cs#L11)
+Source: [Provider.Tenable/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/ProviderBuilder.cs#L11)

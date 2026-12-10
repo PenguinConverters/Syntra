@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.ActiveDirectory](../assemblies/PenguinConverters.Syntra.Consumer.ActiveDirectory.md)  
-Source: [Consumer.ActiveDirectory/Consumer.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Consumer.cs#L32)
+Source: [Consumer.ActiveDirectory/Consumer.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Consumer.cs#L32)
 
 Active Directory consumer that writes source entities to the directory via LDAP.
 
@@ -35,7 +35,7 @@ public const string DistinguishedNameAttribute = "distinguishedName"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.ActiveDirectory/Consumer.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Consumer.cs#L39)
+Source: [Consumer.ActiveDirectory/Consumer.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Consumer.cs#L39)
 
 ## Methods
 
@@ -60,7 +60,7 @@ public ValueTask DisposeAsync()
 
 Implements: [`IAsyncDisposable.DisposeAsync`](https://learn.microsoft.com/dotnet/api/system.iasyncdisposable.disposeasync)
 
-Source: [Consumer.ActiveDirectory/Consumer.cs line 233](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Consumer.cs#L233)
+Source: [Consumer.ActiveDirectory/Consumer.cs line 233](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Consumer.cs#L233)
 
 <a id="finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -83,7 +83,7 @@ public override Task FinalizeAsync(IProvider provider, CancellationToken cancell
 
 Overrides: [`Consumer.FinalizeAsync`](../PenguinConverters.Syntra.Core.Target/Consumer.md#finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Consumer.ActiveDirectory/Consumer.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Consumer.cs#L182)
+Source: [Consumer.ActiveDirectory/Consumer.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Consumer.cs#L182)
 
 <a id="synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -106,7 +106,7 @@ public override Task SynchronizeAsync(IProvider provider, CancellationToken canc
 
 Overrides: [`Consumer.SynchronizeAsync`](../PenguinConverters.Syntra.Core.Target/Consumer.md#synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Consumer.ActiveDirectory/Consumer.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Consumer.cs#L106)
+Source: [Consumer.ActiveDirectory/Consumer.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Consumer.cs#L106)
 
 <a id="updateentityasync-penguinconverters-syntra-core-entities-ientity-system-threading-cancellationtoken"></a>
 
@@ -133,4 +133,4 @@ Implements: [`ISynchronizable.UpdateEntityAsync`](../PenguinConverters.Syntra.Co
 
 A failure of the directory to accept the write is logged and recorded on [`Consumer.HadErrors`](../PenguinConverters.Syntra.Core.Target/Consumer.md#haderrors); the remaining entities are still processed.
 
-Source: [Consumer.ActiveDirectory/Consumer.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.ActiveDirectory/Consumer.cs#L161)
+Source: [Consumer.ActiveDirectory/Consumer.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.ActiveDirectory/Consumer.cs#L161)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Security/DirectoryRights.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/DirectoryRights.cs#L8)
+Source: [ActiveDirectory/Security/DirectoryRights.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/DirectoryRights.cs#L8)
 
 The access rights an access control entry of an Active Directory object grants or denies, as the bits of its access mask.
 

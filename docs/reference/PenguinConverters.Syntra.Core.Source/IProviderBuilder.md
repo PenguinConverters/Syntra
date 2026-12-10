@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Source/IProviderBuilder.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/IProviderBuilder.cs#L10)
+Source: [Core/Source/IProviderBuilder.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/IProviderBuilder.cs#L10)
 
 Builds an [`IProvider`](IProvider.md) instance with the required dependencies. Each connector assembly implements this interface to provide its own builder.
 
@@ -39,7 +39,7 @@ void AddConfiguration(byte[] configuration)
 |---|---|---|
 | `configuration` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] | The serialized configuration bytes (JSON or YAML). |
 
-Source: [Core/Source/IProviderBuilder.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/IProviderBuilder.cs#L18)
+Source: [Core/Source/IProviderBuilder.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/IProviderBuilder.cs#L18)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -57,7 +57,7 @@ void AddDecryptor(Decryptor decryptor)
 |---|---|---|
 | `decryptor` | [Decryptor](../PenguinConverters.Keyra/Decryptor.md "PenguinConverters.Keyra.Decryptor") | The decryptor holding the vault key. It is owned by the caller and outlives the provider, so the provider must not dispose it. |
 
-Source: [Core/Source/IProviderBuilder.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/IProviderBuilder.cs#L45)
+Source: [Core/Source/IProviderBuilder.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/IProviderBuilder.cs#L45)
 
 <a id="adddeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -75,7 +75,7 @@ void AddDeserializer(Func<byte[], Type, object> deserializer)
 |---|---|---|
 | `deserializer` | [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[], [Type](https://learn.microsoft.com/dotnet/api/system.type "System.Type"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")&gt; | A function that deserializes a byte array to an object of the specified type. |
 
-Source: [Core/Source/IProviderBuilder.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/IProviderBuilder.cs#L30)
+Source: [Core/Source/IProviderBuilder.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/IProviderBuilder.cs#L30)
 
 <a id="addlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -93,7 +93,7 @@ void AddLogger(ILogger logger)
 |---|---|---|
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger") | The logger to use. |
 
-Source: [Core/Source/IProviderBuilder.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/IProviderBuilder.cs#L36)
+Source: [Core/Source/IProviderBuilder.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/IProviderBuilder.cs#L36)
 
 <a id="addmetadata-system-byte"></a>
 
@@ -111,7 +111,7 @@ void AddMetadata(byte[]? metadata)
 |---|---|---|
 | `metadata` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]? | The metadata bytes from the previous sync, or `null` for full sync. |
 
-Source: [Core/Source/IProviderBuilder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/IProviderBuilder.cs#L24)
+Source: [Core/Source/IProviderBuilder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/IProviderBuilder.cs#L24)
 
 <a id="build"></a>
 
@@ -125,4 +125,4 @@ IProvider Build()
 
 **Returns:** [IProvider](IProvider.md "PenguinConverters.Syntra.Core.Source.IProvider") - A fully configured provider ready for use.
 
-Source: [Core/Source/IProviderBuilder.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/IProviderBuilder.cs#L51)
+Source: [Core/Source/IProviderBuilder.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/IProviderBuilder.cs#L51)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Logging.File](README.md)  
 Assembly: [PenguinConverters.Syntra.Logging.File](../assemblies/PenguinConverters.Syntra.Logging.File.md)  
-Source: [Logging.File/FileLoggerExtensions.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerExtensions.cs#L9)
+Source: [Logging.File/FileLoggerExtensions.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerExtensions.cs#L9)
 
 Adds the file logger to a logging builder.
 
@@ -38,7 +38,7 @@ public static ILoggingBuilder AddFileLogger(this ILoggingBuilder builder)
 
 **Returns:** [ILoggingBuilder](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.iloggingbuilder "Microsoft.Extensions.Logging.ILoggingBuilder") - The logging builder, for chaining.
 
-Source: [Logging.File/FileLoggerExtensions.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerExtensions.cs#L18)
+Source: [Logging.File/FileLoggerExtensions.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerExtensions.cs#L18)
 
 <a id="addfilelogger-microsoft-extensions-logging-iloggingbuilder-microsoft-extensions-configuration-iconfiguration"></a>
 
@@ -59,7 +59,7 @@ public static ILoggingBuilder AddFileLogger(this ILoggingBuilder builder, IConfi
 
 **Returns:** [ILoggingBuilder](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.iloggingbuilder "Microsoft.Extensions.Logging.ILoggingBuilder") - The logging builder, for chaining.
 
-Source: [Logging.File/FileLoggerExtensions.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerExtensions.cs#L44)
+Source: [Logging.File/FileLoggerExtensions.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerExtensions.cs#L44)
 
 <a id="addfilelogger-microsoft-extensions-logging-iloggingbuilder-system-action-penguinconverters-syntra-logging-file-fileloggeroptions"></a>
 
@@ -80,4 +80,4 @@ public static ILoggingBuilder AddFileLogger(this ILoggingBuilder builder, Action
 
 **Returns:** [ILoggingBuilder](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.iloggingbuilder "Microsoft.Extensions.Logging.ILoggingBuilder") - The logging builder, for chaining.
 
-Source: [Logging.File/FileLoggerExtensions.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerExtensions.cs#L29)
+Source: [Logging.File/FileLoggerExtensions.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerExtensions.cs#L29)

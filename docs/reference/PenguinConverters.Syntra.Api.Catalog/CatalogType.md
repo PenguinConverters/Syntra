@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/CatalogType.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L9)
+Source: [Api/Catalog/CatalogType.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L9)
 
 The data type of a column or parameter as the database catalog declares it.
 
@@ -37,7 +37,7 @@ public CatalogType(string? typeName, int maxLengthBytes, byte precision, byte sc
 | `precision` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte") | Precision of a numeric or temporal type. |
 | `scale` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte") | Scale of a numeric or temporal type. |
 
-Source: [Api/Catalog/CatalogType.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L20)
+Source: [Api/Catalog/CatalogType.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L20)
 
 ## Properties
 
@@ -66,7 +66,7 @@ public SqlDbType DbType { get; }
 
 **Type:** [SqlDbType](https://learn.microsoft.com/dotnet/api/system.data.sqldbtype "System.Data.SqlDbType")
 
-Source: [Api/Catalog/CatalogType.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L49)
+Source: [Api/Catalog/CatalogType.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L49)
 
 <a id="edmkind"></a>
 
@@ -80,7 +80,7 @@ public EdmPrimitiveTypeKind EdmKind { get; }
 
 **Type:** [EdmPrimitiveTypeKind](https://learn.microsoft.com/dotnet/api/microsoft.odata.edm.edmprimitivetypekind "Microsoft.OData.Edm.EdmPrimitiveTypeKind")
 
-Source: [Api/Catalog/CatalogType.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L54)
+Source: [Api/Catalog/CatalogType.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L54)
 
 <a id="issortable"></a>
 
@@ -94,7 +94,7 @@ public bool IsSortable { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogType.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L92)
+Source: [Api/Catalog/CatalogType.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L92)
 
 <a id="issupported"></a>
 
@@ -108,7 +108,7 @@ public bool IsSupported { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogType.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L59)
+Source: [Api/Catalog/CatalogType.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L59)
 
 <a id="istext"></a>
 
@@ -122,7 +122,7 @@ public bool IsText { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogType.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L80)
+Source: [Api/Catalog/CatalogType.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L80)
 
 <a id="isunicode"></a>
 
@@ -136,7 +136,7 @@ public bool IsUnicode { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogType.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L86)
+Source: [Api/Catalog/CatalogType.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L86)
 
 <a id="maxlength"></a>
 
@@ -150,7 +150,7 @@ public int MaxLength { get; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Catalog/CatalogType.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L65)
+Source: [Api/Catalog/CatalogType.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L65)
 
 <a id="precision"></a>
 
@@ -164,7 +164,7 @@ public byte Precision { get; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")
 
-Source: [Api/Catalog/CatalogType.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L70)
+Source: [Api/Catalog/CatalogType.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L70)
 
 <a id="scale"></a>
 
@@ -178,7 +178,7 @@ public byte Scale { get; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")
 
-Source: [Api/Catalog/CatalogType.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L75)
+Source: [Api/Catalog/CatalogType.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L75)
 
 <a id="typename"></a>
 
@@ -192,4 +192,4 @@ public string TypeName { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/CatalogType.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogType.cs#L44)
+Source: [Api/Catalog/CatalogType.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogType.cs#L44)

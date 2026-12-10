@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.EntraID.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.EntraID](../assemblies/PenguinConverters.Syntra.Provider.EntraID.md)  
-Source: [Provider.EntraID/Source/Configuration.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L16)
+Source: [Provider.EntraID/Source/Configuration.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L16)
 
 Configuration settings for the Entra ID (Azure AD) source provider. Defines Microsoft Graph API connection parameters, the OData query to issue, and the levels below it whose objects are streamed instead of the objects themselves.
 
@@ -38,7 +38,7 @@ public const string DefaultBaseUrl = "https://graph.microsoft.com/v1.0"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/Source/Configuration.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L23)
+Source: [Provider.EntraID/Source/Configuration.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L23)
 
 <a id="defaultendpoint"></a>
 
@@ -52,7 +52,7 @@ public const string DefaultEndPoint = "directoryObjects"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/Source/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L28)
+Source: [Provider.EntraID/Source/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L28)
 
 <a id="defaultmaxdegreeofparallelism"></a>
 
@@ -66,7 +66,7 @@ public const int DefaultMaxDegreeOfParallelism = 5
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.EntraID/Source/Configuration.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L43)
+Source: [Provider.EntraID/Source/Configuration.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L43)
 
 <a id="defaultreadretrydelayseconds"></a>
 
@@ -80,7 +80,7 @@ public const int DefaultReadRetryDelaySeconds = 5
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.EntraID/Source/Configuration.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L38)
+Source: [Provider.EntraID/Source/Configuration.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L38)
 
 <a id="defaultreadretrymaxcount"></a>
 
@@ -94,7 +94,7 @@ public const int DefaultReadRetryMaxCount = 1
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.EntraID/Source/Configuration.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L33)
+Source: [Provider.EntraID/Source/Configuration.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L33)
 
 ## Properties
 
@@ -133,7 +133,7 @@ public string BaseUrl { get; set; }
 
 https://graph.microsoft.com/beta
 
-Source: [Provider.EntraID/Source/Configuration.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L55)
+Source: [Provider.EntraID/Source/Configuration.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L55)
 
 <a id="children"></a>
 
@@ -155,7 +155,7 @@ A child is either requested - [`Configuration.EndPoint`](#endpoint) names its ad
 
 \[ { EndPoint: "groups/&lt;%id%&gt;/members", Property: members } \]
 
-Source: [Provider.EntraID/Source/Configuration.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L119)
+Source: [Provider.EntraID/Source/Configuration.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L119)
 
 <a id="clientid"></a>
 
@@ -173,7 +173,7 @@ public string? ClientId { get; set; }
 
 "00000000-0000-0000-0000-000000000000"
 
-Source: [Provider.EntraID/Source/Configuration.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L69)
+Source: [Provider.EntraID/Source/Configuration.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L69)
 
 <a id="clientsecret"></a>
 
@@ -191,7 +191,7 @@ public Secret? ClientSecret { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.EntraID/Source/Configuration.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L76)
+Source: [Provider.EntraID/Source/Configuration.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L76)
 
 <a id="delta"></a>
 
@@ -209,7 +209,7 @@ public bool Delta { get; set; }
 
 true
 
-Source: [Provider.EntraID/Source/Configuration.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L93)
+Source: [Provider.EntraID/Source/Configuration.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L93)
 
 <a id="endpoint"></a>
 
@@ -227,7 +227,7 @@ public string? EndPoint { get; set; }
 
 users
 
-Source: [Provider.EntraID/Source/Configuration.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L84)
+Source: [Provider.EntraID/Source/Configuration.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L84)
 
 <a id="httpheaders"></a>
 
@@ -245,7 +245,7 @@ public SortedList<string, string>? HttpHeaders { get; set; }
 
 { ConsistencyLevel: eventual }
 
-Source: [Provider.EntraID/Source/Configuration.cs line 159](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L159)
+Source: [Provider.EntraID/Source/Configuration.cs line 159](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L159)
 
 <a id="maxdegreeofparallelism"></a>
 
@@ -263,7 +263,7 @@ public int MaxDegreeOfParallelism { get; set; }
 
 8
 
-Source: [Provider.EntraID/Source/Configuration.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L182)
+Source: [Provider.EntraID/Source/Configuration.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L182)
 
 <a id="parameters"></a>
 
@@ -281,7 +281,7 @@ public SortedList<string, object>? Parameters { get; set; }
 
 { $filter: "accountEnabled eq true", $count: true }
 
-Source: [Provider.EntraID/Source/Configuration.cs line 152](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L152)
+Source: [Provider.EntraID/Source/Configuration.cs line 152](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L152)
 
 <a id="properties"></a>
 
@@ -303,7 +303,7 @@ A value written as `<%property%>` is that property of the object, a value the le
 
 { EntraUserTenantId: "&lt;%Source:TenantId%&gt;", groupId: "&lt;%id%&gt;" }
 
-Source: [Provider.EntraID/Source/Configuration.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L106)
+Source: [Provider.EntraID/Source/Configuration.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L106)
 
 <a id="propertiestoignore"></a>
 
@@ -321,7 +321,7 @@ public string[]? PropertiesToIgnore { get; set; }
 
 \[ signInActivity, onPremisesExtensionAttributes \]
 
-Source: [Provider.EntraID/Source/Configuration.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L145)
+Source: [Provider.EntraID/Source/Configuration.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L145)
 
 <a id="propertiestoload"></a>
 
@@ -339,7 +339,7 @@ public string[]? PropertiesToLoad { get; set; }
 
 \[ id, displayName, mail \]
 
-Source: [Provider.EntraID/Source/Configuration.cs line 137](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L137)
+Source: [Provider.EntraID/Source/Configuration.cs line 137](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L137)
 
 <a id="property"></a>
 
@@ -357,7 +357,7 @@ public string? Property { get; set; }
 
 members@delta
 
-Source: [Provider.EntraID/Source/Configuration.cs line 127](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L127)
+Source: [Provider.EntraID/Source/Configuration.cs line 127](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L127)
 
 <a id="readretrydelayseconds"></a>
 
@@ -375,7 +375,7 @@ public int ReadRetryDelaySeconds { get; set; }
 
 10
 
-Source: [Provider.EntraID/Source/Configuration.cs line 175](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L175)
+Source: [Provider.EntraID/Source/Configuration.cs line 175](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L175)
 
 <a id="readretrymaxcount"></a>
 
@@ -393,7 +393,7 @@ public int ReadRetryMaxCount { get; set; }
 
 3
 
-Source: [Provider.EntraID/Source/Configuration.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L167)
+Source: [Provider.EntraID/Source/Configuration.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L167)
 
 <a id="tenantid"></a>
 
@@ -411,7 +411,7 @@ public string? TenantId { get; set; }
 
 "00000000-0000-0000-0000-000000000000"
 
-Source: [Provider.EntraID/Source/Configuration.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L61)
+Source: [Provider.EntraID/Source/Configuration.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L61)
 
 ## Methods
 
@@ -437,4 +437,4 @@ public void AddParameter(string key, object value, bool overwrite = true)
 | `value` | [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object") | The parameter value. |
 | `overwrite` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | `true` to replace a value already configured under `key`; `false` to leave the configured value in place. Defaults to `true`. |
 
-Source: [Provider.EntraID/Source/Configuration.cs line 197](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Source/Configuration.cs#L197)
+Source: [Provider.EntraID/Source/Configuration.cs line 197](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Source/Configuration.cs#L197)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Endpoints](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Endpoints/OpenApiFormat.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/OpenApiFormat.cs#L10)
+Source: [Api/Endpoints/OpenApiFormat.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/OpenApiFormat.cs#L10)
 
 A format the OpenAPI description is written in, with its file extension and its media type, and the choice of a format from the `Accept` header of a request.
 
@@ -31,7 +31,7 @@ public static readonly OpenApiFormat Json
 
 **Type:** [OpenApiFormat](OpenApiFormat.md "PenguinConverters.Syntra.Api.Endpoints.OpenApiFormat")
 
-Source: [Api/Endpoints/OpenApiFormat.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/OpenApiFormat.cs#L17)
+Source: [Api/Endpoints/OpenApiFormat.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/OpenApiFormat.cs#L17)
 
 <a id="yaml"></a>
 
@@ -45,7 +45,7 @@ public static readonly OpenApiFormat Yaml
 
 **Type:** [OpenApiFormat](OpenApiFormat.md "PenguinConverters.Syntra.Api.Endpoints.OpenApiFormat")
 
-Source: [Api/Endpoints/OpenApiFormat.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/OpenApiFormat.cs#L22)
+Source: [Api/Endpoints/OpenApiFormat.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/OpenApiFormat.cs#L22)
 
 ## Properties
 
@@ -66,7 +66,7 @@ public string ContentType { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Endpoints/OpenApiFormat.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/OpenApiFormat.cs#L64)
+Source: [Api/Endpoints/OpenApiFormat.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/OpenApiFormat.cs#L64)
 
 <a id="extension"></a>
 
@@ -80,7 +80,7 @@ public string Extension { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Endpoints/OpenApiFormat.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/OpenApiFormat.cs#L59)
+Source: [Api/Endpoints/OpenApiFormat.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/OpenApiFormat.cs#L59)
 
 ## Methods
 
@@ -107,7 +107,7 @@ public static OpenApiFormat? FromExtension(string extension)
 
 **Returns:** [OpenApiFormat](OpenApiFormat.md "PenguinConverters.Syntra.Api.Endpoints.OpenApiFormat")? - The format, or `null` when no format has the extension.
 
-Source: [Api/Endpoints/OpenApiFormat.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/OpenApiFormat.cs#L141)
+Source: [Api/Endpoints/OpenApiFormat.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/OpenApiFormat.cs#L141)
 
 <a id="negotiate-microsoft-extensions-primitives-stringvalues"></a>
 
@@ -137,4 +137,4 @@ public static OpenApiFormat Negotiate(StringValues accept)
 
 JSON is served as `application/json`; YAML as `application/yaml`, `application/x-yaml`, `text/yaml` or `text/x-yaml`. A served media type takes the quality of the most specific media range that covers it, so `application/json;q=0, */*` selects YAML. Parameters of a media range other than its quality are ignored. `*/*` and `application/*` select JSON, `text/*` selects YAML.
 
-Source: [Api/Endpoints/OpenApiFormat.cs line 91](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/OpenApiFormat.cs#L91)
+Source: [Api/Endpoints/OpenApiFormat.cs line 91](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/OpenApiFormat.cs#L91)

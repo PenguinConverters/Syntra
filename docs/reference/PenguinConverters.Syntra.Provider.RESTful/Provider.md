@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Provider.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L51)
+Source: [Provider.RESTful/Provider.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L51)
 
 A source provider for a RESTful HTTP API, driven entirely by configuration.
 
@@ -55,7 +55,7 @@ public Configuration? Configuration { get; set; }
 
 **Type:** [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration")?
 
-Source: [Provider.RESTful/Provider.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L92)
+Source: [Provider.RESTful/Provider.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L92)
 
 <a id="contentreader"></a>
 
@@ -69,7 +69,7 @@ public Func<Stream, Configuration, CancellationToken, IAsyncEnumerable<QuickDict
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-4 "System.Func<T1, T2, T3, TResult>")&lt;[Stream](https://learn.microsoft.com/dotnet/api/system.io.stream "System.IO.Stream"), [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken "System.Threading.CancellationToken"), [IAsyncEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1 "System.Collections.Generic.IAsyncEnumerable<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt;&gt;?
 
-Source: [Provider.RESTful/Provider.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L156)
+Source: [Provider.RESTful/Provider.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L156)
 
 <a id="endpointresolver"></a>
 
@@ -83,7 +83,7 @@ public Func<Configuration, string, CancellationToken, ValueTask<string>>? EndPoi
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-4 "System.Func<T1, T2, T3, TResult>")&lt;[Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken "System.Threading.CancellationToken"), [ValueTask](https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1 "System.Threading.Tasks.ValueTask<TResult>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;&gt;?
 
-Source: [Provider.RESTful/Provider.cs line 163](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L163)
+Source: [Provider.RESTful/Provider.cs line 163](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L163)
 
 <a id="entrytransform"></a>
 
@@ -97,7 +97,7 @@ public Func<QuickDictionary, Configuration, QuickDictionary?>? EntryTransform { 
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary"), [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")?&gt;?
 
-Source: [Provider.RESTful/Provider.cs line 138](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L138)
+Source: [Provider.RESTful/Provider.cs line 138](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L138)
 
 <a id="identityselector"></a>
 
@@ -111,7 +111,7 @@ public Func<QuickDictionary, Configuration, string?>? IdentitySelector { get; se
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary"), [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?&gt;?
 
-Source: [Provider.RESTful/Provider.cs line 150](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L150)
+Source: [Provider.RESTful/Provider.cs line 150](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L150)
 
 <a id="readscontent"></a>
 
@@ -125,7 +125,7 @@ protected virtual bool ReadsContent { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Provider.RESTful/Provider.cs line 170](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L170)
+Source: [Provider.RESTful/Provider.cs line 170](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L170)
 
 <a id="restclient"></a>
 
@@ -139,7 +139,7 @@ public RestClient? RestClient { get; set; }
 
 **Type:** [RestClient](../PenguinConverters.Syntra.Provider.RESTful.Source/RestClient.md "PenguinConverters.Syntra.Provider.RESTful.Source.RestClient")?
 
-Source: [Provider.RESTful/Provider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L105)
+Source: [Provider.RESTful/Provider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L105)
 
 <a id="sourcesettings"></a>
 
@@ -155,7 +155,7 @@ protected override object? SourceSettings { get; }
 
 Overrides: [`Provider.SourceSettings`](../PenguinConverters.Syntra.Core.Source/Provider.md#sourcesettings)
 
-Source: [Provider.RESTful/Provider.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L99)
+Source: [Provider.RESTful/Provider.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L99)
 
 <a id="state"></a>
 
@@ -169,7 +169,7 @@ public State State { get; set; }
 
 **Type:** [State](../PenguinConverters.Syntra.Provider.RESTful.Settings/State.md "PenguinConverters.Syntra.Provider.RESTful.Settings.State")
 
-Source: [Provider.RESTful/Provider.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L114)
+Source: [Provider.RESTful/Provider.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L114)
 
 <a id="stateselector"></a>
 
@@ -183,7 +183,7 @@ public Func<QuickDictionary, Configuration, EntityState>? StateSelector { get; s
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary"), [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [EntityState](../PenguinConverters.Syntra.Core.Entities/EntityState.md "PenguinConverters.Syntra.Core.Entities.EntityState")&gt;?
 
-Source: [Provider.RESTful/Provider.cs line 144](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L144)
+Source: [Provider.RESTful/Provider.cs line 144](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L144)
 
 <a id="valuehandler"></a>
 
@@ -197,7 +197,7 @@ public Func<string, object?, object?>? ValueHandler { get; set; }
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?, [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt;?
 
-Source: [Provider.RESTful/Provider.cs line 132](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L132)
+Source: [Provider.RESTful/Provider.cs line 132](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L132)
 
 <a id="valuehandlers"></a>
 
@@ -211,7 +211,7 @@ public IDictionary<string, Func<object?, object?>> ValueHandlers { get; }
 
 **Type:** [IDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2 "System.Collections.Generic.IDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?, [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt;&gt;
 
-Source: [Provider.RESTful/Provider.cs line 126](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L126)
+Source: [Provider.RESTful/Provider.cs line 126](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L126)
 
 ## Methods
 
@@ -253,7 +253,7 @@ public Provider AddValueHandler(string propertyName, Func<object?, object?> hand
 
 **Returns:** [Provider](Provider.md "PenguinConverters.Syntra.Provider.RESTful.Provider") - This provider, so that registrations chain.
 
-Source: [Provider.RESTful/Provider.cs line 326](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L326)
+Source: [Provider.RESTful/Provider.cs line 326](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L326)
 
 <a id="applyconfiguration"></a>
 
@@ -271,7 +271,7 @@ public void ApplyConfiguration()
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when deserialization fails. |
 
-Source: [Provider.RESTful/Provider.cs line 282](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L282)
+Source: [Provider.RESTful/Provider.cs line 282](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L282)
 
 <a id="dispose"></a>
 
@@ -285,7 +285,7 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Provider.RESTful/Provider.cs line 1334](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L1334)
+Source: [Provider.RESTful/Provider.cs line 1334](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L1334)
 
 <a id="dispose-system-boolean"></a>
 
@@ -303,7 +303,7 @@ protected virtual void Dispose(bool disposing)
 |---|---|---|
 | `disposing` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | `true` when called from [`Provider.Dispose`](#dispose); `false` from a finalizer. |
 
-Source: [Provider.RESTful/Provider.cs line 1346](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L1346)
+Source: [Provider.RESTful/Provider.cs line 1346](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L1346)
 
 <a id="initializestate"></a>
 
@@ -315,7 +315,7 @@ Initializes the watermark from the raw metadata bytes.
 public void InitializeState()
 ```
 
-Source: [Provider.RESTful/Provider.cs line 297](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L297)
+Source: [Provider.RESTful/Provider.cs line 297](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L297)
 
 <a id="prepareconfiguration-penguinconverters-syntra-provider-restful-source-configuration-system-string-system-nullable-system-datetime"></a>
 
@@ -335,7 +335,7 @@ protected virtual void PrepareConfiguration(Configuration configuration, string[
 | `properties` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")[] | The property names the consumer asked for. |
 | `offset` | [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")? | The watermark this run resumes from, or `null` for a full pass. |
 
-Source: [Provider.RESTful/Provider.cs line 353](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L353)
+Source: [Provider.RESTful/Provider.cs line 353](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L353)
 
 <a id="readconfiguration"></a>
 
@@ -349,7 +349,7 @@ protected virtual Configuration? ReadConfiguration()
 
 **Returns:** [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration")? - The configuration, or `null` when none could be deserialized.
 
-Source: [Provider.RESTful/Provider.cs line 341](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L341)
+Source: [Provider.RESTful/Provider.cs line 341](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L341)
 
 <a id="readcontent-system-io-stream-penguinconverters-syntra-provider-restful-source-configuration-system-threading-cancellationtoken"></a>
 
@@ -371,7 +371,7 @@ protected virtual IAsyncEnumerable<QuickDictionary> ReadContent(Stream content, 
 
 **Returns:** [IAsyncEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1 "System.Collections.Generic.IAsyncEnumerable<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt; - One property bag per record.
 
-Source: [Provider.RESTful/Provider.cs line 486](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L486)
+Source: [Provider.RESTful/Provider.cs line 486](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L486)
 
 <a id="resolveconfiguredstate-penguinconverters-syntra-core-types-quickdictionary-penguinconverters-syntra-provider-restful-source-configuration"></a>
 
@@ -392,7 +392,7 @@ protected EntityState ResolveConfiguredState(QuickDictionary properties, Configu
 
 **Returns:** [EntityState](../PenguinConverters.Syntra.Core.Entities/EntityState.md "PenguinConverters.Syntra.Core.Entities.EntityState") - The state.
 
-Source: [Provider.RESTful/Provider.cs line 423](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L423)
+Source: [Provider.RESTful/Provider.cs line 423](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L423)
 
 <a id="resolveendpointasync-penguinconverters-syntra-provider-restful-source-configuration-system-string-system-threading-cancellationtoken"></a>
 
@@ -414,7 +414,7 @@ protected virtual ValueTask<string> ResolveEndPointAsync(Configuration configura
 
 **Returns:** [ValueTask](https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask-1 "System.Threading.Tasks.ValueTask<TResult>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt; - The endpoint to read.
 
-Source: [Provider.RESTful/Provider.cs line 469](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L469)
+Source: [Provider.RESTful/Provider.cs line 469](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L469)
 
 <a id="resolveidentity-penguinconverters-syntra-core-types-quickdictionary-penguinconverters-syntra-provider-restful-source-configuration"></a>
 
@@ -435,7 +435,7 @@ protected virtual string? ResolveIdentity(QuickDictionary properties, Configurat
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - The identity, or `null` when the record carries none.
 
-Source: [Provider.RESTful/Provider.cs line 447](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L447)
+Source: [Provider.RESTful/Provider.cs line 447](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L447)
 
 <a id="resolvestate-penguinconverters-syntra-core-types-quickdictionary-penguinconverters-syntra-provider-restful-source-configuration"></a>
 
@@ -456,7 +456,7 @@ protected virtual EntityState ResolveState(QuickDictionary properties, Configura
 
 **Returns:** [EntityState](../PenguinConverters.Syntra.Core.Entities/EntityState.md "PenguinConverters.Syntra.Core.Entities.EntityState") - The state.
 
-Source: [Provider.RESTful/Provider.cs line 408](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L408)
+Source: [Provider.RESTful/Provider.cs line 408](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L408)
 
 <a id="resolvevalue-system-string-system-object"></a>
 
@@ -477,7 +477,7 @@ protected virtual object? ResolveValue(string propertyName, object? value)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The value to store.
 
-Source: [Provider.RESTful/Provider.cs line 379](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L379)
+Source: [Provider.RESTful/Provider.cs line 379](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L379)
 
 <a id="retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken"></a>
 
@@ -500,7 +500,7 @@ public override IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Overrides: [`Provider.RetrieveAsync`](../PenguinConverters.Syntra.Core.Source/Provider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.RESTful/Provider.cs line 177](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L177)
+Source: [Provider.RESTful/Provider.cs line 177](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L177)
 
 <a id="transformentry-penguinconverters-syntra-core-types-quickdictionary-penguinconverters-syntra-provider-restful-source-configuration"></a>
 
@@ -521,7 +521,7 @@ protected virtual QuickDictionary? TransformEntry(QuickDictionary properties, Co
 
 **Returns:** [QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")? - The record to carry forward, or `null` to drop it.
 
-Source: [Provider.RESTful/Provider.cs line 397](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L397)
+Source: [Provider.RESTful/Provider.cs line 397](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L397)
 
 <a id="trydisclosesecret-penguinconverters-keyra-settings-secret-system-char"></a>
 
@@ -542,4 +542,4 @@ public bool TryDiscloseSecret(Secret? secret, out char[] plaintext)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` if the value was disclosed; otherwise, `false`.
 
-Source: [Provider.RESTful/Provider.cs line 315](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Provider.cs#L315)
+Source: [Provider.RESTful/Provider.cs line 315](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Provider.cs#L315)

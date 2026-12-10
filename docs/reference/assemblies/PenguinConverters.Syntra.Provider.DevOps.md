@@ -5,14 +5,14 @@
 | Property | Value |
 |---|---|
 | Identity | `PenguinConverters.Syntra.Provider.DevOps, Version=1.0.0.0, Culture=neutral, PublicKeyToken=504804aad4b43f9d` |
-| Version | 1.0.19.0 |
+| Version | 1.0.20.0 |
 | Kind | Library |
-| Source | [Provider.DevOps](https://github.com/PenguinConverters/Syntra/tree/1.0.19.0/Provider.DevOps) |
+| Source | [Provider.DevOps](https://github.com/PenguinConverters/Syntra/tree/1.0.20.0/Provider.DevOps) |
 
 ## References
 
 - [PenguinConverters.Keyra](PenguinConverters.Keyra.md) 3.5.1.2
-- [PenguinConverters.Syntra.Core](PenguinConverters.Syntra.Core.md) 1.0.19.0
+- [PenguinConverters.Syntra.Core](PenguinConverters.Syntra.Core.md) 1.0.20.0
 
 <details><summary>Other assemblies (6)</summary>
 

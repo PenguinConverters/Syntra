@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/RestClient.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestClient.cs#L21)
+Source: [Provider.RESTful/Source/RestClient.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestClient.cs#L21)
 
 Reads a REST collection page by page over an [`HttpClient`](https://learn.microsoft.com/dotnet/api/system.net.http.httpclient) carrying the Kiota middleware pipeline.
 
@@ -41,7 +41,7 @@ public RestClient(HttpClient httpClient, ILogger logger, IDisposable? owned = nu
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger") | The logger to use for diagnostic output. |
 | `owned` | [IDisposable](https://learn.microsoft.com/dotnet/api/system.idisposable "System.IDisposable")? | A further resource whose lifetime follows this client, such as the session the authentication provider holds open. Disposed after the client. |
 
-Source: [Provider.RESTful/Source/RestClient.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestClient.cs#L55)
+Source: [Provider.RESTful/Source/RestClient.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestClient.cs#L55)
 
 ## Methods
 
@@ -64,7 +64,7 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Provider.RESTful/Source/RestClient.cs line 458](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestClient.cs#L458)
+Source: [Provider.RESTful/Source/RestClient.cs line 458](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestClient.cs#L458)
 
 <a id="parseentries-system-string"></a>
 
@@ -84,7 +84,7 @@ public static List<QuickDictionary> ParseEntries(string? json)
 
 **Returns:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt; - One property bag per element.
 
-Source: [Provider.RESTful/Source/RestClient.cs line 166](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestClient.cs#L166)
+Source: [Provider.RESTful/Source/RestClient.cs line 166](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestClient.cs#L166)
 
 <a id="readasync-system-string-penguinconverters-syntra-provider-restful-source-configuration-system-func-system-io-stream-penguinconverters-syntra-provider-restful-source-configuration-system-threading-cancellationtoken-system-collections-generic-iasyncenumerable-penguinconverters-syntra-core-types-quickdictionary-system-threading-cancellationtoken"></a>
 
@@ -107,7 +107,7 @@ public IAsyncEnumerable<RestPage> ReadAsync(string requestUri, Configuration con
 
 **Returns:** [IAsyncEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1 "System.Collections.Generic.IAsyncEnumerable<T>")&lt;[RestPage](RestPage.md "PenguinConverters.Syntra.Provider.RESTful.Source.RestPage")&gt; - An asynchronous stream of pages.
 
-Source: [Provider.RESTful/Source/RestClient.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestClient.cs#L77)
+Source: [Provider.RESTful/Source/RestClient.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestClient.cs#L77)
 
 <a id="readproperties-system-text-json-jsonelement"></a>
 
@@ -131,4 +131,4 @@ public static QuickDictionary ReadProperties(JsonElement element)
 
 A nested object or array keeps its raw JSON text rather than being flattened. A relational consumer stores that text in a single column, and a provider re-parses it in place when a nested collection is configured against it.
 
-Source: [Provider.RESTful/Source/RestClient.cs line 193](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestClient.cs#L193)
+Source: [Provider.RESTful/Source/RestClient.cs line 193](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestClient.cs#L193)

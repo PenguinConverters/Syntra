@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L15)
+Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L15)
 
 Presents a token under a configurable scheme and header.
 
@@ -47,7 +47,7 @@ public TokenAuthenticationProvider(IAccessTokenProvider accessTokenProvider, str
 |---|---|
 | [ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception "System.ArgumentNullException") | Thrown when `accessTokenProvider` is `null`. |
 
-Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L36)
+Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L36)
 
 ## Methods
 
@@ -78,7 +78,7 @@ public Task AuthenticateRequestAsync(RequestInformation request, Dictionary<stri
 
 Implements: `IAuthenticationProvider.AuthenticateRequestAsync`
 
-Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L56)
+Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L56)
 
 <a id="dispose"></a>
 
@@ -92,4 +92,4 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L87)
+Source: [Provider.RESTful/Authentication/TokenAuthenticationProvider.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/TokenAuthenticationProvider.cs#L87)

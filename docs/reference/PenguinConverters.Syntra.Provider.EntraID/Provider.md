@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.EntraID](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.EntraID](../assemblies/PenguinConverters.Syntra.Provider.EntraID.md)  
-Source: [Provider.EntraID/Provider.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L23)
+Source: [Provider.EntraID/Provider.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L23)
 
 Entra ID (Azure AD) source provider that retrieves entities via the Microsoft Graph API. Supports full synchronization by fetching all objects from the configured endpoint, and delta synchronization using Graph delta tokens. When a level below the endpoint is configured, the provider streams the objects of that level - group members, application owners - instead of the objects the endpoint returns, each with what the object it hangs off declared.
 
@@ -35,7 +35,7 @@ public const string DeltaSegment = "delta"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/Provider.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L40)
+Source: [Provider.EntraID/Provider.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L40)
 
 <a id="deltatokenparameter"></a>
 
@@ -49,7 +49,7 @@ public const string DeltaTokenParameter = "$deltatoken"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/Provider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L45)
+Source: [Provider.EntraID/Provider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L45)
 
 <a id="propertyidentity"></a>
 
@@ -63,7 +63,7 @@ public const string PropertyIdentity = "id"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/Provider.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L30)
+Source: [Provider.EntraID/Provider.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L30)
 
 <a id="propertyremoved"></a>
 
@@ -77,7 +77,7 @@ public const string PropertyRemoved = "@removed"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/Provider.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L35)
+Source: [Provider.EntraID/Provider.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L35)
 
 <a id="selectparameter"></a>
 
@@ -91,7 +91,7 @@ public const string SelectParameter = "$select"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/Provider.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L50)
+Source: [Provider.EntraID/Provider.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L50)
 
 ## Properties
 
@@ -113,7 +113,7 @@ protected override object? SourceSettings { get; }
 
 Overrides: [`Provider.SourceSettings`](../PenguinConverters.Syntra.Core.Source/Provider.md#sourcesettings)
 
-Source: [Provider.EntraID/Provider.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L75)
+Source: [Provider.EntraID/Provider.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L75)
 
 ## Methods
 
@@ -142,4 +142,4 @@ public override IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Overrides: [`Provider.RetrieveAsync`](../PenguinConverters.Syntra.Core.Source/Provider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.EntraID/Provider.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Provider.cs#L107)
+Source: [Provider.EntraID/Provider.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Provider.cs#L107)

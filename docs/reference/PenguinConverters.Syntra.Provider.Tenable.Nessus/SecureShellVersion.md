@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/SecureShellVersion.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellVersion.cs#L6)
+Source: [Provider.Tenable/Nessus/SecureShellVersion.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellVersion.cs#L6)
 
 An SSH protocol version a host reported as supported.
 
@@ -31,4 +31,4 @@ public string? Version { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/SecureShellVersion.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellVersion.cs#L13)
+Source: [Provider.Tenable/Nessus/SecureShellVersion.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellVersion.cs#L13)

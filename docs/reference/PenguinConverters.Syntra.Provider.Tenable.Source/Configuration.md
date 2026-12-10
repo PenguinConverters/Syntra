@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Source/Configuration.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L13)
+Source: [Provider.Tenable/Source/Configuration.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L13)
 
 Configuration for the Tenable source provider.
 
@@ -32,7 +32,7 @@ Initializes a new instance of the [`Configuration`](Configuration.md) class with
 public Configuration()
 ```
 
-Source: [Provider.Tenable/Source/Configuration.cs line 126](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L126)
+Source: [Provider.Tenable/Source/Configuration.cs line 126](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L126)
 
 ## Fields
 
@@ -60,7 +60,7 @@ public const string DefaultAccept = "text/csv"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L30)
+Source: [Provider.Tenable/Source/Configuration.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L30)
 
 <a id="defaultdelimiter"></a>
 
@@ -74,7 +74,7 @@ public const char DefaultDelimiter = ','
 
 **Type:** [char](https://learn.microsoft.com/dotnet/api/system.char "System.Char")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L35)
+Source: [Provider.Tenable/Source/Configuration.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L35)
 
 <a id="defaultencoding"></a>
 
@@ -88,7 +88,7 @@ public const string DefaultEncoding = "utf-8"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L40)
+Source: [Provider.Tenable/Source/Configuration.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L40)
 
 <a id="defaultheadername"></a>
 
@@ -102,7 +102,7 @@ public const string DefaultHeaderName = "x-apikey"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L20)
+Source: [Provider.Tenable/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L20)
 
 <a id="defaultkeyformat"></a>
 
@@ -116,7 +116,7 @@ public const string DefaultKeyFormat = "accesskey={0};secretkey={1};"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L25)
+Source: [Provider.Tenable/Source/Configuration.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L25)
 
 <a id="defaultreportendpoint"></a>
 
@@ -130,7 +130,7 @@ public const string DefaultReportEndPoint = "rest/report"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L45)
+Source: [Provider.Tenable/Source/Configuration.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L45)
 
 <a id="defaultreportidentityproperty"></a>
 
@@ -144,7 +144,7 @@ public const string DefaultReportIdentityProperty = "id"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L60)
+Source: [Provider.Tenable/Source/Configuration.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L60)
 
 <a id="defaultreportnameproperty"></a>
 
@@ -158,7 +158,7 @@ public const string DefaultReportNameProperty = "name"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L55)
+Source: [Provider.Tenable/Source/Configuration.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L55)
 
 <a id="defaultreportresultpath"></a>
 
@@ -172,7 +172,7 @@ public const string DefaultReportResultPath = "response.usable"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/Configuration.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L50)
+Source: [Provider.Tenable/Source/Configuration.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L50)
 
 ## Properties
 
@@ -202,7 +202,7 @@ public char Delimiter { get; set; }
 
 ";"
 
-Source: [Provider.Tenable/Source/Configuration.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L79)
+Source: [Provider.Tenable/Source/Configuration.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L79)
 
 <a id="encoding"></a>
 
@@ -220,7 +220,7 @@ public string Encoding { get; set; }
 
 windows-1252
 
-Source: [Provider.Tenable/Source/Configuration.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L86)
+Source: [Provider.Tenable/Source/Configuration.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L86)
 
 <a id="plugin"></a>
 
@@ -238,7 +238,7 @@ public Plugin Plugin { get; set; }
 
 Nessus
 
-Source: [Provider.Tenable/Source/Configuration.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L72)
+Source: [Provider.Tenable/Source/Configuration.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L72)
 
 <a id="reportendpoint"></a>
 
@@ -256,7 +256,7 @@ public string ReportEndPoint { get; set; }
 
 rest/report
 
-Source: [Provider.Tenable/Source/Configuration.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L95)
+Source: [Provider.Tenable/Source/Configuration.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L95)
 
 <a id="reportidentityproperty"></a>
 
@@ -274,7 +274,7 @@ public string ReportIdentityProperty { get; set; }
 
 id
 
-Source: [Provider.Tenable/Source/Configuration.cs line 116](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L116)
+Source: [Provider.Tenable/Source/Configuration.cs line 116](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L116)
 
 <a id="reportnameproperty"></a>
 
@@ -292,7 +292,7 @@ public string ReportNameProperty { get; set; }
 
 name
 
-Source: [Provider.Tenable/Source/Configuration.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L109)
+Source: [Provider.Tenable/Source/Configuration.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L109)
 
 <a id="reportresultpath"></a>
 
@@ -310,7 +310,7 @@ public string ReportResultPath { get; set; }
 
 response.manageable
 
-Source: [Provider.Tenable/Source/Configuration.cs line 102](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L102)
+Source: [Provider.Tenable/Source/Configuration.cs line 102](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L102)
 
 ## Methods
 
@@ -338,7 +338,7 @@ A deserializer fills an object it is given rather than merging into one, so a ne
 
 A derived configuration overrides this to restore the defaults of any nested section it sets, filling in only what is still unset so that a configured value always wins. It runs once, after deserialization, whichever serializer the host uses.
 
-Source: [Provider.Tenable/Source/Configuration.cs line 136](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L136)
+Source: [Provider.Tenable/Source/Configuration.cs line 136](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L136)
 
 <a id="getencoding"></a>
 
@@ -352,7 +352,7 @@ public Encoding GetEncoding()
 
 **Returns:** [Encoding](https://learn.microsoft.com/dotnet/api/system.text.encoding "System.Text.Encoding") - The encoding, falling back to UTF-8 when the configured name does not name one.
 
-Source: [Provider.Tenable/Source/Configuration.cs line 180](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L180)
+Source: [Provider.Tenable/Source/Configuration.cs line 180](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L180)
 
 <a id="getreportconfiguration"></a>
 
@@ -370,4 +370,4 @@ public Configuration GetReportConfiguration()
 
 The listing answers with JSON while the export it points at answers with a delimited body, so the listing carries its own media type and result path rather than the report's.
 
-Source: [Provider.Tenable/Source/Configuration.cs line 200](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/Configuration.cs#L200)
+Source: [Provider.Tenable/Source/Configuration.cs line 200](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/Configuration.cs#L200)

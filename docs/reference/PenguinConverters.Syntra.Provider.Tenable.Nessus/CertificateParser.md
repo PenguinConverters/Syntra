@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/CertificateParser.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CertificateParser.cs#L14)
+Source: [Provider.Tenable/Nessus/CertificateParser.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CertificateParser.cs#L14)
 
 Reads the certificate plugin output: every PEM the plugin printed, decoded into the fields a certificate policy is written against.
 
@@ -32,7 +32,7 @@ public const string PemFooter = "-----END CERTIFICATE-----"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/CertificateParser.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CertificateParser.cs#L26)
+Source: [Provider.Tenable/Nessus/CertificateParser.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CertificateParser.cs#L26)
 
 <a id="pemheader"></a>
 
@@ -46,7 +46,7 @@ public const string PemHeader = "-----BEGIN CERTIFICATE-----"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/CertificateParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CertificateParser.cs#L21)
+Source: [Provider.Tenable/Nessus/CertificateParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CertificateParser.cs#L21)
 
 <a id="protocol"></a>
 
@@ -60,7 +60,7 @@ public const string Protocol = "TCP"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/CertificateParser.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CertificateParser.cs#L31)
+Source: [Provider.Tenable/Nessus/CertificateParser.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CertificateParser.cs#L31)
 
 ## Methods
 
@@ -89,7 +89,7 @@ public static NessusRecord Parse(string pem, NessusPlugin? plugin = null, ILogge
 
 **Returns:** [NessusRecord](NessusRecord.md "PenguinConverters.Syntra.Provider.Tenable.Nessus.NessusRecord") - The certificate, or a bare record carrying the reason it could not be read. A scan sees whatever a host presents, including a certificate no parser accepts, and recording that it was seen is worth more than dropping the observation.
 
-Source: [Provider.Tenable/Nessus/CertificateParser.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CertificateParser.cs#L100)
+Source: [Provider.Tenable/Nessus/CertificateParser.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CertificateParser.cs#L100)
 
 <a id="parseall-system-string-penguinconverters-syntra-provider-tenable-nessus-nessusplugin-microsoft-extensions-logging-ilogger"></a>
 
@@ -115,4 +115,4 @@ public static List<NessusRecord> ParseAll(string? output, NessusPlugin? plugin =
 
 A plugin output that carries no PEM yields nothing rather than failing. A scan reaches hosts that answer without a certificate, and one such host must not take the retrieval down with it.
 
-Source: [Provider.Tenable/Nessus/CertificateParser.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CertificateParser.cs#L69)
+Source: [Provider.Tenable/Nessus/CertificateParser.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CertificateParser.cs#L69)

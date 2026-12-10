@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/SqlParameterList.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlParameterList.cs#L11)
+Source: [Api/OData/SqlParameterList.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlParameterList.cs#L11)
 
 Collects the parameters of a statement while it is composed and names them.
 
@@ -30,7 +30,7 @@ public IReadOnlyList<SqlParameter> Parameters { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[SqlParameter](https://learn.microsoft.com/dotnet/api/microsoft.data.sqlclient.sqlparameter "Microsoft.Data.SqlClient.SqlParameter")&gt;
 
-Source: [Api/OData/SqlParameterList.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlParameterList.cs#L27)
+Source: [Api/OData/SqlParameterList.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlParameterList.cs#L27)
 
 ## Methods
 
@@ -58,7 +58,7 @@ public string Add(CatalogType type, object? value)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The name of the parameter, for use in the statement.
 
-Source: [Api/OData/SqlParameterList.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlParameterList.cs#L39)
+Source: [Api/OData/SqlParameterList.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlParameterList.cs#L39)
 
 <a id="add-system-int64"></a>
 
@@ -78,4 +78,4 @@ public string Add(long value)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The name of the parameter, for use in the statement.
 
-Source: [Api/OData/SqlParameterList.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SqlParameterList.cs#L51)
+Source: [Api/OData/SqlParameterList.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SqlParameterList.cs#L51)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/CatalogObjectKind.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogObjectKind.cs#L6)
+Source: [Api/Catalog/CatalogObjectKind.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogObjectKind.cs#L6)
 
 The kinds of database object the API exposes.
 

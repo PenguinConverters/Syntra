@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/SchemaProvider.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L21)
+Source: [ActiveDirectory/SchemaProvider.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L21)
 
 Reads the attribute definitions of the Active Directory schema and turns them into decoders that cast the bytes of an attribute to the .NET type and shape the schema declares.
 
@@ -39,7 +39,7 @@ public SchemaProvider(Connection connection, ILogger? logger = null)
 | `connection` | [Connection](Connection.md "PenguinConverters.Syntra.ActiveDirectory.Connection") | The LDAP connection to use for schema queries. |
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger")? | The logger instance. |
 
-Source: [ActiveDirectory/SchemaProvider.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L94)
+Source: [ActiveDirectory/SchemaProvider.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L94)
 
 ## Methods
 
@@ -91,7 +91,7 @@ public static Func<byte[][], object?> Array(Func<byte[], object?> element)
 
 **Returns:** [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt; - A decoder returning an `object[]` with one cast element per value.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 350](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L350)
+Source: [ActiveDirectory/SchemaProvider.cs line 350](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L350)
 
 <a id="createdecoder-penguinconverters-syntra-activedirectory-attributeschema-penguinconverters-syntra-activedirectory-attributeoverride"></a>
 
@@ -118,7 +118,7 @@ public static Func<byte[][], object?> CreateDecoder(AttributeSchema? schema, Att
 |---|---|
 | [ArgumentException](https://learn.microsoft.com/dotnet/api/system.argumentexception "System.ArgumentException") | Thrown when the override names an unknown [`AttributeType`](AttributeType.md). |
 
-Source: [ActiveDirectory/SchemaProvider.cs line 391](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L391)
+Source: [ActiveDirectory/SchemaProvider.cs line 391](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L391)
 
 <a id="createdecoder-penguinconverters-syntra-activedirectory-attributetype-system-boolean"></a>
 
@@ -139,7 +139,7 @@ public static Func<byte[][], object?> CreateDecoder(AttributeType type, bool sin
 
 **Returns:** [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt; - The decoder.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 326](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L326)
+Source: [ActiveDirectory/SchemaProvider.cs line 326](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L326)
 
 <a id="createdecoders-system-collections-generic-ienumerable-penguinconverters-syntra-activedirectory-attributeschema"></a>
 
@@ -159,7 +159,7 @@ public static Dictionary<string, Func<byte[][], object?>> CreateDecoders(IEnumer
 
 **Returns:** [Dictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2 "System.Collections.Generic.Dictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt;&gt; - A dictionary mapping attribute names (case-insensitive) to decoder functions.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 260](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L260)
+Source: [ActiveDirectory/SchemaProvider.cs line 260](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L260)
 
 <a id="decodedefault-system-byte"></a>
 
@@ -179,7 +179,7 @@ public static object? DecodeDefault(byte[][] values)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The decoded value or values, or `null` when the attribute holds none.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 419](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L419)
+Source: [ActiveDirectory/SchemaProvider.cs line 419](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L419)
 
 <a id="decoderbase64-system-byte"></a>
 
@@ -199,7 +199,7 @@ public static object? DecoderBase64(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The Base64 text.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 541](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L541)
+Source: [ActiveDirectory/SchemaProvider.cs line 541](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L541)
 
 <a id="decoderboolean-system-byte"></a>
 
@@ -219,7 +219,7 @@ public static object? DecoderBoolean(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - A boolean value.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 478](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L478)
+Source: [ActiveDirectory/SchemaProvider.cs line 478](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L478)
 
 <a id="decoderdatetime-system-byte"></a>
 
@@ -239,7 +239,7 @@ public static object? DecoderDateTime(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - A DateTime value, or `null` if parsing fails.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 551](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L551)
+Source: [ActiveDirectory/SchemaProvider.cs line 551](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L551)
 
 <a id="decoderfiletime-system-byte"></a>
 
@@ -259,7 +259,7 @@ public static object? DecoderFileTime(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The point in time, or `null` for `0` and for the largest value, both of which the directory uses to mean never.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 515](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L515)
+Source: [ActiveDirectory/SchemaProvider.cs line 515](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L515)
 
 <a id="decoderinteger-system-byte"></a>
 
@@ -279,7 +279,7 @@ public static object? DecoderInteger(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - An integer value, or the text itself when it is not a 32-bit number.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 489](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L489)
+Source: [ActiveDirectory/SchemaProvider.cs line 489](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L489)
 
 <a id="decoderlargeinteger-system-byte"></a>
 
@@ -299,7 +299,7 @@ public static object? DecoderLargeInteger(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - A long value, or the text itself when it is not a 64-bit number.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 500](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L500)
+Source: [ActiveDirectory/SchemaProvider.cs line 500](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L500)
 
 <a id="decoderobjectguid-system-byte"></a>
 
@@ -319,7 +319,7 @@ public static object? DecoderObjectGUID(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The GUID string.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 662](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L662)
+Source: [ActiveDirectory/SchemaProvider.cs line 662](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L662)
 
 <a id="decoderobjectsid-system-byte"></a>
 
@@ -339,7 +339,7 @@ public static object? DecoderObjectSID(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The SID string (e.g., `S-1-5-21-...`).
 
-Source: [ActiveDirectory/SchemaProvider.cs line 595](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L595)
+Source: [ActiveDirectory/SchemaProvider.cs line 595](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L595)
 
 <a id="decoderoctetstring-system-byte"></a>
 
@@ -359,7 +359,7 @@ public static object? DecoderOctetString(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The byte array.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 585](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L585)
+Source: [ActiveDirectory/SchemaProvider.cs line 585](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L585)
 
 <a id="decoderunicode-system-byte"></a>
 
@@ -379,7 +379,7 @@ public static object? DecoderUnicode(byte[] bytes)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - A string value.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 575](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L575)
+Source: [ActiveDirectory/SchemaProvider.cs line 575](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L575)
 
 <a id="encoderboolean-system-boolean"></a>
 
@@ -399,7 +399,7 @@ public static byte[] EncoderBoolean(bool value)
 
 **Returns:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] - The UTF-8 byte array of `"TRUE"` or `"FALSE"`.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 752](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L752)
+Source: [ActiveDirectory/SchemaProvider.cs line 752](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L752)
 
 <a id="encoderinteger-system-int32"></a>
 
@@ -419,7 +419,7 @@ public static byte[] EncoderInteger(int value)
 
 **Returns:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] - The UTF-8 byte array of the integer string.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 762](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L762)
+Source: [ActiveDirectory/SchemaProvider.cs line 762](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L762)
 
 <a id="encoderobjectguid-system-string"></a>
 
@@ -439,7 +439,7 @@ public static byte[] EncoderObjectGUID(string guidString)
 
 **Returns:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] - The byte array representation of the GUID.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 679](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L679)
+Source: [ActiveDirectory/SchemaProvider.cs line 679](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L679)
 
 <a id="encoderobjectsid-system-string"></a>
 
@@ -465,7 +465,7 @@ public static byte[] EncoderObjectSID(string sidString)
 |---|---|
 | [ArgumentException](https://learn.microsoft.com/dotnet/api/system.argumentexception "System.ArgumentException") | Thrown when `sidString` is not a well-formed SID. |
 
-Source: [ActiveDirectory/SchemaProvider.cs line 690](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L690)
+Source: [ActiveDirectory/SchemaProvider.cs line 690](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L690)
 
 <a id="encoderunicode-system-string"></a>
 
@@ -485,7 +485,7 @@ public static byte[] EncoderUnicode(string value)
 
 **Returns:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] - The UTF-8 byte array.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 742](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L742)
+Source: [ActiveDirectory/SchemaProvider.cs line 742](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L742)
 
 <a id="flatten-system-func-system-byte-system-object"></a>
 
@@ -505,7 +505,7 @@ public static Func<byte[][], object?> Flatten(Func<byte[][], object?> decoder)
 
 **Returns:** [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt; - A decoder returning a scalar.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 372](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L372)
+Source: [ActiveDirectory/SchemaProvider.cs line 372](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L372)
 
 <a id="getattributesasync-system-threading-cancellationtoken"></a>
 
@@ -532,7 +532,7 @@ public Task<Dictionary<string, AttributeSchema>> GetAttributesAsync(Cancellation
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when the server does not name a schema partition. |
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the schema cannot be read. |
 
-Source: [ActiveDirectory/SchemaProvider.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L111)
+Source: [ActiveDirectory/SchemaProvider.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L111)
 
 <a id="getdecodersasync-system-threading-cancellationtoken"></a>
 
@@ -559,7 +559,7 @@ public Task<Dictionary<string, Func<byte[][], object?>>> GetDecodersAsync(Cancel
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when the server does not name a schema partition. |
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the schema cannot be read. |
 
-Source: [ActiveDirectory/SchemaProvider.cs line 247](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L247)
+Source: [ActiveDirectory/SchemaProvider.cs line 247](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L247)
 
 <a id="getelementdecoder-penguinconverters-syntra-activedirectory-attributetype"></a>
 
@@ -579,7 +579,7 @@ public static Func<byte[], object?> GetElementDecoder(AttributeType type)
 
 **Returns:** [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt; - The function casting one value.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 301](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L301)
+Source: [ActiveDirectory/SchemaProvider.cs line 301](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L301)
 
 <a id="getobjecttypenamesasync-system-threading-cancellationtoken"></a>
 
@@ -605,7 +605,7 @@ public Task<Dictionary<Guid, string>> GetObjectTypeNamesAsync(CancellationToken 
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the schema or the extended rights cannot be read. |
 
-Source: [ActiveDirectory/SchemaProvider.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L167)
+Source: [ActiveDirectory/SchemaProvider.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L167)
 
 <a id="maptype-system-string-system-int32"></a>
 
@@ -626,7 +626,7 @@ public static AttributeType MapType(string? attributeSyntax, int omSyntax)
 
 **Returns:** [AttributeType](AttributeType.md "PenguinConverters.Syntra.ActiveDirectory.AttributeType") - The representation; [`AttributeType.String`](AttributeType.md#string) for every syntax that is textual on the wire.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 281](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L281)
+Source: [ActiveDirectory/SchemaProvider.cs line 281](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L281)
 
 <a id="scalar-system-func-system-byte-system-object"></a>
 
@@ -646,4 +646,4 @@ public static Func<byte[][], object?> Scalar(Func<byte[], object?> element)
 
 **Returns:** [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt; - A decoder returning the cast first value, or `null` when the attribute holds none.
 
-Source: [ActiveDirectory/SchemaProvider.cs line 338](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/SchemaProvider.cs#L338)
+Source: [ActiveDirectory/SchemaProvider.cs line 338](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/SchemaProvider.cs#L338)

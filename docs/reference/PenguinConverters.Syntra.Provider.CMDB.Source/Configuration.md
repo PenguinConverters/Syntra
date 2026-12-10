@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.CMDB.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.CMDB](../assemblies/PenguinConverters.Syntra.Provider.CMDB.md)  
-Source: [Provider.CMDB/Source/Configuration.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L19)
+Source: [Provider.CMDB/Source/Configuration.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L19)
 
 Configuration for the CMDB source provider.
 
@@ -34,7 +34,7 @@ Initializes a new instance of the [`Configuration`](Configuration.md) class with
 public Configuration()
 ```
 
-Source: [Provider.CMDB/Source/Configuration.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L107)
+Source: [Provider.CMDB/Source/Configuration.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L107)
 
 ## Fields
 
@@ -68,7 +68,7 @@ public const string DefaultClientType = "34"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L46)
+Source: [Provider.CMDB/Source/Configuration.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L46)
 
 <a id="defaultclienttypeheader"></a>
 
@@ -82,7 +82,7 @@ public const string DefaultClientTypeHeader = "X-AR-Client-Type"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L41)
+Source: [Provider.CMDB/Source/Configuration.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L41)
 
 <a id="defaultdeletedmarker"></a>
 
@@ -96,7 +96,7 @@ public const string DefaultDeletedMarker = "Yes"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L97)
+Source: [Provider.CMDB/Source/Configuration.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L97)
 
 <a id="defaultdeletedproperty"></a>
 
@@ -110,7 +110,7 @@ public const string DefaultDeletedProperty = "Mark As Deleted"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L92)
+Source: [Provider.CMDB/Source/Configuration.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L92)
 
 <a id="defaultentrypath"></a>
 
@@ -124,7 +124,7 @@ public const string DefaultEntryPath = "values"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L67)
+Source: [Provider.CMDB/Source/Configuration.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L67)
 
 <a id="defaultfilterformat"></a>
 
@@ -138,7 +138,7 @@ public const string DefaultFilterFormat = "'{0}' > \"{1}\""
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L82)
+Source: [Provider.CMDB/Source/Configuration.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L82)
 
 <a id="defaultfilterparameter"></a>
 
@@ -152,7 +152,7 @@ public const string DefaultFilterParameter = "q"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L77)
+Source: [Provider.CMDB/Source/Configuration.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L77)
 
 <a id="defaultloginendpoint"></a>
 
@@ -166,7 +166,7 @@ public const string DefaultLoginEndPoint = "/api/jwt/login"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L26)
+Source: [Provider.CMDB/Source/Configuration.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L26)
 
 <a id="defaultlogoutendpoint"></a>
 
@@ -180,7 +180,7 @@ public const string DefaultLogoutEndPoint = "/api/jwt/logout"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L31)
+Source: [Provider.CMDB/Source/Configuration.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L31)
 
 <a id="defaultnextlinkpath"></a>
 
@@ -194,7 +194,7 @@ public const string DefaultNextLinkPath = "_links.next.0.href"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L72)
+Source: [Provider.CMDB/Source/Configuration.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L72)
 
 <a id="defaultoffsetproperty"></a>
 
@@ -208,7 +208,7 @@ public const string DefaultOffsetProperty = "Modified Date"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L87)
+Source: [Provider.CMDB/Source/Configuration.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L87)
 
 <a id="defaultprojectionformat"></a>
 
@@ -222,7 +222,7 @@ public const string DefaultProjectionFormat = "values({0})"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L57)
+Source: [Provider.CMDB/Source/Configuration.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L57)
 
 <a id="defaultpropertiesparameter"></a>
 
@@ -236,7 +236,7 @@ public const string DefaultPropertiesParameter = "fields"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L51)
+Source: [Provider.CMDB/Source/Configuration.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L51)
 
 <a id="defaultresultpath"></a>
 
@@ -250,7 +250,7 @@ public const string DefaultResultPath = "entries"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L62)
+Source: [Provider.CMDB/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L62)
 
 <a id="defaulttokenscheme"></a>
 
@@ -264,7 +264,7 @@ public const string DefaultTokenScheme = "AR-JWT"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Source/Configuration.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L36)
+Source: [Provider.CMDB/Source/Configuration.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L36)
 
 ## Methods
 
@@ -290,4 +290,4 @@ A deserializer fills an object it is given rather than merging into one, so a ne
 
 A derived configuration overrides this to restore the defaults of any nested section it sets, filling in only what is still unset so that a configured value always wins. It runs once, after deserialization, whichever serializer the host uses.
 
-Source: [Provider.CMDB/Source/Configuration.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Source/Configuration.cs#L117)
+Source: [Provider.CMDB/Source/Configuration.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Source/Configuration.cs#L117)

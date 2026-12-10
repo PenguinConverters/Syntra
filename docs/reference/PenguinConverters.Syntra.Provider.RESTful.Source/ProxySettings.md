@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/ProxySettings.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/ProxySettings.cs#L10)
+Source: [Provider.RESTful/Source/ProxySettings.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/ProxySettings.cs#L10)
 
 The forward proxy requests are routed through.
 
@@ -37,7 +37,7 @@ public string? Address { get; set; }
 
 http://proxy.contoso.com:8080
 
-Source: [Provider.RESTful/Source/ProxySettings.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/ProxySettings.cs#L26)
+Source: [Provider.RESTful/Source/ProxySettings.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/ProxySettings.cs#L26)
 
 <a id="enabled"></a>
 
@@ -55,7 +55,7 @@ public bool Enabled { get; set; }
 
 true
 
-Source: [Provider.RESTful/Source/ProxySettings.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/ProxySettings.cs#L19)
+Source: [Provider.RESTful/Source/ProxySettings.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/ProxySettings.cs#L19)
 
 <a id="password"></a>
 
@@ -73,7 +73,7 @@ public Secret? Password { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.RESTful/Source/ProxySettings.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/ProxySettings.cs#L38)
+Source: [Provider.RESTful/Source/ProxySettings.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/ProxySettings.cs#L38)
 
 <a id="username"></a>
 
@@ -91,7 +91,7 @@ public Secret? Username { get; set; }
 
 { Value: "svc-syntra", Protected: false }
 
-Source: [Provider.RESTful/Source/ProxySettings.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/ProxySettings.cs#L32)
+Source: [Provider.RESTful/Source/ProxySettings.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/ProxySettings.cs#L32)
 
 ## Methods
 
@@ -118,4 +118,4 @@ public bool TryGetProxy(DiscloseSecret disclose, out IWebProxy? proxy)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when a proxy is configured; otherwise, `false`.
 
-Source: [Provider.RESTful/Source/ProxySettings.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/ProxySettings.cs#L52)
+Source: [Provider.RESTful/Source/ProxySettings.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/ProxySettings.cs#L52)

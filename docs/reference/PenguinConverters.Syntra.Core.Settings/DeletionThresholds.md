@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Settings/DeletionThresholds.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/DeletionThresholds.cs#L13)
+Source: [Core/Settings/DeletionThresholds.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/DeletionThresholds.cs#L13)
 
 The limits a deletion reconciliation is held to, configured as `Thresholds` on a target.
 
@@ -36,7 +36,7 @@ public const int DefaultDeletePercent = 10
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Core/Settings/DeletionThresholds.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/DeletionThresholds.cs#L30)
+Source: [Core/Settings/DeletionThresholds.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/DeletionThresholds.cs#L30)
 
 <a id="deletecountkey"></a>
 
@@ -50,7 +50,7 @@ public const string DeleteCountKey = "DeleteCount"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Settings/DeletionThresholds.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/DeletionThresholds.cs#L25)
+Source: [Core/Settings/DeletionThresholds.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/DeletionThresholds.cs#L25)
 
 <a id="deletepercentkey"></a>
 
@@ -64,7 +64,7 @@ public const string DeletePercentKey = "DeletePercent"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Settings/DeletionThresholds.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/DeletionThresholds.cs#L20)
+Source: [Core/Settings/DeletionThresholds.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/DeletionThresholds.cs#L20)
 
 ## Methods
 
@@ -91,7 +91,7 @@ public static string? Problem(IReadOnlyDictionary<string, int>? thresholds)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - The problem to report, or `null` when the thresholds are valid.
 
-Source: [Core/Settings/DeletionThresholds.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/DeletionThresholds.cs#L41)
+Source: [Core/Settings/DeletionThresholds.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/DeletionThresholds.cs#L41)
 
 <a id="refusal-system-int64-system-int64-system-collections-generic-ireadonlydictionary-system-string-system-int32-system-string"></a>
 
@@ -114,4 +114,4 @@ public static string? Refusal(long removals, long inScope, IReadOnlyDictionary<s
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - The reason the removal is refused, such as `would remove 7 of 40 row(s) (17.50%), above DeletePercent 10%`; or `null` when the removal is within the thresholds.
 
-Source: [Core/Settings/DeletionThresholds.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/DeletionThresholds.cs#L78)
+Source: [Core/Settings/DeletionThresholds.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/DeletionThresholds.cs#L78)

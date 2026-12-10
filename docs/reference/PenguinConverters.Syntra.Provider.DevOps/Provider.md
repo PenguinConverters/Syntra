@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.DevOps](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.DevOps](../assemblies/PenguinConverters.Syntra.Provider.DevOps.md)  
-Source: [Provider.DevOps/Provider.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/Provider.cs#L13)
+Source: [Provider.DevOps/Provider.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/Provider.cs#L13)
 
 Azure DevOps source provider that retrieves entities via the Azure DevOps REST API. Authenticates using a Personal Access Token (PAT) and retrieves project resources such as repositories, pipelines, work items, and team members.
 
@@ -40,4 +40,4 @@ public override IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Overrides: [`Provider.RetrieveAsync`](../PenguinConverters.Syntra.Core.Source/Provider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.DevOps/Provider.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/Provider.cs#L46)
+Source: [Provider.DevOps/Provider.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/Provider.cs#L46)

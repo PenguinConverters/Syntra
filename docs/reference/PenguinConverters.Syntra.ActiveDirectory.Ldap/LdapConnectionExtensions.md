@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapConnectionExtensions.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapConnectionExtensions.cs#L11)
+Source: [ActiveDirectory/Ldap/LdapConnectionExtensions.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapConnectionExtensions.cs#L11)
 
 Provides Task-based (TAP) wrappers over the APM methods exposed by [`LdapConnection`](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.ldapconnection). `System.DirectoryServices.Protocols` ships only the `BeginSendRequest` / `EndSendRequest` pair, so these adapters bridge it to `await` and map [`CancellationToken`](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken) onto [`LdapConnection.Abort`](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.ldapconnection.abort).
 
@@ -45,7 +45,7 @@ public static Task<DirectoryResponse> SendRequestAsync(this LdapConnection conne
 |---|---|
 | [ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception "System.ArgumentNullException") | Thrown when `connection` or `request` is `null`. |
 
-Source: [ActiveDirectory/Ldap/LdapConnectionExtensions.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapConnectionExtensions.cs#L28)
+Source: [ActiveDirectory/Ldap/LdapConnectionExtensions.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapConnectionExtensions.cs#L28)
 
 <a id="sendrequestasync-1-system-directoryservices-protocols-ldapconnection-system-directoryservices-protocols-directoryrequest-system-threading-cancellationtoken"></a>
 
@@ -79,4 +79,4 @@ public static Task<TResponse> SendRequestAsync<TResponse>(this LdapConnection co
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when the server returns a response that is not a `TResponse`. |
 
-Source: [ActiveDirectory/Ldap/LdapConnectionExtensions.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapConnectionExtensions.cs#L92)
+Source: [ActiveDirectory/Ldap/LdapConnectionExtensions.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapConnectionExtensions.cs#L92)

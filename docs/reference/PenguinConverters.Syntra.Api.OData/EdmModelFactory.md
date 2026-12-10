@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/EdmModelFactory.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/EdmModelFactory.cs#L12)
+Source: [Api/OData/EdmModelFactory.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/EdmModelFactory.cs#L12)
 
 Builds entity data models from database objects.
 
@@ -32,7 +32,7 @@ public const string ContainerName = "Container"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/EdmModelFactory.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/EdmModelFactory.cs#L24)
+Source: [Api/OData/EdmModelFactory.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/EdmModelFactory.cs#L24)
 
 <a id="httpmethodtermname"></a>
 
@@ -46,7 +46,7 @@ public const string HttpMethodTermName = "HttpMethod"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/EdmModelFactory.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/EdmModelFactory.cs#L29)
+Source: [Api/OData/EdmModelFactory.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/EdmModelFactory.cs#L29)
 
 <a id="namespace"></a>
 
@@ -60,7 +60,7 @@ public const string Namespace = "Syntra"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/EdmModelFactory.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/EdmModelFactory.cs#L19)
+Source: [Api/OData/EdmModelFactory.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/EdmModelFactory.cs#L19)
 
 ## Methods
 
@@ -88,7 +88,7 @@ public static (IEdmModel Model, IEdmStructuredType Type) CreateQueryModel(Catalo
 
 **Returns:** ([IEdmModel](https://learn.microsoft.com/dotnet/api/microsoft.odata.edm.iedmmodel "Microsoft.OData.Edm.IEdmModel") Model, [IEdmStructuredType](https://learn.microsoft.com/dotnet/api/microsoft.odata.edm.iedmstructuredtype "Microsoft.OData.Edm.IEdmStructuredType") Type) - The model and the type of a row of the object in it.
 
-Source: [Api/OData/EdmModelFactory.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/EdmModelFactory.cs#L40)
+Source: [Api/OData/EdmModelFactory.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/EdmModelFactory.cs#L40)
 
 <a id="createservicemodel-system-collections-generic-ienumerable-penguinconverters-syntra-api-catalog-catalogobject-system-boolean"></a>
 
@@ -109,7 +109,7 @@ public static IEdmModel CreateServiceModel(IEnumerable<CatalogObject> objects, b
 
 **Returns:** [IEdmModel](https://learn.microsoft.com/dotnet/api/microsoft.odata.edm.iedmmodel "Microsoft.OData.Edm.IEdmModel") - A model in which a table or a view with a key is an entity set, a table or a view without one and every table-valued function is a function returning a collection, and every stored procedure is an action.
 
-Source: [Api/OData/EdmModelFactory.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/EdmModelFactory.cs#L62)
+Source: [Api/OData/EdmModelFactory.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/EdmModelFactory.cs#L62)
 
 <a id="gettypereference-penguinconverters-syntra-api-catalog-catalogtype-system-boolean"></a>
 
@@ -130,4 +130,4 @@ public static IEdmTypeReference GetTypeReference(CatalogType type, bool isNullab
 
 **Returns:** [IEdmTypeReference](https://learn.microsoft.com/dotnet/api/microsoft.odata.edm.iedmtypereference "Microsoft.OData.Edm.IEdmTypeReference") - The type reference, with length, precision and scale where the type has them.
 
-Source: [Api/OData/EdmModelFactory.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/EdmModelFactory.cs#L111)
+Source: [Api/OData/EdmModelFactory.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/EdmModelFactory.cs#L111)

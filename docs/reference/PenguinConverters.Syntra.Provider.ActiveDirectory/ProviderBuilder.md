@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.ActiveDirectory](../assemblies/PenguinConverters.Syntra.Provider.ActiveDirectory.md)  
-Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/ProviderBuilder.cs#L15)
+Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/ProviderBuilder.cs#L15)
 
 Builds an Active Directory [`IProvider`](../PenguinConverters.Syntra.Core.Source/IProvider.md) instance with LDAP connection configuration, credentials, and synchronization state.
 
@@ -42,7 +42,7 @@ public void AddConfiguration(byte[] configuration)
 
 Implements: [`IProviderBuilder.AddConfiguration`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addconfiguration-system-byte)
 
-Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/ProviderBuilder.cs#L31)
+Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/ProviderBuilder.cs#L31)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -62,7 +62,7 @@ public void AddDecryptor(Decryptor decryptor)
 
 Implements: [`IProviderBuilder.AddDecryptor`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddecryptor-penguinconverters-keyra-decryptor)
 
-Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/ProviderBuilder.cs#L55)
+Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/ProviderBuilder.cs#L55)
 
 <a id="adddeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -82,7 +82,7 @@ public void AddDeserializer(Func<byte[], Type, object> deserializer)
 
 Implements: [`IProviderBuilder.AddDeserializer`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddeserializer-system-func-system-byte-system-type-system-object)
 
-Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/ProviderBuilder.cs#L43)
+Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/ProviderBuilder.cs#L43)
 
 <a id="addlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -102,7 +102,7 @@ public void AddLogger(ILogger logger)
 
 Implements: [`IProviderBuilder.AddLogger`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addlogger-microsoft-extensions-logging-ilogger)
 
-Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/ProviderBuilder.cs#L49)
+Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/ProviderBuilder.cs#L49)
 
 <a id="addmetadata-system-byte"></a>
 
@@ -122,7 +122,7 @@ public void AddMetadata(byte[]? metadata)
 
 Implements: [`IProviderBuilder.AddMetadata`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addmetadata-system-byte)
 
-Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/ProviderBuilder.cs#L37)
+Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/ProviderBuilder.cs#L37)
 
 <a id="build"></a>
 
@@ -138,4 +138,4 @@ public IProvider Build()
 
 Implements: [`IProviderBuilder.Build`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#build)
 
-Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/ProviderBuilder.cs#L61)
+Source: [Provider.ActiveDirectory/ProviderBuilder.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/ProviderBuilder.cs#L61)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/ProviderBuilder.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L42)
+Source: [Provider.RESTful/ProviderBuilder.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L42)
 
 Builds a [`Provider`](Provider.md) with its credentials, its transport and the Kiota middleware pipeline around them.
 
@@ -42,7 +42,7 @@ public Func<Configuration, DiscloseSecret, IAuthenticationProvider?>? Authentica
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [DiscloseSecret](../PenguinConverters.Syntra.Provider.RESTful.Authentication/DiscloseSecret.md "PenguinConverters.Syntra.Provider.RESTful.Authentication.DiscloseSecret"), IAuthenticationProvider?&gt;?
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L75)
+Source: [Provider.RESTful/ProviderBuilder.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L75)
 
 <a id="logger"></a>
 
@@ -56,7 +56,7 @@ protected ILogger Logger { get; }
 
 **Type:** [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger")
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L80)
+Source: [Provider.RESTful/ProviderBuilder.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L80)
 
 ## Methods
 
@@ -92,7 +92,7 @@ public void AddConfiguration(byte[] configuration)
 
 Implements: [`IProviderBuilder.AddConfiguration`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addconfiguration-system-byte)
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L87)
+Source: [Provider.RESTful/ProviderBuilder.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L87)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -112,7 +112,7 @@ public void AddDecryptor(Decryptor decryptor)
 
 Implements: [`IProviderBuilder.AddDecryptor`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddecryptor-penguinconverters-keyra-decryptor)
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L111)
+Source: [Provider.RESTful/ProviderBuilder.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L111)
 
 <a id="adddeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -132,7 +132,7 @@ public void AddDeserializer(Func<byte[], Type, object> deserializer)
 
 Implements: [`IProviderBuilder.AddDeserializer`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddeserializer-system-func-system-byte-system-type-system-object)
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L99)
+Source: [Provider.RESTful/ProviderBuilder.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L99)
 
 <a id="addlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -152,7 +152,7 @@ public void AddLogger(ILogger logger)
 
 Implements: [`IProviderBuilder.AddLogger`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addlogger-microsoft-extensions-logging-ilogger)
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L105)
+Source: [Provider.RESTful/ProviderBuilder.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L105)
 
 <a id="addmetadata-system-byte"></a>
 
@@ -172,7 +172,7 @@ public void AddMetadata(byte[]? metadata)
 
 Implements: [`IProviderBuilder.AddMetadata`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addmetadata-system-byte)
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L93)
+Source: [Provider.RESTful/ProviderBuilder.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L93)
 
 <a id="build"></a>
 
@@ -188,7 +188,7 @@ public IProvider Build()
 
 Implements: [`IProviderBuilder.Build`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#build)
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L117)
+Source: [Provider.RESTful/ProviderBuilder.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L117)
 
 <a id="configureprovider-penguinconverters-syntra-provider-restful-provider"></a>
 
@@ -206,7 +206,7 @@ protected virtual void ConfigureProvider(Provider provider)
 |---|---|---|
 | `provider` | [Provider](Provider.md "PenguinConverters.Syntra.Provider.RESTful.Provider") | The provider being built. |
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 172](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L172)
+Source: [Provider.RESTful/ProviderBuilder.cs line 172](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L172)
 
 <a id="createauthenticationprovider-penguinconverters-syntra-provider-restful-source-configuration-penguinconverters-syntra-provider-restful-authentication-disclosesecret"></a>
 
@@ -227,7 +227,7 @@ protected virtual IAuthenticationProvider? CreateAuthenticationProvider(Configur
 
 **Returns:** IAuthenticationProvider? - The authentication provider, or `null` when the API is anonymous.
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 184](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L184)
+Source: [Provider.RESTful/ProviderBuilder.cs line 184](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L184)
 
 <a id="createprovider"></a>
 
@@ -241,7 +241,7 @@ protected virtual Provider CreateProvider()
 
 **Returns:** [Provider](Provider.md "PenguinConverters.Syntra.Provider.RESTful.Provider") - The provider.
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L161)
+Source: [Provider.RESTful/ProviderBuilder.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L161)
 
 <a id="createrequestoptions-penguinconverters-syntra-provider-restful-source-configuration"></a>
 
@@ -261,7 +261,7 @@ protected virtual IRequestOption[] CreateRequestOptions(Configuration configurat
 
 **Returns:** IRequestOption[] - The options.
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 257](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L257)
+Source: [Provider.RESTful/ProviderBuilder.cs line 257](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L257)
 
 <a id="createtransport-penguinconverters-syntra-provider-restful-source-configuration-penguinconverters-syntra-provider-restful-authentication-disclosesecret"></a>
 
@@ -286,4 +286,4 @@ protected virtual HttpMessageHandler CreateTransport(Configuration configuration
 
 A pooled connection is retired on a lifetime rather than kept indefinitely, so that a changed DNS answer - a failed-over appliance, a rotated load balancer - is picked up without restarting the host.
 
-Source: [Provider.RESTful/ProviderBuilder.cs line 214](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/ProviderBuilder.cs#L214)
+Source: [Provider.RESTful/ProviderBuilder.cs line 214](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/ProviderBuilder.cs#L214)

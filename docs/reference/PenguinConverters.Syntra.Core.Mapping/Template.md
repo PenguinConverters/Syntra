@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Mapping](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Mapping/Template.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L19)
+Source: [Core/Mapping/Template.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L19)
 
 The placeholder language every connector shares: a text written once in a configuration and filled from the properties of one object.
 
@@ -39,7 +39,7 @@ public const string JobScope = "Job"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Mapping/Template.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L46)
+Source: [Core/Mapping/Template.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L46)
 
 <a id="pathseparator"></a>
 
@@ -53,7 +53,7 @@ public const char PathSeparator = '.'
 
 **Type:** [char](https://learn.microsoft.com/dotnet/api/system.char "System.Char")
 
-Source: [Core/Mapping/Template.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L51)
+Source: [Core/Mapping/Template.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L51)
 
 <a id="prefix"></a>
 
@@ -67,7 +67,7 @@ public const string Prefix = "<%"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Mapping/Template.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L26)
+Source: [Core/Mapping/Template.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L26)
 
 <a id="scopeseparator"></a>
 
@@ -81,7 +81,7 @@ public const char ScopeSeparator = ':'
 
 **Type:** [char](https://learn.microsoft.com/dotnet/api/system.char "System.Char")
 
-Source: [Core/Mapping/Template.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L36)
+Source: [Core/Mapping/Template.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L36)
 
 <a id="sourcescope"></a>
 
@@ -95,7 +95,7 @@ public const string SourceScope = "Source"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Mapping/Template.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L41)
+Source: [Core/Mapping/Template.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L41)
 
 <a id="suffix"></a>
 
@@ -109,7 +109,7 @@ public const string Suffix = "%>"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Mapping/Template.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L31)
+Source: [Core/Mapping/Template.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L31)
 
 ## Methods
 
@@ -149,7 +149,7 @@ public static void Declare(IEnumerable<KeyValuePair<string, object>>? declaratio
 | `resolve` | [PlaceholderResolver](PlaceholderResolver.md "PenguinConverters.Syntra.Core.Mapping.PlaceholderResolver") | Resolves a placeholder name against what is in scope. |
 | `declared` | [IDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.idictionary-2 "System.Collections.Generic.IDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt; | Receives the declared values. A later declaration may refer to an earlier one when `resolve` consults this dictionary. |
 
-Source: [Core/Mapping/Template.cs line 245](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L245)
+Source: [Core/Mapping/Template.cs line 245](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L245)
 
 <a id="encodejson-system-string"></a>
 
@@ -169,7 +169,7 @@ public static string EncodeJson(string value)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The encoded value, without enclosing quotes.
 
-Source: [Core/Mapping/Template.cs line 385](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L385)
+Source: [Core/Mapping/Template.cs line 385](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L385)
 
 <a id="encodepath-system-string"></a>
 
@@ -189,7 +189,7 @@ public static string EncodePath(string value)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The encoded value.
 
-Source: [Core/Mapping/Template.cs line 375](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L375)
+Source: [Core/Mapping/Template.cs line 375](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L375)
 
 <a id="getplaceholders-system-string"></a>
 
@@ -209,7 +209,7 @@ public static IEnumerable<string> GetPlaceholders(string? text)
 
 **Returns:** [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1 "System.Collections.Generic.IEnumerable<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt; - The names.
 
-Source: [Core/Mapping/Template.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L99)
+Source: [Core/Mapping/Template.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L99)
 
 <a id="getreferencedproperties-system-collections-generic-ienumerable-system-collections-generic-keyvaluepair-system-string-system-object"></a>
 
@@ -229,7 +229,7 @@ public static IEnumerable<string> GetReferencedProperties(IEnumerable<KeyValuePa
 
 **Returns:** [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1 "System.Collections.Generic.IEnumerable<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt; - The property names.
 
-Source: [Core/Mapping/Template.cs line 285](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L285)
+Source: [Core/Mapping/Template.cs line 285](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L285)
 
 <a id="getrootproperty-system-string"></a>
 
@@ -249,7 +249,7 @@ public static string GetRootProperty(string name)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The property name.
 
-Source: [Core/Mapping/Template.cs line 307](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L307)
+Source: [Core/Mapping/Template.cs line 307](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L307)
 
 <a id="hasplaceholder-system-string"></a>
 
@@ -269,7 +269,7 @@ public static bool HasPlaceholder(string? text)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the text carries at least one placeholder.
 
-Source: [Core/Mapping/Template.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L62)
+Source: [Core/Mapping/Template.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L62)
 
 <a id="isfunction-system-string"></a>
 
@@ -289,7 +289,7 @@ public static bool IsFunction(string name)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the name is a function call.
 
-Source: [Core/Mapping/Template.cs line 320](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L320)
+Source: [Core/Mapping/Template.cs line 320](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L320)
 
 <a id="isscoped-system-string"></a>
 
@@ -309,7 +309,7 @@ public static bool IsScoped(string name)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the name lies in the source or the job scope.
 
-Source: [Core/Mapping/Template.cs line 330](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L330)
+Source: [Core/Mapping/Template.cs line 330](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L330)
 
 <a id="readplaceholder-system-string"></a>
 
@@ -329,7 +329,7 @@ public static string? ReadPlaceholder(string? text)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - The name, or `null` when the text is not a single placeholder.
 
-Source: [Core/Mapping/Template.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L79)
+Source: [Core/Mapping/Template.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L79)
 
 <a id="render-system-string-penguinconverters-syntra-core-mapping-placeholderresolver-system-func-system-string-system-string"></a>
 
@@ -351,7 +351,7 @@ public static string Render(string text, PlaceholderResolver resolve, Func<strin
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The text with its resolvable placeholders replaced.
 
-Source: [Core/Mapping/Template.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L156)
+Source: [Core/Mapping/Template.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L156)
 
 <a id="render-system-string-system-func-system-string-system-object-system-func-system-string-system-string"></a>
 
@@ -373,7 +373,7 @@ public static string Render(string text, Func<string, object?> resolve, Func<str
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The text with its placeholders replaced.
 
-Source: [Core/Mapping/Template.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L133)
+Source: [Core/Mapping/Template.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L133)
 
 <a id="scope-system-string-system-string"></a>
 
@@ -394,7 +394,7 @@ public static string Scope(string scope, string name)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The scoped name.
 
-Source: [Core/Mapping/Template.cs line 364](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L364)
+Source: [Core/Mapping/Template.cs line 364](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L364)
 
 <a id="tryreadscope-system-string-system-string-system-string"></a>
 
@@ -416,7 +416,7 @@ public static bool TryReadScope(string name, string scope, out string scoped)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the name lies in the scope.
 
-Source: [Core/Mapping/Template.cs line 342](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L342)
+Source: [Core/Mapping/Template.cs line 342](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L342)
 
 <a id="tryresolve-system-collections-generic-idictionary-system-string-system-object-system-string-system-object"></a>
 
@@ -438,4 +438,4 @@ public static bool TryResolve(IDictionary<string, object?> properties, string na
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the object carries the property.
 
-Source: [Core/Mapping/Template.cs line 208](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/Template.cs#L208)
+Source: [Core/Mapping/Template.cs line 208](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/Template.cs#L208)

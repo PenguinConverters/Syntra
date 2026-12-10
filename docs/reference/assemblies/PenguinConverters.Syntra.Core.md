@@ -5,9 +5,9 @@
 | Property | Value |
 |---|---|
 | Identity | `PenguinConverters.Syntra.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=504804aad4b43f9d` |
-| Version | 1.0.19.0 |
+| Version | 1.0.20.0 |
 | Kind | Library |
-| Source | [Core](https://github.com/PenguinConverters/Syntra/tree/1.0.19.0/Core) |
+| Source | [Core](https://github.com/PenguinConverters/Syntra/tree/1.0.20.0/Core) |
 
 ## References
 
@@ -33,7 +33,7 @@
 | [PenguinConverters.Syntra.Core.Extensions](../PenguinConverters.Syntra.Core.Extensions/README.md) | 2 |
 | [PenguinConverters.Syntra.Core.Mapping](../PenguinConverters.Syntra.Core.Mapping/README.md) | 2 |
 | [PenguinConverters.Syntra.Core.Security](../PenguinConverters.Syntra.Core.Security/README.md) | 3 |
-| [PenguinConverters.Syntra.Core.Settings](../PenguinConverters.Syntra.Core.Settings/README.md) | 7 |
+| [PenguinConverters.Syntra.Core.Settings](../PenguinConverters.Syntra.Core.Settings/README.md) | 8 |
 | [PenguinConverters.Syntra.Core.Source](../PenguinConverters.Syntra.Core.Source/README.md) | 5 |
 | [PenguinConverters.Syntra.Core.Target](../PenguinConverters.Syntra.Core.Target/README.md) | 4 |
 | [PenguinConverters.Syntra.Core.Types](../PenguinConverters.Syntra.Core.Types/README.md) | 6 |

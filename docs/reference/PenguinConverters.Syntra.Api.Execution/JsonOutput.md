@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/JsonOutput.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/JsonOutput.cs#L9)
+Source: [Api/Execution/JsonOutput.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/JsonOutput.cs#L9)
 
 How the API writes JSON.
 
@@ -30,4 +30,4 @@ public static readonly JsonWriterOptions WriterOptions
 
 **Type:** [JsonWriterOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonwriteroptions "System.Text.Json.JsonWriterOptions")
 
-Source: [Api/Execution/JsonOutput.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/JsonOutput.cs#L18)
+Source: [Api/Execution/JsonOutput.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/JsonOutput.cs#L18)

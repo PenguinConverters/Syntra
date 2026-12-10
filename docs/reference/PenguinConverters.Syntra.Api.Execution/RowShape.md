@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/RowShape.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/RowShape.cs#L12)
+Source: [Api/Execution/RowShape.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/RowShape.cs#L12)
 
 The shape rows of one result are written in. A column name that holds the nesting separator is a path: `Buttons=>Approve=>.Method` is written as the member `.Method` of the object `Approve` inside the object `Buttons`. The names are parsed once per result, and every row is then written from that plan.
 
@@ -34,7 +34,7 @@ public RowShape(IReadOnlyList<string?> names)
 |---|---|---|
 | `names` | [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?&gt; | Name of each column of the result, by ordinal; a `null` leaves the column out. |
 
-Source: [Api/Execution/RowShape.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/RowShape.cs#L40)
+Source: [Api/Execution/RowShape.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/RowShape.cs#L40)
 
 ## Fields
 
@@ -54,7 +54,7 @@ public const string ValueMember = ".Value"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Execution/RowShape.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/RowShape.cs#L19)
+Source: [Api/Execution/RowShape.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/RowShape.cs#L19)
 
 ## Methods
 
@@ -80,7 +80,7 @@ public void Write(Utf8JsonWriter writer, object?[] values)
 | `writer` | [Utf8JsonWriter](https://learn.microsoft.com/dotnet/api/system.text.json.utf8jsonwriter "System.Text.Json.Utf8JsonWriter") | The writer of the response. |
 | `values` | [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?[] | The values of the row, by ordinal. |
 
-Source: [Api/Execution/RowShape.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/RowShape.cs#L85)
+Source: [Api/Execution/RowShape.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/RowShape.cs#L85)
 
 <a id="writemembers-system-text-json-utf8jsonwriter-system-object"></a>
 
@@ -99,4 +99,4 @@ public void WriteMembers(Utf8JsonWriter writer, object?[] values)
 | `writer` | [Utf8JsonWriter](https://learn.microsoft.com/dotnet/api/system.text.json.utf8jsonwriter "System.Text.Json.Utf8JsonWriter") | The writer of the response. |
 | `values` | [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?[] | The values of the row, by ordinal. |
 
-Source: [Api/Execution/RowShape.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/RowShape.cs#L97)
+Source: [Api/Execution/RowShape.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/RowShape.cs#L97)

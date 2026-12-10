@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Endpoints](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Endpoints/RequestServices.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L14)
+Source: [Api/Endpoints/RequestServices.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L14)
 
 What every handler needs to serve a request: the session of the caller and the shape of the object the request addresses.
 
@@ -38,7 +38,7 @@ public RequestServices(ISqlConnectionFactory connectionFactory, CatalogCache cat
 | `database` | [IOptions](https://learn.microsoft.com/dotnet/api/microsoft.extensions.options.ioptions-1 "Microsoft.Extensions.Options.IOptions<TOptions>")&lt;[DatabaseSettings](../PenguinConverters.Syntra.Api.Settings/DatabaseSettings.md "PenguinConverters.Syntra.Api.Settings.DatabaseSettings")&gt; | The database settings. |
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger-1 "Microsoft.Extensions.Logging.ILogger<TCategoryName>")&lt;[RequestServices](RequestServices.md "PenguinConverters.Syntra.Api.Endpoints.RequestServices")&gt; | The logger. |
 
-Source: [Api/Endpoints/RequestServices.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L40)
+Source: [Api/Endpoints/RequestServices.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L40)
 
 ## Properties
 
@@ -60,7 +60,7 @@ public ApiSettings Api { get; }
 
 **Type:** [ApiSettings](../PenguinConverters.Syntra.Api.Settings/ApiSettings.md "PenguinConverters.Syntra.Api.Settings.ApiSettings")
 
-Source: [Api/Endpoints/RequestServices.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L66)
+Source: [Api/Endpoints/RequestServices.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L66)
 
 <a id="catalog"></a>
 
@@ -74,7 +74,7 @@ public CatalogCache Catalog { get; }
 
 **Type:** [CatalogCache](../PenguinConverters.Syntra.Api.Catalog/CatalogCache.md "PenguinConverters.Syntra.Api.Catalog.CatalogCache")
 
-Source: [Api/Endpoints/RequestServices.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L61)
+Source: [Api/Endpoints/RequestServices.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L61)
 
 <a id="database"></a>
 
@@ -88,7 +88,7 @@ public DatabaseSettings Database { get; }
 
 **Type:** [DatabaseSettings](../PenguinConverters.Syntra.Api.Settings/DatabaseSettings.md "PenguinConverters.Syntra.Api.Settings.DatabaseSettings")
 
-Source: [Api/Endpoints/RequestServices.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L71)
+Source: [Api/Endpoints/RequestServices.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L71)
 
 ## Methods
 
@@ -116,7 +116,7 @@ public static string GetBaseUrl(HttpContext context)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The address, without a trailing slash.
 
-Source: [Api/Endpoints/RequestServices.cs line 134](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L134)
+Source: [Api/Endpoints/RequestServices.cs line 134](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L134)
 
 <a id="openasync-microsoft-aspnetcore-http-httpcontext-system-boolean"></a>
 
@@ -143,7 +143,7 @@ public Task<SqlConnection> OpenAsync(HttpContext context, bool readOnly)
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | No connection became free in time: every pooled connection of the caller is in use. |
 
-Source: [Api/Endpoints/RequestServices.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L86)
+Source: [Api/Endpoints/RequestServices.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L86)
 
 <a id="resolveasync-microsoft-data-sqlclient-sqlconnection-penguinconverters-syntra-api-odata-resourcepath-system-threading-cancellationtoken"></a>
 
@@ -171,4 +171,4 @@ public Task<CatalogObject> ResolveAsync(SqlConnection connection, ResourcePath p
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The object does not exist or the caller cannot see it. |
 
-Source: [Api/Endpoints/RequestServices.cs line 115](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/RequestServices.cs#L115)
+Source: [Api/Endpoints/RequestServices.cs line 115](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/RequestServices.cs#L115)

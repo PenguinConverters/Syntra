@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L17)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L17)
 
 An [`ILdapClient`](ILdapClient.md) carried by the managed `Novell.Directory.Ldap` library.
 
@@ -51,7 +51,7 @@ public Task AddAsync(string distinguishedName, IReadOnlyList<AttributeChange> at
 
 Implements: [`ILdapClient.AddAsync`](ILdapClient.md#addasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 204](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L204)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 204](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L204)
 
 <a id="connectasync-penguinconverters-syntra-activedirectory-ldap-ldapclientsettings-system-net-networkcredential-system-threading-cancellationtoken"></a>
 
@@ -81,7 +81,7 @@ public Task ConnectAsync(LdapClientSettings settings, NetworkCredential? credent
 
 Implements: [`ILdapClient.ConnectAsync`](ILdapClient.md#connectasync-penguinconverters-syntra-activedirectory-ldap-ldapclientsettings-system-net-networkcredential-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L59)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L59)
 
 <a id="deleteasync-system-string-system-threading-cancellationtoken"></a>
 
@@ -104,7 +104,7 @@ public Task DeleteAsync(string distinguishedName, CancellationToken cancellation
 
 Implements: [`ILdapClient.DeleteAsync`](ILdapClient.md#deleteasync-system-string-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 259](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L259)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 259](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L259)
 
 <a id="disposeasync"></a>
 
@@ -120,7 +120,7 @@ public ValueTask DisposeAsync()
 
 Implements: [`IAsyncDisposable.DisposeAsync`](https://learn.microsoft.com/dotnet/api/system.iasyncdisposable.disposeasync)
 
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 274](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L274)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 274](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L274)
 
 <a id="encodesecuritydescriptorflags-system-directoryservices-protocols-securitymasks"></a>
 
@@ -140,7 +140,7 @@ public static byte[] EncodeSecurityDescriptorFlags(SecurityMasks flags)
 
 **Returns:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] - The encoded control value.
 
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 353](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L353)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 353](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L353)
 
 <a id="modifyasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken"></a>
 
@@ -164,7 +164,7 @@ public Task ModifyAsync(string distinguishedName, IReadOnlyList<AttributeChange>
 
 Implements: [`ILdapClient.ModifyAsync`](ILdapClient.md#modifyasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 229](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L229)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 229](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L229)
 
 <a id="searchasync-penguinconverters-syntra-activedirectory-ldap-searchquery-system-byte-system-threading-cancellationtoken"></a>
 
@@ -188,4 +188,4 @@ public Task<SearchPage> SearchAsync(SearchQuery query, byte[]? cookie, Cancellat
 
 Implements: [`ILdapClient.SearchAsync`](ILdapClient.md#searchasync-penguinconverters-syntra-activedirectory-ldap-searchquery-system-byte-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 110](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L110)
+Source: [ActiveDirectory/Ldap/NovellLdapClient.cs line 110](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NovellLdapClient.cs#L110)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Mapping](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Mapping/PlaceholderResolver.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Mapping/PlaceholderResolver.cs#L9)
+Source: [Core/Mapping/PlaceholderResolver.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Mapping/PlaceholderResolver.cs#L9)
 
 Resolves the value a placeholder name stands for.
 

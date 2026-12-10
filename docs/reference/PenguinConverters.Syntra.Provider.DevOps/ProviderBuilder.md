@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.DevOps](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.DevOps](../assemblies/PenguinConverters.Syntra.Provider.DevOps.md)  
-Source: [Provider.DevOps/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/ProviderBuilder.cs#L11)
+Source: [Provider.DevOps/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/ProviderBuilder.cs#L11)
 
 Builds an Azure DevOps [`IProvider`](../PenguinConverters.Syntra.Core.Source/IProvider.md) instance with REST API client configuration and PAT credentials.
 
@@ -42,7 +42,7 @@ public void AddConfiguration(byte[] configuration)
 
 Implements: [`IProviderBuilder.AddConfiguration`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addconfiguration-system-byte)
 
-Source: [Provider.DevOps/ProviderBuilder.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/ProviderBuilder.cs#L27)
+Source: [Provider.DevOps/ProviderBuilder.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/ProviderBuilder.cs#L27)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -62,7 +62,7 @@ public void AddDecryptor(Decryptor decryptor)
 
 Implements: [`IProviderBuilder.AddDecryptor`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddecryptor-penguinconverters-keyra-decryptor)
 
-Source: [Provider.DevOps/ProviderBuilder.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/ProviderBuilder.cs#L39)
+Source: [Provider.DevOps/ProviderBuilder.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/ProviderBuilder.cs#L39)
 
 <a id="adddeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -82,7 +82,7 @@ public void AddDeserializer(Func<byte[], Type, object> deserializer)
 
 Implements: [`IProviderBuilder.AddDeserializer`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddeserializer-system-func-system-byte-system-type-system-object)
 
-Source: [Provider.DevOps/ProviderBuilder.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/ProviderBuilder.cs#L33)
+Source: [Provider.DevOps/ProviderBuilder.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/ProviderBuilder.cs#L33)
 
 <a id="addlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -102,7 +102,7 @@ public void AddLogger(ILogger logger)
 
 Implements: [`IProviderBuilder.AddLogger`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addlogger-microsoft-extensions-logging-ilogger)
 
-Source: [Provider.DevOps/ProviderBuilder.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/ProviderBuilder.cs#L36)
+Source: [Provider.DevOps/ProviderBuilder.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/ProviderBuilder.cs#L36)
 
 <a id="addmetadata-system-byte"></a>
 
@@ -122,7 +122,7 @@ public void AddMetadata(byte[]? metadata)
 
 Implements: [`IProviderBuilder.AddMetadata`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addmetadata-system-byte)
 
-Source: [Provider.DevOps/ProviderBuilder.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/ProviderBuilder.cs#L30)
+Source: [Provider.DevOps/ProviderBuilder.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/ProviderBuilder.cs#L30)
 
 <a id="build"></a>
 
@@ -138,4 +138,4 @@ public IProvider Build()
 
 Implements: [`IProviderBuilder.Build`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#build)
 
-Source: [Provider.DevOps/ProviderBuilder.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/ProviderBuilder.cs#L42)
+Source: [Provider.DevOps/ProviderBuilder.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/ProviderBuilder.cs#L42)

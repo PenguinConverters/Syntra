@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/ApiException.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L6)
+Source: [Api/ApiException.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L6)
 
 A failure of a request that is reported to the caller with a status and a code.
 
@@ -37,7 +37,7 @@ public ApiException(int statusCode, string code, string message)
 | `code` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | Code that names the failure. |
 | `message` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | Message for the caller. |
 
-Source: [Api/ApiException.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L16)
+Source: [Api/ApiException.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L16)
 
 ## Properties
 
@@ -61,7 +61,7 @@ public string? Allow { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Api/ApiException.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L40)
+Source: [Api/ApiException.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L40)
 
 <a id="code"></a>
 
@@ -75,7 +75,7 @@ public string Code { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/ApiException.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L35)
+Source: [Api/ApiException.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L35)
 
 <a id="retryafterseconds"></a>
 
@@ -89,7 +89,7 @@ public int? RetryAfterSeconds { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")?
 
-Source: [Api/ApiException.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L46)
+Source: [Api/ApiException.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L46)
 
 <a id="statuscode"></a>
 
@@ -103,7 +103,7 @@ public int StatusCode { get; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/ApiException.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L30)
+Source: [Api/ApiException.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L30)
 
 <a id="wwwauthenticate"></a>
 
@@ -117,7 +117,7 @@ public string? WwwAuthenticate { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Api/ApiException.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L52)
+Source: [Api/ApiException.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L52)
 
 ## Methods
 
@@ -146,7 +146,7 @@ public static ApiException BadRequest(string message)
 
 **Returns:** [ApiException](ApiException.md "PenguinConverters.Syntra.Api.ApiException") - A failure answered with status 400.
 
-Source: [Api/ApiException.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L63)
+Source: [Api/ApiException.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L63)
 
 <a id="methodnotallowed-system-string-system-string"></a>
 
@@ -167,7 +167,7 @@ public static ApiException MethodNotAllowed(string name, string allow)
 
 **Returns:** [ApiException](ApiException.md "PenguinConverters.Syntra.Api.ApiException") - A failure answered with status 405.
 
-Source: [Api/ApiException.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L90)
+Source: [Api/ApiException.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L90)
 
 <a id="notacceptable-system-string"></a>
 
@@ -187,7 +187,7 @@ public static ApiException NotAcceptable(string message)
 
 **Returns:** [ApiException](ApiException.md "PenguinConverters.Syntra.Api.ApiException") - A failure answered with status 406.
 
-Source: [Api/ApiException.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L107)
+Source: [Api/ApiException.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L107)
 
 <a id="notfound-system-string"></a>
 
@@ -207,4 +207,4 @@ public static ApiException NotFound(string name)
 
 **Returns:** [ApiException](ApiException.md "PenguinConverters.Syntra.Api.ApiException") - A failure answered with status 404.
 
-Source: [Api/ApiException.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/ApiException.cs#L75)
+Source: [Api/ApiException.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/ApiException.cs#L75)

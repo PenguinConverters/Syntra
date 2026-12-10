@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/NessusProjector.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusProjector.cs#L19)
+Source: [Provider.Tenable/Nessus/NessusProjector.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusProjector.cs#L19)
 
 Projects a parsed record onto the property bag a consumer stores, and fingerprints it.
 
@@ -34,7 +34,7 @@ public const string FingerprintProperty = "MD5HashCode"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusProjector.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusProjector.cs#L26)
+Source: [Provider.Tenable/Nessus/NessusProjector.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusProjector.cs#L26)
 
 ## Methods
 
@@ -65,7 +65,7 @@ public static string Fingerprint(QuickDictionary properties)
 
 This identifies a record by its content, so that the same observation read from two exports resolves to one row. It is not a security control: it distinguishes records, it does not authenticate them. The name is kept as the legacy connector wrote it so that a consumer keying on the column keeps working.
 
-Source: [Provider.Tenable/Nessus/NessusProjector.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusProjector.cs#L80)
+Source: [Provider.Tenable/Nessus/NessusProjector.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusProjector.cs#L80)
 
 <a id="project-penguinconverters-syntra-provider-tenable-nessus-nessusrecord"></a>
 
@@ -85,4 +85,4 @@ public static QuickDictionary Project(NessusRecord record)
 
 **Returns:** [QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary") - The property bag.
 
-Source: [Provider.Tenable/Nessus/NessusProjector.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusProjector.cs#L53)
+Source: [Provider.Tenable/Nessus/NessusProjector.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusProjector.cs#L53)

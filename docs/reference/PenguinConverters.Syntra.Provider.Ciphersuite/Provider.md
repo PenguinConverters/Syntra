@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Ciphersuite](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Ciphersuite](../assemblies/PenguinConverters.Syntra.Provider.Ciphersuite.md)  
-Source: [Provider.Ciphersuite/Provider.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Provider.cs#L19)
+Source: [Provider.Ciphersuite/Provider.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Provider.cs#L19)
 
 Cipher suite source provider, reading the TLS cipher suite catalogue.
 
@@ -39,7 +39,7 @@ Initializes a new instance of the [`Provider`](Provider.md) class.
 public Provider()
 ```
 
-Source: [Provider.Ciphersuite/Provider.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Provider.cs#L26)
+Source: [Provider.Ciphersuite/Provider.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Provider.cs#L26)
 
 ## Methods
 
@@ -61,4 +61,4 @@ protected override Configuration? ReadConfiguration()
 
 Overrides: [`Provider.ReadConfiguration`](../PenguinConverters.Syntra.Provider.RESTful/Provider.md#readconfiguration)
 
-Source: [Provider.Ciphersuite/Provider.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Provider.cs#L36)
+Source: [Provider.Ciphersuite/Provider.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Provider.cs#L36)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Settings/Configuration.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L6)
+Source: [Core/Settings/Configuration.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L6)
 
 Root configuration class for a Syntra synchronization job.
 
@@ -37,7 +37,7 @@ public CertificateSettings? Certificate { get; set; }
 
 **Type:** [CertificateSettings](CertificateSettings.md "PenguinConverters.Syntra.Core.Settings.CertificateSettings")?
 
-Source: [Core/Settings/Configuration.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L59)
+Source: [Core/Settings/Configuration.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L59)
 
 <a id="delta"></a>
 
@@ -55,7 +55,7 @@ public bool Delta { get; set; }
 
 true
 
-Source: [Core/Settings/Configuration.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L41)
+Source: [Core/Settings/Configuration.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L41)
 
 <a id="keyra"></a>
 
@@ -73,7 +73,7 @@ public KeyraSettings? Keyra { get; set; }
 
 { KeyFile: /etc/syntra/syntra.keyra }
 
-Source: [Core/Settings/Configuration.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L66)
+Source: [Core/Settings/Configuration.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L66)
 
 <a id="maxdegreeofparallelism"></a>
 
@@ -91,7 +91,7 @@ public int MaxDegreeOfParallelism { get; set; }
 
 4
 
-Source: [Core/Settings/Configuration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L54)
+Source: [Core/Settings/Configuration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L54)
 
 <a id="objectnamespace"></a>
 
@@ -113,7 +113,7 @@ The host uses it to name the run so that two of the same job cannot overlap: it 
 
 ActiveDirectory.ADUser
 
-Source: [Core/Settings/Configuration.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L22)
+Source: [Core/Settings/Configuration.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L22)
 
 <a id="schedule"></a>
 
@@ -131,7 +131,7 @@ public string? Schedule { get; set; }
 
 "0 2 \* \* \*"
 
-Source: [Core/Settings/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L47)
+Source: [Core/Settings/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L47)
 
 <a id="source"></a>
 
@@ -149,7 +149,7 @@ public SourceConfiguration Source { get; set; }
 
 { Type: PenguinConverters.Syntra.Provider.ActiveDirectory, ServerName: contoso.com }
 
-Source: [Core/Settings/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L28)
+Source: [Core/Settings/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L28)
 
 <a id="target"></a>
 
@@ -167,4 +167,4 @@ public TargetConfiguration Target { get; set; }
 
 { Type: PenguinConverters.Syntra.Consumer.AzureSQL, TableName: ADUser }
 
-Source: [Core/Settings/Configuration.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/Configuration.cs#L34)
+Source: [Core/Settings/Configuration.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/Configuration.cs#L34)

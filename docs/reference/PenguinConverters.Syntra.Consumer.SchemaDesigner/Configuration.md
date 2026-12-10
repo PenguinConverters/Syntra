@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Configuration.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L8)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L8)
 
 The settings of the schema designer. It reads the target section of a job configuration, so the table name and key a job already states are used, and takes its own settings from the command line of the host.
 
@@ -30,7 +30,7 @@ public const string DialectSqlServer = "mssql"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L15)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L15)
 
 ## Properties
 
@@ -60,7 +60,7 @@ public string? Dialect { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L54)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L54)
 
 <a id="distinctlimit"></a>
 
@@ -74,7 +74,7 @@ public int DistinctLimit { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L80)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L80)
 
 <a id="key"></a>
 
@@ -88,7 +88,7 @@ public string? Key { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L48)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L48)
 
 <a id="lengthmargin"></a>
 
@@ -102,7 +102,7 @@ public int LengthMargin { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L69)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L69)
 
 <a id="objectnamespace"></a>
 
@@ -116,7 +116,7 @@ public string? ObjectNamespace { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L30)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L30)
 
 <a id="primarykeys"></a>
 
@@ -130,7 +130,7 @@ public Dictionary<string, string?>? PrimaryKeys { get; set; }
 
 **Type:** [Dictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2 "System.Collections.Generic.Dictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?&gt;?
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L36)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L36)
 
 <a id="properties"></a>
 
@@ -144,7 +144,7 @@ public Dictionary<string, StatedProperty?>? Properties { get; set; }
 
 **Type:** [Dictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2 "System.Collections.Generic.Dictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [StatedProperty](StatedProperty.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.StatedProperty")?&gt;?
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L42)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L42)
 
 <a id="samplesize"></a>
 
@@ -158,7 +158,7 @@ public int SampleSize { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L64)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L64)
 
 <a id="samples"></a>
 
@@ -172,7 +172,7 @@ public int Samples { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L74)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L74)
 
 <a id="schema"></a>
 
@@ -186,7 +186,7 @@ public string Schema { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L59)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L59)
 
 <a id="tablename"></a>
 
@@ -200,4 +200,4 @@ public string? TableName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Configuration.cs#L24)
+Source: [Consumer.SchemaDesigner/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Configuration.cs#L24)

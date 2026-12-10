@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Host.Service](README.md)  
 Assembly: [svcsyntra](../assemblies/svcsyntra.md)  
-Source: [Host.Service/Program.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Service/Program.cs#L12)
+Source: [Host.Service/Program.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Service/Program.cs#L12)
 
 Entry point for the Syntra background service host. Supports running as a Windows Service or a Linux systemd daemon.
 
@@ -34,4 +34,4 @@ public static void Main(string[] args)
 |---|---|---|
 | `args` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")[] | Command-line arguments passed to the host builder. |
 
-Source: [Host.Service/Program.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Service/Program.cs#L20)
+Source: [Host.Service/Program.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Service/Program.cs#L20)

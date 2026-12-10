@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Output](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Output/SqlServerWriter.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Output/SqlServerWriter.cs#L12)
+Source: [Consumer.SchemaDesigner/Output/SqlServerWriter.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Output/SqlServerWriter.cs#L12)
 
 Writes a proposal as a Microsoft SQL Server table definition a person takes over and adapts: the table with the standard columns of a synchronized table, its internal primary key, the unique constraint on the anchor, the trigger that keeps its update stamp, and the target section that fills it.
 
@@ -37,7 +37,7 @@ public static string GetType(ColumnProposal column)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The type declaration.
 
-Source: [Consumer.SchemaDesigner/Output/SqlServerWriter.cs line 127](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Output/SqlServerWriter.cs#L127)
+Source: [Consumer.SchemaDesigner/Output/SqlServerWriter.cs line 127](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Output/SqlServerWriter.cs#L127)
 
 <a id="write-penguinconverters-syntra-consumer-schemadesigner-design-tableproposal-system-string-system-io-textwriter"></a>
 
@@ -57,4 +57,4 @@ public static void Write(TableProposal proposal, string defaultSchema, TextWrite
 | `defaultSchema` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The schema of the table when the table name states none. |
 | `writer` | [TextWriter](https://learn.microsoft.com/dotnet/api/system.io.textwriter "System.IO.TextWriter") | Where to write. |
 
-Source: [Consumer.SchemaDesigner/Output/SqlServerWriter.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Output/SqlServerWriter.cs#L50)
+Source: [Consumer.SchemaDesigner/Output/SqlServerWriter.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Output/SqlServerWriter.cs#L50)

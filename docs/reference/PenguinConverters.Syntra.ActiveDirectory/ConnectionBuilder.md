@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/ConnectionBuilder.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L13)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L13)
 
 Fluent builder for constructing [`Connection`](Connection.md) instances with a chainable API.
 
@@ -29,7 +29,7 @@ Initializes a new instance of the [`ConnectionBuilder`](ConnectionBuilder.md) cl
 public ConnectionBuilder()
 ```
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L26)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L26)
 
 <a id="ctor-microsoft-extensions-logging-ilogger"></a>
 
@@ -47,7 +47,7 @@ public ConnectionBuilder(ILogger logger)
 |---|---|---|
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger") | The logger instance for the connection. |
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L35)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L35)
 
 ## Methods
 
@@ -88,7 +88,7 @@ public ConnectionBuilder AddAuthType(AuthType authType)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L95)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L95)
 
 <a id="addbasedn-system-string"></a>
 
@@ -108,7 +108,7 @@ public ConnectionBuilder AddBaseDN(string baseDn)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L60)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L60)
 
 <a id="addcredentials-penguinconverters-keyra-settings-secret-penguinconverters-keyra-settings-secret"></a>
 
@@ -129,7 +129,7 @@ public ConnectionBuilder AddCredentials(Secret username, Secret password)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L107)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L107)
 
 <a id="adddecoder-system-string-system-func-system-byte-system-object"></a>
 
@@ -150,7 +150,7 @@ public ConnectionBuilder AddDecoder(string attributeName, Func<byte[][], object?
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L148)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L148)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -170,7 +170,7 @@ public ConnectionBuilder AddDecryptor(Decryptor decryptor)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L120)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L120)
 
 <a id="adddomaincontroller-system-string"></a>
 
@@ -190,7 +190,7 @@ public ConnectionBuilder AddDomainController(string domainController)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L49)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L49)
 
 <a id="addport-system-int32"></a>
 
@@ -210,7 +210,7 @@ public ConnectionBuilder AddPort(int port)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L71)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L71)
 
 <a id="addschemadecoders-system-collections-generic-dictionary-system-string-system-func-system-byte-system-object"></a>
 
@@ -230,7 +230,7 @@ public ConnectionBuilder AddSchemaDecoders(Dictionary<string, Func<byte[][], obj
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L133)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L133)
 
 <a id="build"></a>
 
@@ -244,7 +244,7 @@ public Connection Build()
 
 **Returns:** [Connection](Connection.md "PenguinConverters.Syntra.ActiveDirectory.Connection") - A fully configured [`Connection`](Connection.md).
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 226](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L226)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 226](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L226)
 
 <a id="setclientfactory-system-func-penguinconverters-syntra-activedirectory-ldap-ldapclientvendor-penguinconverters-syntra-activedirectory-ldap-ildapclient"></a>
 
@@ -264,7 +264,7 @@ public ConnectionBuilder SetClientFactory(Func<LdapClientVendor, ILdapClient> cl
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 172](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L172)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 172](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L172)
 
 <a id="setpagesize-system-int32"></a>
 
@@ -284,7 +284,7 @@ public ConnectionBuilder SetPageSize(int pageSize)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 205](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L205)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 205](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L205)
 
 <a id="setreferralchasing-system-directoryservices-protocols-referralchasingoptions"></a>
 
@@ -304,7 +304,7 @@ public ConnectionBuilder SetReferralChasing(ReferralChasingOptions options)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 216](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L216)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 216](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L216)
 
 <a id="setsearchscope-system-directoryservices-protocols-searchscope"></a>
 
@@ -324,7 +324,7 @@ public ConnectionBuilder SetSearchScope(SearchScope searchScope)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 194](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L194)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 194](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L194)
 
 <a id="setsecuresocketlayer-system-boolean"></a>
 
@@ -344,7 +344,7 @@ public ConnectionBuilder SetSecureSocketLayer(bool useSsl)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L84)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L84)
 
 <a id="settimeout-system-timespan"></a>
 
@@ -364,7 +364,7 @@ public ConnectionBuilder SetTimeout(TimeSpan timeout)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 183](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L183)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 183](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L183)
 
 <a id="setvendor-penguinconverters-syntra-activedirectory-ldap-ldapclientvendor"></a>
 
@@ -384,4 +384,4 @@ public ConnectionBuilder SetVendor(LdapClientVendor vendor)
 
 **Returns:** [ConnectionBuilder](ConnectionBuilder.md "PenguinConverters.Syntra.ActiveDirectory.ConnectionBuilder") - This builder for chaining.
 
-Source: [ActiveDirectory/ConnectionBuilder.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ConnectionBuilder.cs#L161)
+Source: [ActiveDirectory/ConnectionBuilder.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ConnectionBuilder.cs#L161)

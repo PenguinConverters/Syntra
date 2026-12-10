@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Consumer.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Consumer.cs#L20)
+Source: [Consumer.SchemaDesigner/Consumer.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Consumer.cs#L20)
 
 A consumer that writes nothing to a target. It reads every entity of one source, profiles the values of each property, and reports the schema it recommends for them: an assistant for the person who designs the table, not a tool that creates it.
 
@@ -35,7 +35,7 @@ public const string Caveat = "An approximation drawn from the data delivered now
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.SchemaDesigner/Consumer.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Consumer.cs#L27)
+Source: [Consumer.SchemaDesigner/Consumer.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Consumer.cs#L27)
 
 ## Properties
 
@@ -55,7 +55,7 @@ public TextWriter Output { get; set; }
 
 **Type:** [TextWriter](https://learn.microsoft.com/dotnet/api/system.io.textwriter "System.IO.TextWriter")
 
-Source: [Consumer.SchemaDesigner/Consumer.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Consumer.cs#L51)
+Source: [Consumer.SchemaDesigner/Consumer.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Consumer.cs#L51)
 
 ## Methods
 
@@ -79,7 +79,7 @@ public void DeserializeAndApplyConfiguration()
 
 The section is the target section of a job, written for another consumer. Where it cannot be read as the description of a table, the designer goes on without it: the table name and the key then come from the command line.
 
-Source: [Consumer.SchemaDesigner/Consumer.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Consumer.cs#L65)
+Source: [Consumer.SchemaDesigner/Consumer.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Consumer.cs#L65)
 
 <a id="finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -102,7 +102,7 @@ public override Task FinalizeAsync(IProvider provider, CancellationToken cancell
 
 Overrides: [`Consumer.FinalizeAsync`](../PenguinConverters.Syntra.Core.Target/Consumer.md#finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Consumer.SchemaDesigner/Consumer.cs line 112](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Consumer.cs#L112)
+Source: [Consumer.SchemaDesigner/Consumer.cs line 112](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Consumer.cs#L112)
 
 <a id="synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -125,4 +125,4 @@ public override Task SynchronizeAsync(IProvider provider, CancellationToken canc
 
 Overrides: [`Consumer.SynchronizeAsync`](../PenguinConverters.Syntra.Core.Target/Consumer.md#synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Consumer.SchemaDesigner/Consumer.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Consumer.cs#L81)
+Source: [Consumer.SchemaDesigner/Consumer.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Consumer.cs#L81)

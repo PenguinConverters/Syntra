@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/CatalogParameter.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L6)
+Source: [Api/Catalog/CatalogParameter.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L6)
 
 A parameter of a table-valued function or a stored procedure.
 
@@ -39,7 +39,7 @@ public CatalogParameter(string name, string edmName, CatalogType type, bool isOu
 | `isTableValued` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether the parameter takes a table. |
 | `properties` | [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt; | Extended properties of the parameter, by name. |
 
-Source: [Api/Catalog/CatalogParameter.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L19)
+Source: [Api/Catalog/CatalogParameter.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L19)
 
 ## Properties
 
@@ -67,7 +67,7 @@ public string? Description { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Api/Catalog/CatalogParameter.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L77)
+Source: [Api/Catalog/CatalogParameter.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L77)
 
 <a id="edmname"></a>
 
@@ -81,7 +81,7 @@ public string EdmName { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/CatalogParameter.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L47)
+Source: [Api/Catalog/CatalogParameter.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L47)
 
 <a id="isoutput"></a>
 
@@ -95,7 +95,7 @@ public bool IsOutput { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogParameter.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L57)
+Source: [Api/Catalog/CatalogParameter.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L57)
 
 <a id="isrequired"></a>
 
@@ -109,7 +109,7 @@ public bool IsRequired { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogParameter.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L82)
+Source: [Api/Catalog/CatalogParameter.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L82)
 
 <a id="issupported"></a>
 
@@ -123,7 +123,7 @@ public bool IsSupported { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogParameter.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L72)
+Source: [Api/Catalog/CatalogParameter.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L72)
 
 <a id="istablevalued"></a>
 
@@ -137,7 +137,7 @@ public bool IsTableValued { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogParameter.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L62)
+Source: [Api/Catalog/CatalogParameter.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L62)
 
 <a id="name"></a>
 
@@ -151,7 +151,7 @@ public string Name { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/CatalogParameter.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L42)
+Source: [Api/Catalog/CatalogParameter.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L42)
 
 <a id="properties"></a>
 
@@ -165,7 +165,7 @@ public IReadOnlyDictionary<string, string> Properties { get; }
 
 **Type:** [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Api/Catalog/CatalogParameter.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L67)
+Source: [Api/Catalog/CatalogParameter.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L67)
 
 <a id="type"></a>
 
@@ -179,4 +179,4 @@ public CatalogType Type { get; }
 
 **Type:** [CatalogType](CatalogType.md "PenguinConverters.Syntra.Api.Catalog.CatalogType")
 
-Source: [Api/Catalog/CatalogParameter.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogParameter.cs#L52)
+Source: [Api/Catalog/CatalogParameter.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogParameter.cs#L52)

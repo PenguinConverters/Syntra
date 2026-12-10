@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L9)
+Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L9)
 
 Issues a token that was configured rather than negotiated, for an API whose credential is a long-lived personal or service token.
 
@@ -36,7 +36,7 @@ public StaticAccessTokenProvider(string token, IEnumerable<string>? allowedHosts
 | `token` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The token to present. |
 | `allowedHosts` | [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1 "System.Collections.Generic.IEnumerable<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;? | The hosts the token may be presented to. An empty set allows any host, which is what a configuration naming a single service root amounts to. |
 
-Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L27)
+Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L27)
 
 ## Properties
 
@@ -58,7 +58,7 @@ public AllowedHostsValidator AllowedHostsValidator { get; }
 
 Implements: `IAccessTokenProvider.AllowedHostsValidator`
 
-Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L38)
+Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L38)
 
 ## Methods
 
@@ -88,4 +88,4 @@ public Task<string> GetAuthorizationTokenAsync(Uri uri, Dictionary<string, objec
 
 Implements: `IAccessTokenProvider.GetAuthorizationTokenAsync`
 
-Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L45)
+Source: [Provider.RESTful/Authentication/StaticAccessTokenProvider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/StaticAccessTokenProvider.cs#L45)

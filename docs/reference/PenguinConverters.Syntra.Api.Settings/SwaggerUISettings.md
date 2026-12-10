@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Settings/SwaggerUISettings.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/SwaggerUISettings.cs#L14)
+Source: [Api/Settings/SwaggerUISettings.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/SwaggerUISettings.cs#L14)
 
 Settings of the Swagger UI page, which renders the OpenAPI description of the API in a browser and sends requests from it.
 
@@ -34,7 +34,7 @@ public const string SectionName = "Api:SwaggerUI"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/SwaggerUISettings.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/SwaggerUISettings.cs#L21)
+Source: [Api/Settings/SwaggerUISettings.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/SwaggerUISettings.cs#L21)
 
 ## Properties
 
@@ -55,7 +55,7 @@ public bool Enabled { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Settings/SwaggerUISettings.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/SwaggerUISettings.cs#L30)
+Source: [Api/Settings/SwaggerUISettings.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/SwaggerUISettings.cs#L30)
 
 <a id="routeprefix"></a>
 
@@ -69,4 +69,4 @@ public string RoutePrefix { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/SwaggerUISettings.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/SwaggerUISettings.cs#L35)
+Source: [Api/Settings/SwaggerUISettings.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/SwaggerUISettings.cs#L35)

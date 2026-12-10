@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Types](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Types/QuickDictionary.cs line 669](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L669)
+Source: [Core/Types/QuickDictionary.cs line 669](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L669)
 
 Enumerates the keys of a [`QuickDictionary`](QuickDictionary.md) in insertion order.
 
@@ -32,7 +32,7 @@ public string Current { get; }
 
 Implements: [`IEnumerator<string>.Current`](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerator-1.current)
 
-Source: [Core/Types/QuickDictionary.cs line 685](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L685)
+Source: [Core/Types/QuickDictionary.cs line 685](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L685)
 
 ## Methods
 
@@ -53,7 +53,7 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Core/Types/QuickDictionary.cs line 714](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L714)
+Source: [Core/Types/QuickDictionary.cs line 714](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L714)
 
 <a id="movenext"></a>
 
@@ -69,4 +69,4 @@ public bool MoveNext()
 
 Implements: [`IEnumerator.MoveNext`](https://learn.microsoft.com/dotnet/api/system.collections.ienumerator.movenext)
 
-Source: [Core/Types/QuickDictionary.cs line 691](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L691)
+Source: [Core/Types/QuickDictionary.cs line 691](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L691)

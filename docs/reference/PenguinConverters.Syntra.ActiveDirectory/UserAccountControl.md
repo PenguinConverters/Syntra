@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/UserAccountControl.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/UserAccountControl.cs#L8)
+Source: [ActiveDirectory/UserAccountControl.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/UserAccountControl.cs#L8)
 
 Flags that define the behavior and state of an Active Directory user account. Corresponds to the `userAccountControl` attribute in AD.
 

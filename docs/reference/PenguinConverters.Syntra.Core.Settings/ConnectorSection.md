@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Settings/ConnectorSection.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/ConnectorSection.cs#L14)
+Source: [Core/Settings/ConnectorSection.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/ConnectorSection.cs#L15)
 
 One connector section of a job configuration document - `source` or `target` - kept as the author wrote it, so that every setting of the section reaches the connector.
 
@@ -14,13 +14,14 @@ Inheritance: [object](https://learn.microsoft.com/dotnet/api/system.object "Syst
 
 ## Remarks
 
-A host reads only the connector assembly name from a section. Everything else in it belongs to the connector, which deserializes [`ConnectorSection.Content`](#content) into its own configuration type.
+A host reads only the connector assembly name from a section, and from a target whether the state of a run with errors is stored. Everything else in it belongs to the connector, which deserializes [`ConnectorSection.Content`](#content) into its own configuration type.
 
 ## Properties
 
 | Name | Description |
 |---|---|
 | [Content](#content) | Gets the complete section as UTF-8 encoded YAML. |
+| [SaveDeltaStateOnErrors](#savedeltastateonerrors) | Gets a value indicating whether the state a provider reports is stored after a run with errors, read from `saveDeltaStateOnErrors` of the section. Only a target section carries it; see [`DeltaState`](DeltaState.md). |
 | [Type](#type) | Gets the assembly name of the connector the section configures. |
 
 <a id="content"></a>
@@ -35,7 +36,21 @@ public byte[] Content { get; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]
 
-Source: [Core/Settings/ConnectorSection.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/ConnectorSection.cs#L60)
+Source: [Core/Settings/ConnectorSection.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/ConnectorSection.cs#L63)
+
+<a id="savedeltastateonerrors"></a>
+
+### SaveDeltaStateOnErrors
+
+Gets a value indicating whether the state a provider reports is stored after a run with errors, read from `saveDeltaStateOnErrors` of the section. Only a target section carries it; see [`DeltaState`](DeltaState.md).
+
+```csharp
+public bool SaveDeltaStateOnErrors { get; }
+```
+
+**Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
+
+Source: [Core/Settings/ConnectorSection.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/ConnectorSection.cs#L70)
 
 <a id="type"></a>
 
@@ -49,7 +64,7 @@ public string Type { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Settings/ConnectorSection.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/ConnectorSection.cs#L55)
+Source: [Core/Settings/ConnectorSection.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/ConnectorSection.cs#L58)
 
 ## Methods
 
@@ -77,7 +92,7 @@ public static ConnectorSection ForType(string type)
 
 **Returns:** [ConnectorSection](ConnectorSection.md "PenguinConverters.Syntra.Core.Settings.ConnectorSection") - The section.
 
-Source: [Core/Settings/ConnectorSection.cs line 124](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/ConnectorSection.cs#L124)
+Source: [Core/Settings/ConnectorSection.cs line 155](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/ConnectorSection.cs#L155)
 
 <a id="read-system-string-system-string-system-string"></a>
 
@@ -105,7 +120,7 @@ public static ConnectorSection? Read(string document, string sectionName, string
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when the section is not a mapping or does not name a connector type. |
 
-Source: [Core/Settings/ConnectorSection.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/ConnectorSection.cs#L82)
+Source: [Core/Settings/ConnectorSection.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/ConnectorSection.cs#L92)
 
 <a id="retarget-system-string-system-collections-generic-ireadonlydictionary-system-string-system-string"></a>
 
@@ -126,4 +141,4 @@ public ConnectorSection Retarget(string type, IReadOnlyDictionary<string, string
 
 **Returns:** [ConnectorSection](ConnectorSection.md "PenguinConverters.Syntra.Core.Settings.ConnectorSection") - The section for the other connector. This section is not changed.
 
-Source: [Core/Settings/ConnectorSection.cs line 142](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/ConnectorSection.cs#L142)
+Source: [Core/Settings/ConnectorSection.cs line 173](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/ConnectorSection.cs#L173)

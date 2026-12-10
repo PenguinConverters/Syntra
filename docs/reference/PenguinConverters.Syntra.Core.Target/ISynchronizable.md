@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Target](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Target/ISynchronizable.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/ISynchronizable.cs#L9)
+Source: [Core/Target/ISynchronizable.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/ISynchronizable.cs#L9)
 
 Provides entity-level synchronization support on the consumer side. Implement this interface on a consumer to receive per-entity update callbacks.
 
@@ -37,4 +37,4 @@ ValueTask UpdateEntityAsync(IEntity entity, CancellationToken cancellationToken 
 
 **Returns:** [ValueTask](https://learn.microsoft.com/dotnet/api/system.threading.tasks.valuetask "System.Threading.Tasks.ValueTask") - A task that completes when the entity has been written to the target.
 
-Source: [Core/Target/ISynchronizable.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/ISynchronizable.cs#L19)
+Source: [Core/Target/ISynchronizable.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/ISynchronizable.cs#L19)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tufin](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tufin](../assemblies/PenguinConverters.Syntra.Provider.Tufin.md)  
-Source: [Provider.Tufin/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/ProviderBuilder.cs#L6)
+Source: [Provider.Tufin/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/ProviderBuilder.cs#L6)
 
 Builds a Tufin [`Provider`](Provider.md).
 
@@ -33,4 +33,4 @@ protected override Provider CreateProvider()
 
 Overrides: [`ProviderBuilder.CreateProvider`](../PenguinConverters.Syntra.Provider.RESTful/ProviderBuilder.md#createprovider)
 
-Source: [Provider.Tufin/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/ProviderBuilder.cs#L11)
+Source: [Provider.Tufin/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/ProviderBuilder.cs#L11)

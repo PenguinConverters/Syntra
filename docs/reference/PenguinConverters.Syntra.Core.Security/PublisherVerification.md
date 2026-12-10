@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Security/PublisherVerification.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerification.cs#L18)
+Source: [Core/Security/PublisherVerification.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerification.cs#L18)
 
 What was established about who produced a file.
 
@@ -38,7 +38,7 @@ public PublisherVerification(PublisherTrust Trust, string? Subject, string? Thum
 | `Thumbprint` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The SHA-1 thumbprint of the signing certificate, which is what a certificate store and a signature dialog show, or `null` when there is no signature to take one from. |
 | `Detail` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The reason behind [`PublisherVerification.Trust`](#trust) when it is worth reporting, or `null`. |
 
-Source: [Core/Security/PublisherVerification.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerification.cs#L18)
+Source: [Core/Security/PublisherVerification.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerification.cs#L18)
 
 ## Properties
 
@@ -61,7 +61,7 @@ public string? Detail { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Core/Security/PublisherVerification.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerification.cs#L22)
+Source: [Core/Security/PublisherVerification.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerification.cs#L22)
 
 <a id="subject"></a>
 
@@ -75,7 +75,7 @@ public string? Subject { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Core/Security/PublisherVerification.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerification.cs#L20)
+Source: [Core/Security/PublisherVerification.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerification.cs#L20)
 
 <a id="thumbprint"></a>
 
@@ -89,7 +89,7 @@ public string? Thumbprint { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Core/Security/PublisherVerification.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerification.cs#L21)
+Source: [Core/Security/PublisherVerification.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerification.cs#L21)
 
 <a id="trust"></a>
 
@@ -103,4 +103,4 @@ public PublisherTrust Trust { get; init; }
 
 **Type:** [PublisherTrust](PublisherTrust.md "PenguinConverters.Syntra.Core.Security.PublisherTrust")
 
-Source: [Core/Security/PublisherVerification.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerification.cs#L19)
+Source: [Core/Security/PublisherVerification.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerification.cs#L19)

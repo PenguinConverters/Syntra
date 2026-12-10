@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Source/Provider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L15)
+Source: [Core/Source/Provider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L15)
 
 Abstract base implementation of [`IProvider`](IProvider.md) providing common functionality for configuration deserialization, logging, and credential disclosure.
 
@@ -39,7 +39,7 @@ protected Decryptor? Decryptor { get; private set; }
 
 **Type:** [Decryptor](../PenguinConverters.Keyra/Decryptor.md "PenguinConverters.Keyra.Decryptor")?
 
-Source: [Core/Source/Provider.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L33)
+Source: [Core/Source/Provider.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L33)
 
 <a id="deserializer"></a>
 
@@ -53,7 +53,7 @@ protected Func<byte[], Type, object>? Deserializer { get; private set; }
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[], [Type](https://learn.microsoft.com/dotnet/api/system.type "System.Type"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")&gt;?
 
-Source: [Core/Source/Provider.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L27)
+Source: [Core/Source/Provider.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L27)
 
 <a id="haderrors"></a>
 
@@ -69,7 +69,7 @@ public virtual bool HadErrors { get; protected set; }
 
 Implements: [`IProvider.HadErrors`](IProvider.md#haderrors)
 
-Source: [Core/Source/Provider.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L49)
+Source: [Core/Source/Provider.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L49)
 
 <a id="logger"></a>
 
@@ -83,7 +83,7 @@ protected ILogger Logger { get; private set; }
 
 **Type:** [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger")
 
-Source: [Core/Source/Provider.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L22)
+Source: [Core/Source/Provider.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L22)
 
 <a id="metadata"></a>
 
@@ -99,7 +99,7 @@ public virtual byte[]? Metadata { get; }
 
 Implements: [`IProvider.Metadata`](IProvider.md#metadata)
 
-Source: [Core/Source/Provider.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L46)
+Source: [Core/Source/Provider.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L46)
 
 <a id="rawconfiguration"></a>
 
@@ -113,7 +113,7 @@ protected byte[]? RawConfiguration { get; set; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]?
 
-Source: [Core/Source/Provider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L38)
+Source: [Core/Source/Provider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L38)
 
 <a id="rawmetadata"></a>
 
@@ -127,7 +127,7 @@ protected byte[]? RawMetadata { get; set; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]?
 
-Source: [Core/Source/Provider.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L43)
+Source: [Core/Source/Provider.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L43)
 
 <a id="sourcesettings"></a>
 
@@ -141,7 +141,7 @@ protected virtual object? SourceSettings { get; }
 
 **Type:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?
 
-Source: [Core/Source/Provider.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L55)
+Source: [Core/Source/Provider.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L55)
 
 ## Methods
 
@@ -178,7 +178,7 @@ protected T? DeserializeConfiguration<T>() where T : class
 
 **Returns:** T? - The deserialized configuration, or the default value if no configuration or deserializer is set.
 
-Source: [Core/Source/Provider.cs line 236](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L236)
+Source: [Core/Source/Provider.cs line 236](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L236)
 
 <a id="deserializemetadata-1"></a>
 
@@ -198,7 +198,7 @@ protected T? DeserializeMetadata<T>() where T : class
 
 **Returns:** T? - The deserialized metadata, or the default value if no metadata or deserializer is set.
 
-Source: [Core/Source/Provider.cs line 249](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L249)
+Source: [Core/Source/Provider.cs line 249](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L249)
 
 <a id="resolvesourceproperties-system-collections-generic-ienumerable-system-string"></a>
 
@@ -224,7 +224,7 @@ protected Dictionary<string, object?> ResolveSourceProperties(IEnumerable<string
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when a name of the source scope is neither a fact nor a setting holding a plain value. |
 
-Source: [Core/Source/Provider.cs line 190](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L190)
+Source: [Core/Source/Provider.cs line 190](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L190)
 
 <a id="retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken"></a>
 
@@ -247,7 +247,7 @@ public abstract IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Implements: [`IProvider.RetrieveAsync`](IProvider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Core/Source/Provider.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L62)
+Source: [Core/Source/Provider.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L62)
 
 <a id="setconfiguration-system-byte"></a>
 
@@ -265,7 +265,7 @@ public void SetConfiguration(byte[] configuration)
 |---|---|---|
 | `configuration` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] | The configuration bytes. |
 
-Source: [Core/Source/Provider.cs line 217](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L217)
+Source: [Core/Source/Provider.cs line 217](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L217)
 
 <a id="setdecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -283,7 +283,7 @@ public void SetDecryptor(Decryptor decryptor)
 |---|---|---|
 | `decryptor` | [Decryptor](../PenguinConverters.Keyra/Decryptor.md "PenguinConverters.Keyra.Decryptor") | The decryptor holding the vault key. |
 
-Source: [Core/Source/Provider.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L86)
+Source: [Core/Source/Provider.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L86)
 
 <a id="setdeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -301,7 +301,7 @@ public void SetDeserializer(Func<byte[], Type, object> deserializer)
 |---|---|---|
 | `deserializer` | [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[], [Type](https://learn.microsoft.com/dotnet/api/system.type "System.Type"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")&gt; | The deserializer function. |
 
-Source: [Core/Source/Provider.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L77)
+Source: [Core/Source/Provider.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L77)
 
 <a id="setlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -319,7 +319,7 @@ public void SetLogger(ILogger logger)
 |---|---|---|
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger") | The logger to use. |
 
-Source: [Core/Source/Provider.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L68)
+Source: [Core/Source/Provider.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L68)
 
 <a id="setmetadata-system-byte"></a>
 
@@ -337,7 +337,7 @@ public void SetMetadata(byte[]? metadata)
 |---|---|---|
 | `metadata` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]? | The metadata bytes. |
 
-Source: [Core/Source/Provider.cs line 226](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L226)
+Source: [Core/Source/Provider.cs line 226](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L226)
 
 <a id="trydisclose-penguinconverters-keyra-settings-secret-system-char"></a>
 
@@ -358,7 +358,7 @@ protected bool TryDisclose(Secret? secret, out char[] plaintext)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` if the value was disclosed; otherwise, `false`.
 
-Source: [Core/Source/Provider.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L100)
+Source: [Core/Source/Provider.cs line 100](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L100)
 
 <a id="trygetsourcefact-system-string-system-object"></a>
 
@@ -379,7 +379,7 @@ protected virtual bool TryGetSourceFact(string name, out object? value)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the connector knows the fact.
 
-Source: [Core/Source/Provider.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L130)
+Source: [Core/Source/Provider.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L130)
 
 <a id="tryresolvesource-system-string-system-object"></a>
 
@@ -400,4 +400,4 @@ protected bool TryResolveSource(string name, out object? value)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the name is a fact or a setting holding a plain value.
 
-Source: [Core/Source/Provider.cs line 144](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Source/Provider.cs#L144)
+Source: [Core/Source/Provider.cs line 144](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Source/Provider.cs#L144)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Endpoints](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Endpoints/MetadataHandler.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/MetadataHandler.cs#L21)
+Source: [Api/Endpoints/MetadataHandler.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/MetadataHandler.cs#L21)
 
 Serves the descriptions of the service. Every description is built from what the database catalog shows the caller, so it lists the objects that caller may reach and no others.
 
@@ -34,7 +34,7 @@ public MetadataHandler(RequestServices services)
 |---|---|---|
 | `services` | [RequestServices](RequestServices.md "PenguinConverters.Syntra.Api.Endpoints.RequestServices") | The services of the request. |
 
-Source: [Api/Endpoints/MetadataHandler.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/MetadataHandler.cs#L38)
+Source: [Api/Endpoints/MetadataHandler.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/MetadataHandler.cs#L38)
 
 ## Methods
 
@@ -69,7 +69,7 @@ public Task HandleCsdlAsync(HttpContext context)
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | The model cannot be written. |
 
-Source: [Api/Endpoints/MetadataHandler.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/MetadataHandler.cs#L86)
+Source: [Api/Endpoints/MetadataHandler.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/MetadataHandler.cs#L86)
 
 <a id="handledescribeasync-microsoft-aspnetcore-http-httpcontext-system-string"></a>
 
@@ -96,7 +96,7 @@ public Task HandleDescribeAsync(HttpContext context, string name)
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The object does not exist or the caller cannot see it. |
 
-Source: [Api/Endpoints/MetadataHandler.cs line 168](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/MetadataHandler.cs#L168)
+Source: [Api/Endpoints/MetadataHandler.cs line 168](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/MetadataHandler.cs#L168)
 
 <a id="handleopenapiasync-microsoft-aspnetcore-http-httpcontext-penguinconverters-syntra-api-endpoints-openapiformat"></a>
 
@@ -124,7 +124,7 @@ public Task HandleOpenApiAsync(HttpContext context, OpenApiFormat? format)
 | [ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception "System.ArgumentNullException") | `context` is `null`. |
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | `format` is `null` and the `Accept` header names neither JSON nor YAML. |
 
-Source: [Api/Endpoints/MetadataHandler.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/MetadataHandler.cs#L117)
+Source: [Api/Endpoints/MetadataHandler.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/MetadataHandler.cs#L117)
 
 <a id="handleservicedocumentasync-microsoft-aspnetcore-http-httpcontext"></a>
 
@@ -144,4 +144,4 @@ public Task HandleServiceDocumentAsync(HttpContext context)
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the response is written.
 
-Source: [Api/Endpoints/MetadataHandler.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/MetadataHandler.cs#L52)
+Source: [Api/Endpoints/MetadataHandler.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/MetadataHandler.cs#L52)

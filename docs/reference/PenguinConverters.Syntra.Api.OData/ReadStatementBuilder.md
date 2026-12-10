@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/ReadStatementBuilder.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatementBuilder.cs#L12)
+Source: [Api/OData/ReadStatementBuilder.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatementBuilder.cs#L12)
 
 Composes the statement of a read. The statement is one parameterised `SELECT` over the table, view or table-valued function: names come from the catalog and are quoted, values are parameters of the type of the column or parameter they belong to.
 
@@ -33,7 +33,7 @@ public const string CommittedBoundVariable = "@S1Committed"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/ReadStatementBuilder.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatementBuilder.cs#L35)
+Source: [Api/OData/ReadStatementBuilder.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatementBuilder.cs#L35)
 
 <a id="pagealias"></a>
 
@@ -47,7 +47,7 @@ public const string PageAlias = "PAGE"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/ReadStatementBuilder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatementBuilder.cs#L24)
+Source: [Api/OData/ReadStatementBuilder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatementBuilder.cs#L24)
 
 <a id="rownumbercolumn"></a>
 
@@ -61,7 +61,7 @@ public const string RowNumberColumn = "__S1Row"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/ReadStatementBuilder.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatementBuilder.cs#L29)
+Source: [Api/OData/ReadStatementBuilder.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatementBuilder.cs#L29)
 
 <a id="sourcealias"></a>
 
@@ -75,7 +75,7 @@ public const string SourceAlias = "SRC"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/ReadStatementBuilder.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatementBuilder.cs#L19)
+Source: [Api/OData/ReadStatementBuilder.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatementBuilder.cs#L19)
 
 ## Methods
 
@@ -115,7 +115,7 @@ public static ReadStatement Build(CatalogObject catalogObject, ResourcePath path
 
 A read that orders or filters by a row version column is a read of changes. A change made by a transaction that is still open carries a lower row version than changes committed after it began, and is not visible yet; a caller that remembered the highest row version it saw would pass that change and never read it. Such a read therefore returns only rows below `MIN_ACTIVE_ROWVERSION()`: the rows at and above the oldest open change are held back until it is committed. The bound is taken by a statement of its own in front of the read, so the read sees every change committed below it also when the database reads from row versions (read committed snapshot).
 
-Source: [Api/OData/ReadStatementBuilder.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatementBuilder.cs#L60)
+Source: [Api/OData/ReadStatementBuilder.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatementBuilder.cs#L60)
 
 <a id="buildseekpredicate-system-collections-generic-ireadonlylist-penguinconverters-syntra-api-odata-sortcolumn-system-collections-generic-ireadonlylist-system-object-system-boolean-system-string-penguinconverters-syntra-api-odata-sqlparameterlist"></a>
 
@@ -139,4 +139,4 @@ public static string BuildSeekPredicate(IReadOnlyList<SortColumn> sort, IReadOnl
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - A condition with one branch per ordering column: the columns in front of it equal their values and the column itself lies beyond its value. A `NULL` is ordered in front of every value, and each branch is written for whether its value is one, so no branch tests a parameter for `NULL`.
 
-Source: [Api/OData/ReadStatementBuilder.cs line 192](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ReadStatementBuilder.cs#L192)
+Source: [Api/OData/ReadStatementBuilder.cs line 192](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ReadStatementBuilder.cs#L192)

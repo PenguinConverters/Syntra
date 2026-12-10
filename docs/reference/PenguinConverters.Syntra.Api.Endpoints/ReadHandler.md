@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Endpoints](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Endpoints/ReadHandler.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ReadHandler.cs#L15)
+Source: [Api/Endpoints/ReadHandler.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ReadHandler.cs#L15)
 
 Serves a read of a table, a view or a table-valued function. Rows are written to the response as they arrive from the database; the result is never held in memory as a whole.
 
@@ -34,7 +34,7 @@ public ReadHandler(RequestServices services)
 |---|---|---|
 | `services` | [RequestServices](RequestServices.md "PenguinConverters.Syntra.Api.Endpoints.RequestServices") | The services of the request. |
 
-Source: [Api/Endpoints/ReadHandler.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ReadHandler.cs#L41)
+Source: [Api/Endpoints/ReadHandler.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ReadHandler.cs#L41)
 
 ## Methods
 
@@ -67,4 +67,4 @@ public Task HandleAsync(HttpContext context, string path)
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The request cannot be served. |
 
-Source: [Api/Endpoints/ReadHandler.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ReadHandler.cs#L57)
+Source: [Api/Endpoints/ReadHandler.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ReadHandler.cs#L57)

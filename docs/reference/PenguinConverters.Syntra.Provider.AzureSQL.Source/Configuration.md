@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.AzureSQL.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.AzureSQL](../assemblies/PenguinConverters.Syntra.Provider.AzureSQL.md)  
-Source: [Provider.AzureSQL/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureSQL/Source/Configuration.cs#L10)
+Source: [Provider.AzureSQL/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureSQL/Source/Configuration.cs#L10)
 
 Configuration settings for the Azure SQL source provider. Defines SQL connection parameters and offset-based delta synchronization settings.
 
@@ -37,7 +37,7 @@ public Secret? ConnectionString { get; set; }
 
 { Value: "Server=sql.contoso.com;Database=Syntra;Integrated Security=true;Encrypt=true", Protected: false }
 
-Source: [Provider.AzureSQL/Source/Configuration.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureSQL/Source/Configuration.cs#L19)
+Source: [Provider.AzureSQL/Source/Configuration.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureSQL/Source/Configuration.cs#L19)
 
 <a id="offsetcolumn"></a>
 
@@ -55,7 +55,7 @@ public string? OffsetColumn { get; set; }
 
 ModifiedDate
 
-Source: [Provider.AzureSQL/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureSQL/Source/Configuration.cs#L32)
+Source: [Provider.AzureSQL/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureSQL/Source/Configuration.cs#L32)
 
 <a id="tablename"></a>
 
@@ -73,7 +73,7 @@ public string? TableName { get; set; }
 
 dbo.Employee
 
-Source: [Provider.AzureSQL/Source/Configuration.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureSQL/Source/Configuration.cs#L25)
+Source: [Provider.AzureSQL/Source/Configuration.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureSQL/Source/Configuration.cs#L25)
 
 <a id="whereclause"></a>
 
@@ -91,4 +91,4 @@ public string? WhereClause { get; set; }
 
 "Active = 1"
 
-Source: [Provider.AzureSQL/Source/Configuration.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureSQL/Source/Configuration.cs#L39)
+Source: [Provider.AzureSQL/Source/Configuration.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureSQL/Source/Configuration.cs#L39)

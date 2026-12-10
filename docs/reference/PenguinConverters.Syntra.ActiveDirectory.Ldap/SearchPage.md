@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L63)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L63)
 
 One page of a directory search.
 
@@ -36,7 +36,7 @@ public SearchPage(IReadOnlyList<SearchEntry> Entries, byte[]? Cookie)
 | `Entries` | [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[SearchEntry](SearchEntry.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.SearchEntry")&gt; | The entries of the page. |
 | `Cookie` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]? | The cookie that continues the search, or `null` when the page is the last. |
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L63)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L63)
 
 ## Properties
 
@@ -57,7 +57,7 @@ public byte[]? Cookie { get; init; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]?
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L65)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L65)
 
 <a id="entries"></a>
 
@@ -71,4 +71,4 @@ public IReadOnlyList<SearchEntry> Entries { get; init; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[SearchEntry](SearchEntry.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.SearchEntry")&gt;
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L64)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L64)
