@@ -54,16 +54,9 @@ internal sealed class TargetColumn
     public short MaxLength { get; }
 
     /// <summary>
-    /// Gets a value indicating whether a value can be longer than the column holds: a character
-    /// or binary type of a declared length. A MAX type, and the legacy text, ntext and image
-    /// types, hold any length.
-    /// </summary>
-    public bool IsLengthBound =>
-        MaxLength > 0 && BaseType is "CHAR" or "VARCHAR" or "NCHAR" or "NVARCHAR" or "BINARY" or "VARBINARY";
-
-    /// <summary>
-    /// Gets the declaration of the same kind of data without a length limit, which a staging
-    /// column carries so that the bulk copy accepts a value of any length.
+    /// Gets the declaration of the same kind of data without a length limit: <c>VARCHAR(MAX)</c>,
+    /// <c>NVARCHAR(MAX)</c> or <c>VARBINARY(MAX)</c> for a character or binary column, and the
+    /// declaration itself for any other.
     /// </summary>
     public string UnboundedDeclaration => BaseType switch
     {

@@ -445,14 +445,12 @@ internal static class SqlStatementBuilder
     /// <param name="tempTableName">The staging table name.</param>
     /// <param name="columns">The target columns the staging table mirrors.</param>
     /// <param name="unbounded">
-    /// The columns staged without a length limit, so the bulk copy accepts a value longer than
-    /// the target column; <c>null</c> for none. The bulk copy refuses such a value whatever
-    /// <c>ANSI_WARNINGS</c> says, and with it the whole batch.
+    /// The columns staged without a length limit, as <see cref="TargetColumn.UnboundedDeclaration"/>;
+    /// <c>null</c> for none.
     /// </param>
     /// <returns>
     /// A statement declaring every given column nullable with the type and collation of its target
-    /// column, a column in <paramref name="unbounded"/> as the MAX type of its kind, followed by
-    /// the <see cref="DeletedFlagColumn"/> control column.
+    /// column, followed by the <see cref="DeletedFlagColumn"/> control column.
     /// </returns>
     /// <exception cref="ArgumentException">Thrown when no columns are supplied.</exception>
     public static string BuildCreateTempTable(
@@ -527,15 +525,9 @@ internal static class SqlStatementBuilder
     /// The target column recording a deletion time, or <c>null</c> to delete rows physically.
     /// </param>
     /// <param name="keepPlan">Whether the plan compiled for the first batch is kept for the run.</param>
-    /// <param name="truncated">
-    /// The columns whose staged values are cut to the declared length of the target column,
-    /// which <see cref="BuildCreateTempTable"/> stages without a limit; <c>null</c> for none.
-    /// Every use of such a value - insert, update and change detection - reads the cut value,
-    /// so a row whose only difference is beyond the length is not written again on every run.
-    /// </param>
     /// <returns>The <c>MERGE</c> statement.</returns>
     /// <exception cref="ArgumentException">
-    /// Thrown when no columns or no primary keys are supplied, or a primary key is to be cut.
+    /// Thrown when no columns or no primary keys are supplied.
     /// </exception>
     public static string BuildMerge(
         string targetObject,
@@ -543,34 +535,30 @@ internal static class SqlStatementBuilder
         IReadOnlyList<TargetColumn> columns,
         IReadOnlyList<string> primaryKeys,
         string? softDeleteColumn,
-        bool keepPlan = false,
-        IReadOnlySet<string>? truncated = null)
+        bool keepPlan = false)
     {
         if (columns is null || columns.Count == 0)
             throw new ArgumentException("At least one column is required.", nameof(columns));
         if (primaryKeys is null || primaryKeys.Count == 0)
             throw new ArgumentException("At least one primary key is required.", nameof(primaryKeys));
-        if (truncated is not null && primaryKeys.Any(truncated.Contains))
-            throw new ArgumentException("A primary key column is never cut: two keys could become one.", nameof(truncated));
 
         HashSet<string> keySet = new HashSet<string>(primaryKeys, StringComparer.OrdinalIgnoreCase);
         List<TargetColumn> updatable = columns.Where(column => !keySet.Contains(column.Name)).ToList();
-        Func<TargetColumn, string> source = column => BuildSource(column, truncated);
 
         string deleted = QuoteIdentifier(DeletedFlagColumn);
         string columnList = string.Join(", ", columns.Select(column => QuoteIdentifier(column.Name)));
-        string sourceList = string.Join(", ", columns.Select(source));
+        string sourceList = string.Join(", ", columns.Select(column => $"SRC.{QuoteIdentifier(column.Name)}"));
         string keyMatch = string.Join(" AND ", primaryKeys.Select(key =>
             $"DST.{QuoteIdentifier(key)} = SRC.{QuoteIdentifier(key)}"));
 
         string? changed = updatable.Count == 0
             ? null
-            : $"EXISTS (SELECT {string.Join(", ", updatable.Select(column => BuildComparable(source(column), column)))} " +
-              $"EXCEPT SELECT {string.Join(", ", updatable.Select(column => BuildComparable($"DST.{QuoteIdentifier(column.Name)}", column)))})";
+            : $"EXISTS (SELECT {string.Join(", ", updatable.Select(column => BuildComparable("SRC", column)))} " +
+              $"EXCEPT SELECT {string.Join(", ", updatable.Select(column => BuildComparable("DST", column)))})";
 
         string matched = softDeleteColumn is null
-            ? BuildMatchedForHardDelete(updatable, deleted, changed, source)
-            : BuildMatchedForSoftDelete(updatable, deleted, changed, QuoteIdentifier(softDeleteColumn), source);
+            ? BuildMatchedForHardDelete(updatable, deleted, changed)
+            : BuildMatchedForSoftDelete(updatable, deleted, changed, QuoteIdentifier(softDeleteColumn));
 
         return $"""
             MERGE INTO
@@ -585,45 +573,6 @@ internal static class SqlStatementBuilder
                     ({columnList})
                 VALUES
                     ({sourceList}){(keepPlan ? "\nOPTION\n    (KEEPFIXED PLAN)" : string.Empty)};
-            """;
-    }
-
-    /// <summary>
-    /// Builds the query that counts, per column, the staged values longer than the target column
-    /// holds, which <see cref="BuildMerge"/> cuts.
-    /// </summary>
-    /// <param name="tempTableName">The staging table name.</param>
-    /// <param name="truncated">The columns whose values are cut; at least one.</param>
-    /// <returns>
-    /// One row with one count per column, in the order given. A character value counts when it
-    /// loses more than trailing blanks, which SQL Server drops without an error in any case; a
-    /// binary value when it loses any byte. Staged deletions are not counted: their values are
-    /// not written.
-    /// </returns>
-    /// <exception cref="ArgumentException">Thrown when no column is given.</exception>
-    public static string BuildTruncationCount(string tempTableName, IReadOnlyList<TargetColumn> truncated)
-    {
-        if (truncated is null || truncated.Count == 0)
-            throw new ArgumentException("At least one column is required.", nameof(truncated));
-
-        string counts = string.Join(ListSeparator, truncated.Select(column =>
-        {
-            string reference = $"SRC.{QuoteIdentifier(column.Name)}";
-            string cut = $"CAST({reference} AS {column.Declaration})";
-            string longer = column.BaseType is "BINARY" or "VARBINARY"
-                ? $"DATALENGTH({reference}) > DATALENGTH({cut})"
-                : $"LEN({reference}) > LEN({cut})";
-
-            return $"SUM(CASE WHEN {longer} THEN 1 ELSE 0 END)";
-        }));
-
-        return $"""
-            SELECT
-                {counts}
-            FROM
-                {QuoteIdentifier(tempTableName)} SRC
-            WHERE
-                SRC.{QuoteIdentifier(DeletedFlagColumn)} = 0;
             """;
     }
 
@@ -750,13 +699,8 @@ internal static class SqlStatementBuilder
     /// <param name="updatable">The staged non-key columns.</param>
     /// <param name="deleted">The quoted deletion flag column.</param>
     /// <param name="changed">The change-detection predicate, or <c>null</c> when there is nothing to update.</param>
-    /// <param name="source">Builds the expression that reads the staged value of a column.</param>
     /// <returns>A delete clause, followed by an update clause when there are columns to update.</returns>
-    private static string BuildMatchedForHardDelete(
-        List<TargetColumn> updatable,
-        string deleted,
-        string? changed,
-        Func<TargetColumn, string> source)
+    private static string BuildMatchedForHardDelete(List<TargetColumn> updatable, string deleted, string? changed)
     {
         string delete = $"""
             WHEN MATCHED AND (SRC.{deleted} = 1) THEN
@@ -767,7 +711,7 @@ internal static class SqlStatementBuilder
             return delete;
 
         string assignments = string.Join(ListSeparator, updatable.Select(column =>
-            $"DST.{QuoteIdentifier(column.Name)} = {source(column)}"));
+            $"DST.{QuoteIdentifier(column.Name)} = SRC.{QuoteIdentifier(column.Name)}"));
 
         return $"""
             {delete}
@@ -784,7 +728,6 @@ internal static class SqlStatementBuilder
     /// <param name="deleted">The quoted deletion flag column.</param>
     /// <param name="changed">The change-detection predicate, or <c>null</c> when there is nothing to update.</param>
     /// <param name="softDelete">The quoted target column recording the deletion time.</param>
-    /// <param name="source">Builds the expression that reads the staged value of a column.</param>
     /// <returns>
     /// One update clause that stamps an unmarked row for a staged deletion, and writes the staged
     /// values and clears the mark for a staged non-deletion that differs or is marked.
@@ -793,8 +736,7 @@ internal static class SqlStatementBuilder
         List<TargetColumn> updatable,
         string deleted,
         string? changed,
-        string softDelete,
-        Func<TargetColumn, string> source)
+        string softDelete)
     {
         string reinstated = changed is null
             ? $"DST.{softDelete} IS NOT NULL"
@@ -803,7 +745,7 @@ internal static class SqlStatementBuilder
         List<string> assignments = updatable
             .Select(column =>
                 $"DST.{QuoteIdentifier(column.Name)} = CASE WHEN SRC.{deleted} = 1 " +
-                $"THEN DST.{QuoteIdentifier(column.Name)} ELSE {source(column)} END")
+                $"THEN DST.{QuoteIdentifier(column.Name)} ELSE SRC.{QuoteIdentifier(column.Name)} END")
             .ToList();
 
         assignments.Add($"DST.{softDelete} = CASE WHEN SRC.{deleted} = 1 THEN SYSUTCDATETIME() ELSE NULL END");
@@ -849,29 +791,9 @@ internal static class SqlStatementBuilder
     }
 
     /// <summary>
-    /// Builds the expression that reads the staged value of a column.
-    /// </summary>
-    /// <param name="column">The column.</param>
-    /// <param name="truncated">The columns whose staged values are cut to fit, or <c>null</c> for none.</param>
-    /// <returns>
-    /// The staged column, or for a column to be cut, the staged column cast to the declaration of
-    /// the target column. A cast to a shorter character or binary type cuts the value without an
-    /// error, by bytes, whatever <c>ANSI_WARNINGS</c> says, so a character column of a UTF-8 or
-    /// double-byte collation is cut to what it can hold, never in the middle of a character.
-    /// </returns>
-    private static string BuildSource(TargetColumn column, IReadOnlySet<string>? truncated)
-    {
-        string reference = $"SRC.{QuoteIdentifier(column.Name)}";
-
-        return truncated is not null && truncated.Contains(column.Name)
-            ? $"CAST({reference} AS {column.Declaration})"
-            : reference;
-    }
-
-    /// <summary>
     /// Builds the expression under which a column takes part in change detection.
     /// </summary>
-    /// <param name="reference">The expression that reads the column, from the target or the staging table.</param>
+    /// <param name="alias">The table alias the column is read from.</param>
     /// <param name="column">The column to compare.</param>
     /// <returns>
     /// The column converted to binary for character, XML and large-object types, and the plain
@@ -879,8 +801,10 @@ internal static class SqlStatementBuilder
     /// binary value of its byte length, so the plan sizes its rows by the real width of the
     /// column; a MAX column, XML and the large-object types become <c>VARBINARY(MAX)</c>.
     /// </returns>
-    private static string BuildComparable(string reference, TargetColumn column)
+    private static string BuildComparable(string alias, TargetColumn column)
     {
+        string reference = $"{alias}.{QuoteIdentifier(column.Name)}";
+
         switch (column.BaseType)
         {
             case "CHAR":

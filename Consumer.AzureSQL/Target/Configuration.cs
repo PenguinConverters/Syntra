@@ -152,15 +152,17 @@ public class Configuration
     public bool SaveDeltaStateOnErrors { get; set; }
 
     /// <summary>
-    /// Gets or sets a value indicating whether a text or binary value longer than its column is
-    /// cut to the length of the column and written, instead of failing the whole batch and the
-    /// run. Defaults to <c>true</c>.
+    /// Gets or sets a value indicating whether each batch is merged under
+    /// <c>SET ANSI_WARNINGS OFF</c>, so a text or binary value longer than its column is cut to
+    /// fit instead of failing the whole batch and the run. Defaults to <c>true</c>.
     /// </summary>
     /// <remarks>
-    /// Applies to <c>char</c>, <c>varchar</c>, <c>nchar</c>, <c>nvarchar</c>, <c>binary</c> and
-    /// <c>varbinary</c> columns of a declared length, never to a primary key column: two keys cut
-    /// to the same value would become one row. Each column cut in a run is logged as a warning
-    /// with the number of values. No session option is changed.
+    /// The text and binary columns of the staging table are declared <c>MAX</c>, because the bulk
+    /// copy into it refuses an over-long value whatever <c>ANSI_WARNINGS</c> says; primary key
+    /// columns keep their declaration. <c>ANSI_WARNINGS</c> is set back on after every merge.
+    /// A value is cut without a message. Triggers on the target run under the same setting. A
+    /// target with a filtered index, an indexed view or an index on a computed column refuses
+    /// the merge under it (error 1934): set this to <c>false</c> for such a table.
     /// </remarks>
     /// <example>true</example>
     public bool TruncateText { get; set; } = true;

@@ -60,6 +60,16 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     private const int MaxMergeAttempts = 3;
 
     /// <summary>
+    /// Statement that lets the merge cut a value longer than its column instead of failing.
+    /// </summary>
+    private const string AnsiWarningsOff = "SET ANSI_WARNINGS OFF;";
+
+    /// <summary>
+    /// Statement that restores the default of the session after the merge.
+    /// </summary>
+    private const string AnsiWarningsOn = "SET ANSI_WARNINGS ON;";
+
+    /// <summary>
     /// Time, in seconds, allowed for dropping the staging table when the session is released.
     /// </summary>
     private const int ReleaseTimeoutSeconds = 30;
@@ -138,22 +148,6 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     /// The <c>MERGE</c> statement applied to every staged batch.
     /// </summary>
     private string? _mergeStatement;
-
-    /// <summary>
-    /// The columns whose values are cut to the length of the target column, in staging order;
-    /// empty when <see cref="Configuration.TruncateText"/> is off or no column is length-bound.
-    /// </summary>
-    private List<TargetColumn> _truncatedColumns = new List<TargetColumn>();
-
-    /// <summary>
-    /// The query that counts, per batch, the values the merge cuts; <c>null</c> when none is cut.
-    /// </summary>
-    private string? _truncationCountStatement;
-
-    /// <summary>
-    /// The number of values cut so far in this run, per column.
-    /// </summary>
-    private long[] _truncatedValues = [];
 
     /// <summary>
     /// The in-memory buffer of rows awaiting the next bulk copy.
@@ -285,7 +279,6 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             _streamCompleted = true;
 
             WarnAboutColumnsWithoutSource();
-            WarnAboutTruncatedColumns();
 
             Logger.LogInformation(
                 "Azure SQL synchronization completed: {Staged} row(s) staged, {Affected} target row(s) written, " +
@@ -422,15 +415,14 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
             cancellationToken).ConfigureAwait(false);
 
         HashSet<string> keySet = new HashSet<string>(primaryKeys, StringComparer.OrdinalIgnoreCase);
-        _truncatedColumns = _configuration.TruncateText
-            ? _columns.Where(column => column.IsLengthBound && !keySet.Contains(column.Name)).ToList()
-            : new List<TargetColumn>();
-        _truncatedValues = new long[_truncatedColumns.Count];
-        HashSet<string> truncated = new HashSet<string>(
-            _truncatedColumns.Select(column => column.Name), StringComparer.OrdinalIgnoreCase);
+        HashSet<string>? unbounded = _configuration.TruncateText
+            ? _columns.Where(column => !keySet.Contains(column.Name) && column.UnboundedDeclaration != column.Declaration)
+                .Select(column => column.Name)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase)
+            : null;
 
         await ExecuteAsync(
-            SqlStatementBuilder.BuildCreateTempTable(_stagingTable, _columns, truncated),
+            SqlStatementBuilder.BuildCreateTempTable(_stagingTable, _columns, unbounded),
             _configuration.CommandTimeoutSeconds,
             cancellationToken).ConfigureAwait(false);
 
@@ -438,10 +430,7 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         bool keepPlan = targetRows >= (long)_configuration.BatchSize * KeepPlanBatches;
 
         _mergeStatement = SqlStatementBuilder.BuildMerge(
-            targetObject, _stagingTable, _columns, primaryKeys, softDeleteColumn, keepPlan, truncated);
-        _truncationCountStatement = _truncatedColumns.Count == 0
-            ? null
-            : SqlStatementBuilder.BuildTruncationCount(_stagingTable, _truncatedColumns);
+            targetObject, _stagingTable, _columns, primaryKeys, softDeleteColumn, keepPlan);
 
         Logger.LogDebug(
             "Target {Target} holds {Rows} row(s); the merge plan is {Plan}.",
@@ -764,67 +753,6 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     }
 
     /// <summary>
-    /// Counts, per column, the staged values of the batch that the merge cuts to fit.
-    /// </summary>
-    /// <param name="cancellationToken">A token to signal cancellation.</param>
-    /// <returns>A task that completes when the counts are added; immediately when no column is cut.</returns>
-    private async Task CountTruncationsAsync(CancellationToken cancellationToken)
-    {
-        if (_truncationCountStatement is null)
-            return;
-
-        await using SqlCommand command = new SqlCommand(_truncationCountStatement, _connection)
-        {
-            CommandTimeout = _configuration!.CommandTimeoutSeconds
-        };
-        await using SqlDataReader reader = await command.ExecuteReaderAsync(cancellationToken).ConfigureAwait(false);
-
-        if (!await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
-            return;
-
-        for (int i = 0; i < _truncatedColumns.Count; i++)
-        {
-            if (await reader.IsDBNullAsync(i, cancellationToken).ConfigureAwait(false))
-                continue;
-
-            int cut = reader.GetInt32(i);
-
-            if (cut == 0)
-                continue;
-
-            _truncatedValues[i] += cut;
-            Logger.LogDebug(
-                "{Count} value(s) of column '{Column}' ({Declaration}) cut to fit in this batch of '{TableName}'.",
-                cut,
-                _truncatedColumns[i].Name,
-                _truncatedColumns[i].Declaration,
-                _configuration.TableName);
-        }
-    }
-
-    /// <summary>
-    /// Logs, once per run, every column whose values were cut to fit, with how many. Cutting is
-    /// the default, so it must never go unnoticed: a column too short for its data is a design
-    /// fault of the table, and this is where it shows.
-    /// </summary>
-    private void WarnAboutTruncatedColumns()
-    {
-        for (int i = 0; i < _truncatedColumns.Count; i++)
-        {
-            if (_truncatedValues[i] == 0)
-                continue;
-
-            Logger.LogWarning(
-                "{Count} value(s) of column '{Column}' ({Declaration}) in '{TableName}' were longer than the column and were " +
-                "cut to fit (TruncateText). Widen the column to keep them whole.",
-                _truncatedValues[i],
-                _truncatedColumns[i].Name,
-                _truncatedColumns[i].Declaration,
-                _configuration!.TableName);
-        }
-    }
-
-    /// <summary>
     /// Logs the columns that were to be filled from a source property of the same name and never
     /// were, which is how a column name that matches nothing in the source becomes visible.
     /// </summary>
@@ -1043,7 +971,6 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
         int rows = _batch.Rows.Count;
 
         await BulkCopyAsync(cancellationToken).ConfigureAwait(false);
-        await CountTruncationsAsync(cancellationToken).ConfigureAwait(false);
 
         int affected = await MergeAsync(cancellationToken).ConfigureAwait(false);
 
@@ -1097,18 +1024,37 @@ public class Consumer : Core.Target.Consumer, IAsyncDisposable
     /// Applies the staged batch to the target, repeating the statement when the session is chosen
     /// as a deadlock victim or another session inserted one of the staged keys first.
     /// </summary>
+    /// <remarks>
+    /// With <see cref="Configuration.TruncateText"/> the statement runs under
+    /// <c>SET ANSI_WARNINGS OFF</c>, and the setting is turned on again afterwards, also when the
+    /// statement fails: the rest of the run - staging the next batch, reconciliation - uses the
+    /// same session.
+    /// </remarks>
     /// <param name="cancellationToken">A token to signal cancellation.</param>
     /// <returns>The number of target rows inserted, updated or deleted.</returns>
     private async Task<int> MergeAsync(CancellationToken cancellationToken)
     {
+        bool truncate = _configuration!.TruncateText;
+
         for (int attempt = 1; ; attempt++)
         {
             try
             {
-                return await ExecuteAsync(
-                    _mergeStatement!,
-                    _configuration!.CommandTimeoutSeconds,
-                    cancellationToken).ConfigureAwait(false);
+                if (truncate)
+                    await ExecuteAsync(AnsiWarningsOff, _configuration.CommandTimeoutSeconds, cancellationToken).ConfigureAwait(false);
+
+                try
+                {
+                    return await ExecuteAsync(
+                        _mergeStatement!,
+                        _configuration.CommandTimeoutSeconds,
+                        cancellationToken).ConfigureAwait(false);
+                }
+                finally
+                {
+                    if (truncate && _connection?.State == ConnectionState.Open)
+                        await ExecuteAsync(AnsiWarningsOn, _configuration.CommandTimeoutSeconds, CancellationToken.None).ConfigureAwait(false);
+                }
             }
             catch (SqlException ex) when (attempt < MaxMergeAttempts && IsRepeatable(ex))
             {
