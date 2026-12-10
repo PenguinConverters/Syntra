@@ -29,7 +29,7 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="11.0.*" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="11.0.*" />
     <PackageReference Include="NCrontab.Signed" Version="3.4.0" />
-    <PackageReference Include="YamlDotNet" Version="18.1.0" />
+    <PackageReference Include="YamlDotNet" Version="18.1.1" />
   </ItemGroup>
 
   <ItemGroup>

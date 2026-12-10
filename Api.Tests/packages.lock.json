@@ -890,8 +890,8 @@
       },
       "YamlDotNet": {
         "type": "Transitive",
-        "resolved": "18.1.0",
-        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
+        "resolved": "18.1.1",
+        "contentHash": "K/mJp2XLo+4WXQqCIQmY1wBg5rUOq/sNcVUqF5jukMswYKVVzOPMVMDTBfTCOvyLIk9CXSVemJBaIMu2aDHQIg=="
       },
       "PenguinConverters.Syntra.Api": {
         "type": "Project",
@@ -902,8 +902,8 @@
           "Microsoft.OData.Core": "[8.4.4, )",
           "Microsoft.OpenApi": "[3.11.1, )",
           "Microsoft.OpenApi.OData": "[3.2.1, )",
-          "PenguinConverters.Syntra.Core": "[1.0.19, )",
-          "PenguinConverters.Syntra.Logging.File": "[1.0.19, )",
+          "PenguinConverters.Syntra.Core": "[1.0.22, )",
+          "PenguinConverters.Syntra.Logging.File": "[1.0.22, )",
           "Swashbuckle.AspNetCore.SwaggerUI": "[11.0.1, )"
         }
       },
@@ -912,7 +912,7 @@
         "dependencies": {
           "Microsoft.Extensions.Logging.Abstractions": "[11.0.*, )",
           "PenguinConverters.Keyra": "[3.5.*, )",
-          "YamlDotNet": "[18.1.0, )"
+          "YamlDotNet": "[18.1.1, )"
         }
       },
       "PenguinConverters.Syntra.Logging.File": {
