@@ -5,6 +5,7 @@ using Microsoft.Data.SqlClient;
 using MsalException = Microsoft.Identity.Client.MsalException;
 using Microsoft.Identity.Web;
 using Microsoft.OData;
+using PenguinConverters.Syntra.Api.Authentication;
 using PenguinConverters.Syntra.Api.Execution;
 
 namespace PenguinConverters.Syntra.Api.Endpoints;
@@ -98,6 +99,16 @@ public static class ApiErrors
     }
 
     /// <summary>
+    /// Creates the failure of a caller that has not authenticated.
+    /// </summary>
+    /// <param name="instruction">How to authenticate, naming every way this deployment accepts.</param>
+    /// <returns>The failure, answered with status 401.</returns>
+    public static ApiException Unauthorized(string instruction)
+    {
+        return new ApiException(StatusCodes.Status401Unauthorized, GetCode(StatusCodes.Status401Unauthorized), instruction);
+    }
+
+    /// <summary>
     /// Writes a failure to the log, with everything the answer leaves out.
     /// </summary>
     /// <param name="logger">The logger.</param>
@@ -126,22 +137,23 @@ public static class ApiErrors
         Exception? logged = level == LogLevel.Error ? cause : null;
         string method = context.Request.Method;
         string caller = RequestPipeline.Sanitize(context.User.Identity?.Name);
+        string mode = CallerModes.Of(context)?.ToString() ?? "none";
         string name = RequestPipeline.Sanitize(target);
 
         if (cause is SqlException database)
         {
             logger.Log(level, logged,
-                "{Method} {Target} for {Caller} answered with {Status} {Code}, trace {TraceId}. Database error {Number}, "
+                "{Method} {Target} for {Caller} ({CallerMode}) answered with {Status} {Code}, trace {TraceId}. Database error {Number}, "
                 + "state {State}, severity {Severity}, procedure {Procedure}, line {Line}: {DatabaseMessage}",
-                method, name, caller, failure.StatusCode, failure.Code, context.TraceIdentifier, database.Number,
+                method, name, caller, mode, failure.StatusCode, failure.Code, context.TraceIdentifier, database.Number,
                 database.State, database.Class, RequestPipeline.Sanitize(database.Procedure), database.LineNumber,
                 Describe(database));
             return;
         }
 
         logger.Log(level, logged,
-            "{Method} {Target} for {Caller} answered with {Status} {Code}, trace {TraceId}: {Reason}",
-            method, name, caller, failure.StatusCode, failure.Code, context.TraceIdentifier,
+            "{Method} {Target} for {Caller} ({CallerMode}) answered with {Status} {Code}, trace {TraceId}: {Reason}",
+            method, name, caller, mode, failure.StatusCode, failure.Code, context.TraceIdentifier,
             RequestPipeline.Sanitize(cause is ApiException ? failure.Message : cause.GetType().Name + ": " + cause.Message));
     }
 

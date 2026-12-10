@@ -102,7 +102,7 @@ public sealed class KerberosDelegationConnectionFactory : ISqlConnectionFactory
                 "The caller authenticated with NTLM, which cannot be delegated to the database. Kerberos is required.");
         }
 
-        SqlConnection connection = new SqlConnection(_connectionStrings.Get(readOnly));
+        SqlConnection connection = new SqlConnection(_connectionStrings.GetIntegrated(readOnly));
 
         try
         {

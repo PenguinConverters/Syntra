@@ -17,6 +17,22 @@ public sealed class SqlConnectionStrings
 
     #endregion
 
+    #region Fields
+
+    /// <summary>
+    /// The connection string of a session that may write, opened with the Windows identity the
+    /// thread runs as.
+    /// </summary>
+    private readonly string _integratedReadWrite;
+
+    /// <summary>
+    /// The connection string of a session that only reads, opened with the Windows identity the
+    /// thread runs as.
+    /// </summary>
+    private readonly string _integratedReadOnly;
+
+    #endregion
+
     #region Constructors
 
     /// <summary>
@@ -50,14 +66,19 @@ public sealed class SqlConnectionStrings
         builder.ConnectTimeout = settings.ConnectTimeoutSeconds;
         builder.LoadBalanceTimeout = settings.ConnectionLifetimeSeconds;
         builder.PoolBlockingPeriod = PoolBlockingPeriod.NeverBlock;
-        builder.IntegratedSecurity = settings.Mode == DatabaseAuthenticationMode.KerberosDelegation;
         builder.ApplicationIntent = ApplicationIntent.ReadWrite;
+        builder.IntegratedSecurity = false;
         ReadWrite = builder.ConnectionString;
+        builder.IntegratedSecurity = true;
+        _integratedReadWrite = builder.ConnectionString;
 
         if (settings.ReadOnlyIntentForReads)
             builder.ApplicationIntent = ApplicationIntent.ReadOnly;
 
+        builder.IntegratedSecurity = false;
         ReadOnly = builder.ConnectionString;
+        builder.IntegratedSecurity = true;
+        _integratedReadOnly = builder.ConnectionString;
     }
 
     #endregion
@@ -65,12 +86,14 @@ public sealed class SqlConnectionStrings
     #region Properties
 
     /// <summary>
-    /// Gets the connection string of a session that may write.
+    /// Gets the connection string of a session that may write, without integrated security: the
+    /// identity comes with the connection, as a token or as the user name and password of a SQL
+    /// Server login.
     /// </summary>
     public string ReadWrite { get; }
 
     /// <summary>
-    /// Gets the connection string of a session that only reads.
+    /// Gets the connection string of a session that only reads, without integrated security.
     /// </summary>
     public string ReadOnly { get; }
 
@@ -87,13 +110,27 @@ public sealed class SqlConnectionStrings
     #region Methods
 
     /// <summary>
-    /// Gets the connection string for a request.
+    /// Gets the connection string for a request whose identity comes with the connection, as
+    /// the database token of an Entra caller does.
     /// </summary>
     /// <param name="readOnly">Whether the request only reads.</param>
-    /// <returns>The connection string.</returns>
+    /// <returns>The connection string, without integrated security.</returns>
     public string Get(bool readOnly)
     {
         return readOnly ? ReadOnly : ReadWrite;
+    }
+
+    /// <summary>
+    /// Gets the connection string for a request whose session is opened with the Windows
+    /// identity the thread runs as, which Kerberos delegation impersonates. Its own pool, apart
+    /// from every session opened with a token or a SQL Server login, also when the API serves
+    /// several ways to authenticate at once.
+    /// </summary>
+    /// <param name="readOnly">Whether the request only reads.</param>
+    /// <returns>The connection string, with integrated security.</returns>
+    public string GetIntegrated(bool readOnly)
+    {
+        return readOnly ? _integratedReadOnly : _integratedReadWrite;
     }
 
     /// <summary>

@@ -138,7 +138,7 @@ public class SqlLoginAuthenticationHandlerTests
         //Arrange
 
         //Act
-        DatabaseAuthenticationMode result = Program.GetDatabaseMode(mode);
+        DatabaseAuthenticationMode result = CallerModes.GetDatabaseMode(mode);
 
         //Assert
         Assert.That(result, Is.EqualTo(expected));

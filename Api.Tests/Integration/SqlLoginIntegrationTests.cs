@@ -489,7 +489,7 @@ public class SqlLoginIntegrationTests
     {
         //Arrange
         IServiceProvider services = _factory!.Services;
-        ISqlConnectionFactory connections = services.GetRequiredService<ISqlConnectionFactory>();
+        SqlLoginConnectionFactory connections = services.GetRequiredService<SqlLoginConnectionFactory>();
         Login wrong = _reader with { Password = _reader.Password + "x" };
         Login[] callers = Enumerable.Range(0, 300).Select(index => (index % 3) switch { 0 => _reader, 1 => _writer, _ => wrong }).ToArray();
         ConcurrentDictionary<Guid, ConcurrentBag<string>> loginsByConnection = new ConcurrentDictionary<Guid, ConcurrentBag<string>>();

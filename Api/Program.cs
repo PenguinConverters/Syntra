@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authentication.Negotiate;
 using Microsoft.AspNetCore.Authorization;
@@ -38,9 +39,14 @@ public static class Program
                 "Database:ConnectionString states Pooling=false. Every request opens a physical database session of its own.");
         }
 
+        CallerModes modes = application.Services.GetRequiredService<CallerModes>();
+
         application.UseExceptionHandler();
         application.UseStatusCodePages(status => ApiErrors.WriteAsync(
-            status.HttpContext, ApiErrors.FromStatus(status.HttpContext.Response.StatusCode)));
+            status.HttpContext,
+            status.HttpContext.Response.StatusCode == StatusCodes.Status401Unauthorized
+                ? ApiErrors.Unauthorized(modes.Instruction)
+                : ApiErrors.FromStatus(status.HttpContext.Response.StatusCode)));
         application.UseHttpsRedirection();
 
         SwaggerUISettings swaggerUI = application.Services.GetRequiredService<IOptions<SwaggerUISettings>>().Value;
@@ -68,8 +74,9 @@ public static class Program
     /// </summary>
     /// <param name="builder">The application builder.</param>
     /// <exception cref="InvalidOperationException">
-    /// The way callers authenticate and the way they are carried into the database do not
-    /// belong together.
+    /// The ways callers authenticate are not valid, a single way does not belong with the way
+    /// callers are carried into the database, or the Swagger UI is enabled where no browser can
+    /// sign in.
     /// </exception>
     public static void ConfigureServices(WebApplicationBuilder builder)
     {
@@ -78,22 +85,16 @@ public static class Program
             configuration.GetSection(AuthenticationSettings.SectionName).Get<AuthenticationSettings>() ?? new AuthenticationSettings();
         DatabaseSettings database =
             configuration.GetSection(DatabaseSettings.SectionName).Get<DatabaseSettings>() ?? new DatabaseSettings();
-
-        if (database.Mode != GetDatabaseMode(authentication.Mode))
-        {
-            throw new InvalidOperationException(
-                "Authentication:Mode 'Entra' belongs with Database:Mode 'EntraOnBehalfOf', 'Negotiate' with "
-                + "'KerberosDelegation', and 'Basic' with 'SqlPassword'.");
-        }
+        CallerModes modes = CallerModes.Resolve(authentication, database);
 
         SwaggerUISettings swaggerUI =
             configuration.GetSection(SwaggerUISettings.SectionName).Get<SwaggerUISettings>() ?? new SwaggerUISettings();
 
-        if (swaggerUI.Enabled && authentication.Mode == AuthenticationMode.Entra)
+        if (swaggerUI.Enabled && !modes.CanServeSwaggerUI)
         {
             throw new InvalidOperationException(
-                "Api:SwaggerUI cannot be enabled with Authentication:Mode 'Entra': the OpenAPI description it loads "
-                + "requires a bearer token, which the page cannot obtain before it has loaded.");
+                "Api:SwaggerUI cannot be enabled when 'Entra' is the only way to authenticate: the OpenAPI description it "
+                + "loads requires a bearer token, which the page cannot obtain before it has loaded.");
         }
 
         builder.Services.Configure<ApiSettings>(configuration.GetSection(ApiSettings.SectionName));
@@ -115,28 +116,10 @@ public static class Program
         builder.Services.AddScoped<ReadHandler>();
         builder.Services.AddScoped<ProcedureHandler>();
         builder.Services.AddScoped<MetadataHandler>();
+        builder.Services.AddSingleton(modes);
+        builder.Services.AddScoped<CallerConnectionFactory>();
 
-        if (authentication.Mode == AuthenticationMode.Negotiate)
-        {
-            builder.Services.AddAuthentication(NegotiateDefaults.AuthenticationScheme).AddNegotiate();
-            builder.Services.AddSingleton<ISqlConnectionFactory, KerberosDelegationConnectionFactory>();
-        }
-        else if (authentication.Mode == AuthenticationMode.Basic)
-        {
-            builder.Services.AddAuthentication(SqlLoginAuthenticationHandler.SchemeName)
-                .AddScheme<SqlLoginAuthenticationOptions, SqlLoginAuthenticationHandler>(
-                    SqlLoginAuthenticationHandler.SchemeName,
-                    options => configuration.GetSection(SqlLoginAuthenticationOptions.SectionName).Bind(options));
-            builder.Services.AddSingleton<ISqlConnectionFactory, SqlLoginConnectionFactory>();
-        }
-        else
-        {
-            builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddMicrosoftIdentityWebApi(configuration.GetSection(AuthenticationSettings.EntraSectionName))
-                .EnableTokenAcquisitionToCallDownstreamApi()
-                .AddInMemoryTokenCaches();
-            builder.Services.AddScoped<ISqlConnectionFactory, EntraOnBehalfOfConnectionFactory>();
-        }
+        AddAuthentication(builder, modes);
 
         builder.Services.AddAuthorization(options =>
         {
@@ -159,19 +142,54 @@ public static class Program
     }
 
     /// <summary>
-    /// Gets the way a caller is carried into the database that belongs with the way it
-    /// authenticates.
+    /// Registers the scheme of every enabled way to authenticate, the factory that opens the
+    /// sessions of its callers, and <see cref="CallerAuthenticationHandler"/> in front of them
+    /// as the default scheme.
     /// </summary>
-    /// <param name="mode">How a caller authenticates.</param>
-    /// <returns>How the caller is carried into the database.</returns>
-    internal static DatabaseAuthenticationMode GetDatabaseMode(AuthenticationMode mode)
+    /// <param name="builder">The application builder.</param>
+    /// <param name="modes">The enabled ways.</param>
+    private static void AddAuthentication(WebApplicationBuilder builder, CallerModes modes)
     {
-        return mode switch
+        ConfigurationManager configuration = builder.Configuration;
+        AuthenticationBuilder authentication = builder.Services.AddAuthentication(CallerAuthenticationHandler.SchemeName);
+
+        authentication.AddScheme<CallerAuthenticationOptions, CallerAuthenticationHandler>(
+            CallerAuthenticationHandler.SchemeName,
+            options =>
+            {
+                foreach (AuthenticationMode mode in modes.Modes)
+                {
+                    options.Schemes[mode] = mode switch
+                    {
+                        AuthenticationMode.Negotiate => NegotiateDefaults.AuthenticationScheme,
+                        AuthenticationMode.Basic => SqlLoginAuthenticationHandler.SchemeName,
+                        _ => JwtBearerDefaults.AuthenticationScheme
+                    };
+                }
+            });
+
+        if (modes.Contains(AuthenticationMode.Negotiate))
         {
-            AuthenticationMode.Negotiate => DatabaseAuthenticationMode.KerberosDelegation,
-            AuthenticationMode.Basic => DatabaseAuthenticationMode.SqlPassword,
-            _ => DatabaseAuthenticationMode.EntraOnBehalfOf
-        };
+            authentication.AddNegotiate();
+            builder.Services.AddSingleton<KerberosDelegationConnectionFactory>();
+        }
+
+        if (modes.Contains(AuthenticationMode.Basic))
+        {
+            authentication.AddScheme<SqlLoginAuthenticationOptions, SqlLoginAuthenticationHandler>(
+                SqlLoginAuthenticationHandler.SchemeName,
+                options => configuration.GetSection(SqlLoginAuthenticationOptions.SectionName).Bind(options));
+            builder.Services.AddSingleton<SqlLoginConnectionFactory>();
+        }
+
+        if (modes.Contains(AuthenticationMode.Entra))
+        {
+            authentication
+                .AddMicrosoftIdentityWebApi(configuration.GetSection(AuthenticationSettings.EntraSectionName))
+                .EnableTokenAcquisitionToCallDownstreamApi()
+                .AddInMemoryTokenCaches();
+            builder.Services.AddScoped<EntraOnBehalfOfConnectionFactory>();
+        }
     }
 
     /// <summary>
@@ -193,23 +211,30 @@ public static class Program
     /// <param name="policy">The policy builder.</param>
     /// <param name="authentication">The authentication settings.</param>
     /// <remarks>
-    /// A caller authenticated by Windows or by a SQL Server login only has to be authenticated.
-    /// A caller with a bearer token has to carry the delegated scope of the API, as a user does,
-    /// or its application role, as an application does.
+    /// The rule follows the way the caller of the request authenticated. A caller authenticated
+    /// by Windows or by a SQL Server login only has to be authenticated. A caller with a bearer
+    /// token has to carry the delegated scope of the API, as a user does, or its application
+    /// role, as an application does. A caller whose way was not recorded is refused.
     /// </remarks>
     private static void ConfigureCallerPolicy(AuthorizationPolicyBuilder policy, AuthenticationSettings authentication)
     {
         policy.RequireAuthenticatedUser();
-
-        if (authentication.Mode != AuthenticationMode.Entra)
-            return;
-
         policy.RequireAssertion(context =>
-            context.User.Claims.Any(claim =>
-                (claim.Type is "scp" or "http://schemas.microsoft.com/identity/claims/scope"
-                    && claim.Value.Split(' ').Contains(authentication.Scope, StringComparer.Ordinal))
-                || (claim.Type is "roles" or System.Security.Claims.ClaimTypes.Role
-                    && string.Equals(claim.Value, authentication.ApplicationRole, StringComparison.Ordinal))));
+        {
+            if (context.Resource is not HttpContext request)
+                return false;
+
+            return CallerModes.Of(request) switch
+            {
+                AuthenticationMode.Negotiate or AuthenticationMode.Basic => true,
+                AuthenticationMode.Entra => context.User.Claims.Any(claim =>
+                    (claim.Type is "scp" or "http://schemas.microsoft.com/identity/claims/scope"
+                        && claim.Value.Split(' ').Contains(authentication.Scope, StringComparer.Ordinal))
+                    || (claim.Type is "roles" or System.Security.Claims.ClaimTypes.Role
+                        && string.Equals(claim.Value, authentication.ApplicationRole, StringComparison.Ordinal))),
+                _ => false
+            };
+        });
     }
 
     #endregion

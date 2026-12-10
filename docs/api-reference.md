@@ -409,9 +409,10 @@ failure and does not change between versions; a client decides on it, not on the
 | 400 | `NotComparable` | The column is of a type that cannot be filtered or ordered by |
 | 400 | `TooManyValues` | The request holds more values than one statement can take |
 | 400, or 400 to 599 | `DatabaseError` | An error a procedure raised itself; its message is the message of the procedure |
-| 401 | `Unauthorized` | No valid credentials |
+| 401 | `Unauthorized` | No valid credentials; the message names every way this deployment accepts |
 | 401 | `InteractionRequired` | The identity provider requires the caller to sign in again |
 | 401 | `LoginRefused` | The database refused the SQL Server login |
+| 403 | `CallerModeNotEnabled` | The caller was authenticated in a way this deployment does not carry into the database |
 | 403 | `Forbidden` | The caller is authenticated but not allowed to use the API |
 | 403 | `DatabaseAccessDenied` | The caller has no login in the database, or the login is disabled |
 | 403 | `ApplicationCallersNotAllowed`, `KerberosRequired`, `WindowsIdentityRequired` | The caller cannot be carried into the database in this deployment |

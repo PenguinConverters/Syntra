@@ -18,7 +18,7 @@ public sealed class RequestServices
     /// <summary>
     /// Opens the session of the caller.
     /// </summary>
-    private readonly ISqlConnectionFactory _connectionFactory;
+    private readonly CallerConnectionFactory _connectionFactory;
 
     /// <summary>
     /// The logger.
@@ -38,7 +38,7 @@ public sealed class RequestServices
     /// <param name="database">The database settings.</param>
     /// <param name="logger">The logger.</param>
     public RequestServices(
-        ISqlConnectionFactory connectionFactory,
+        CallerConnectionFactory connectionFactory,
         CatalogCache catalog,
         IOptions<ApiSettings> api,
         IOptions<DatabaseSettings> database,
@@ -87,7 +87,7 @@ public sealed class RequestServices
     {
         try
         {
-            return await _connectionFactory.OpenAsync(context.User, readOnly, context.RequestAborted);
+            return await _connectionFactory.OpenAsync(context, readOnly);
         }
         catch (InvalidOperationException exception)
         {

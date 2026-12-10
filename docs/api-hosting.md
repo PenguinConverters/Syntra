@@ -20,6 +20,10 @@ or an `Authentication` keyword in it is refused at start, because every session 
 the identity of a caller. That holds for SQL Server logins too: the password comes from the
 caller with each request, never from the configuration.
 
+One API can also accept several of these at once, for example Windows for people and a SQL
+Server login for a scheduled job: see [Several ways at once](#several-ways-at-once). Each request
+still uses exactly one, and its session is opened the way that belongs with it.
+
 ## What has been verified
 
 Stated plainly, because a deployment should not rely on what was not run:
@@ -37,6 +41,11 @@ Stated plainly, because a deployment should not rely on what was not run:
 | Two logins at once through a pool of four connections each see only themselves | The same tests |
 | Each physical connection (`ClientConnectionId`) serves one login only, over 300 interleaved, concurrent opens of two logins with refused passwords among them, and the pool is reused | The same tests, through the real handler and connection factory |
 | A shape held in the catalog cache is not revealed to a login without a grant | The same tests |
+| Windows and a SQL Server login on one API: a request without a header runs as the Windows account, one with a Basic header as the login, also many of both at once | Integration tests on SQL Server LocalDB, with the Windows account of the test process standing in for the Negotiate handshake |
+| No physical connection serves both ways, over 200 interleaved, concurrent opens | The same tests |
+| A wrong password, and a bearer token while Entra is off, are answered with status 401 and never run as the Windows account the request also comes from | The same tests |
+| Several ways at once behind IIS (*Anonymous* and *Windows Authentication* both on) | **Not run.** Needs an elevated IIS site; see [Several ways at once](#several-ways-at-once) |
+| Entra together with another way | **Not run.** Needs a tenant |
 | Kerberos constrained delegation to a database on another host | **Not run.** Needs a domain, a service account with delegation and a SQL Server in that domain |
 | Entra on-behalf-of for a user | **Not run.** Needs a tenant, an app registration and a database with Entra authentication |
 | Entra application caller | **Not run.** Same |
@@ -313,6 +322,112 @@ curl -u "syntra_reader:<password>" "https://syntra-api.example.com/api/VW_S1Sess
 - The server must allow SQL Server authentication (mixed mode). Azure SQL allows it unless the
   server is set to Entra-only authentication.
 
+## Several ways at once
+
+A person signs in with Windows and works as themselves, while a scheduled job calls the same API
+with its own SQL Server login: `Authentication:Modes` names every way the API accepts.
+
+```json
+{
+  "Authentication": {
+    "Modes": [ "Negotiate", "Basic" ],
+    "Basic": { "RequireHttps": true }
+  },
+  "Database": {
+    "ConnectionString": "Server=sql01.corp.example.com;Database=Syntra;Encrypt=True;",
+    "RequireKerberos": true
+  }
+}
+```
+
+`Modes` wins over `Mode`. `Database:Mode` is not read with it: each way decides how its caller
+reaches the database, exactly as in its own deployment above. Any combination of `Negotiate`,
+`Entra` and `Basic` is allowed; a way named twice stops the API at start.
+
+### One way per request
+
+The `Authorization` header of a request decides which way authenticates it, and only that way:
+
+| The request carries | Authenticated by | Session opened |
+|---|---|---|
+| `Authorization: Bearer <token>` | Entra | on behalf of the person, or as the API for an application |
+| `Authorization: Basic <base64 of login:password>` | the SQL Server login | as that login |
+| `Authorization: Negotiate` or `NTLM`, or no header | Windows | as the Windows account, through Kerberos delegation |
+| a scheme of a way that is not enabled, or any other | nothing | status 401 |
+
+**There is no fallback.** A wrong password, an expired token or a scheme that is not enabled is
+answered with status 401; the request is never tried again as another way, and never as the
+Windows account the connection may also come from. A request without a header goes to Windows
+because a connection Windows has authenticated carries none on later requests, and because IIS
+authenticates before the API sees the request.
+
+The session of each way comes from a pool of its own: Windows sessions use integrated security,
+Entra sessions a token, SQL Server logins their user name and password. A connection opened for
+one way is never handed to another.
+
+### What a caller is told
+
+A request that has not authenticated is answered with status 401 and a challenge for every
+enabled way, Basic last:
+
+```
+WWW-Authenticate: Negotiate
+WWW-Authenticate: Basic realm="Syntra", charset="UTF-8"
+```
+
+A browser on a computer in the domain signs in with Windows without asking. Anywhere else it
+offers the Basic prompt, which takes a SQL Server login, not a Windows password. A request that
+presented a way is challenged for that way only. The body names every enabled way and how to send
+the login without waiting for a prompt:
+
+```json
+{ "error": { "code": "Unauthorized",
+  "message": "The request carries no valid credentials. Sign in with Windows (Negotiate), or send 'Authorization: Basic <base64 of login:password>' with a SQL Server login, over HTTPS.",
+  "innererror": { "traceId": "…" } } }
+```
+
+### A scheduled job
+
+The job sends its login with the first request. It does not wait for the challenge: on a site
+that also offers Windows, a client that answers challenges may try its credentials with Windows
+first.
+
+```powershell
+# Stored once, as the account the job runs under: Get-Credential | Export-Clixml C:\Jobs\svc_reports.xml
+# Windows protects the password in that file for this account on this computer only.
+$credential = Import-Clixml -Path 'C:\Jobs\svc_reports.xml'
+
+# PowerShell 7: -Authentication Basic sends the header at once.
+Invoke-RestMethod -Uri 'https://syntra-api.corp.example.com/api/VW_S1Session' -Authentication Basic -Credential $credential
+
+# Windows PowerShell 5.1: -Credential waits for a challenge, so the header is set by hand.
+$pair = 'svc_reports:' + $credential.GetNetworkCredential().Password
+$headers = @{ Authorization = 'Basic ' + [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($pair)) }
+Invoke-RestMethod -Uri 'https://syntra-api.corp.example.com/api/VW_S1Session' -Headers $headers
+```
+
+```
+curl -u "svc_reports:<password>" https://syntra-api.corp.example.com/api/VW_S1Session
+```
+
+`curl -u` sends the header at once. A .NET `HttpClient` sets `Authorization` on the request
+itself, not through a `NetworkCredential`. Never write the password into the script; keep it
+protected on the host of the job, as above or with Keyra.
+
+### In IIS
+
+A site that serves Windows next to another way needs **both** *Anonymous Authentication* and
+*Windows Authentication* on. With *Anonymous* off, IIS answers every request that brings no
+Windows credentials with status 401 before the API sees it, so a Basic or bearer caller can never
+reach it. With both on, IIS lets such a request through, and authenticates a request that brings
+a Negotiate ticket before handing it on. *Basic Authentication* of IIS stays off, as for a
+SQL Server login alone. Everything else is as for each way above: the application pool runs as
+the service account, and `useAppPoolCredentials` is on.
+
+This combination has **not been run in IIS**. Check it on the site before it serves callers: a
+browser in the domain has to sign in without a prompt and `VW_S1Session` has to show its Windows
+account, and `curl -u` with a login has to show the login.
+
 ## Hosting in IIS
 
 IIS runs the API through the ASP.NET Core Module (`AspNetCoreModuleV2`). IIS does not ship it.
@@ -437,6 +552,7 @@ pair is refused when the API starts:
 | Setting | Default | Used by | Effect |
 |---|---|---|---|
 | `Authentication:Mode` | `Entra` | all | How a caller authenticates: `Entra`, `Negotiate` or `Basic` |
+| `Authentication:Modes` | none | all | Every way a caller may authenticate, when there is more than one. Wins over `Mode`; `Database:Mode` is then not read. See [Several ways at once](#several-ways-at-once) |
 | `Authentication:Scope` | `user_impersonation` | Entra | Delegated scope a token of a person has to carry |
 | `Authentication:ApplicationRole` | `Syntra.AccessAsApp` | Entra | Application role a token of an application has to carry |
 | `Authentication:Entra:Instance` | none | Entra | Authority host, `https://login.microsoftonline.com/` |
@@ -453,8 +569,8 @@ pair is refused when the API starts:
 | `Database:RequireKerberos` | `true` | Negotiate | Refuses a caller authenticated with NTLM with status 403, `KerberosRequired` |
 | `Database:ConnectionLifetimeSeconds` | `300` | all | Age after which a pooled session is discarded, which bounds how long a revoked caller keeps working |
 
-`Integrated Security` is set by the API itself: on for `KerberosDelegation`, off otherwise.
-Whatever the connection string says about it is replaced.
+`Integrated Security` is set by the API itself, per session: on for a Windows caller, off for an
+Entra caller and a SQL Server login. Whatever the connection string says about it is replaced.
 
 ### Entra ID
 
@@ -585,6 +701,10 @@ Details: [SQL Server logins: Basic authentication](#sql-server-logins-basic-auth
 |---|---|
 | API does not start: `Authentication:Mode 'Entra' belongs with Database:Mode 'EntraOnBehalfOf' …` | The two modes do not belong together |
 | API does not start: `Database:ConnectionString must not carry a user name, a password or an authentication keyword` | `User ID`, `Password` or `Authentication` in the connection string |
+| API does not start: `Authentication:Modes names a way to authenticate twice` | A way listed twice in `Modes` |
+| API does not start: `Api:SwaggerUI cannot be enabled when 'Entra' is the only way to authenticate` | The Swagger UI needs a way a browser completes on its own: add `Negotiate` or `Basic`, or turn it off |
+| Several ways, IIS: Basic or bearer callers get status 401 at once, before any log entry of the API | *Anonymous Authentication* off; it has to be on next to *Windows Authentication* |
+| Several ways: a job with a correct login gets status 401 | The client waited for a challenge and answered the Windows one; send the Basic header with the first request |
 | Negotiate: status 401 at once in IIS | *Windows Authentication* off, or *Anonymous Authentication* on |
 | Negotiate: status 403 `KerberosRequired` | The client fell back to NTLM. The `HTTP/` service principal name is missing or duplicated, or the client called the API by IP address or by a name that has no service principal name |
 | Negotiate: database refuses `NT AUTHORITY\ANONYMOUS LOGON` | Delegation to the `MSSQLSvc/` name is missing on the account of the API |
