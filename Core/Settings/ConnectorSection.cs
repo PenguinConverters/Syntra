@@ -8,8 +8,9 @@ namespace PenguinConverters.Syntra.Core.Settings;
 /// as the author wrote it, so that every setting of the section reaches the connector.
 /// </summary>
 /// <remarks>
-/// A host reads only the connector assembly name from a section. Everything else in it belongs to
-/// the connector, which deserializes <see cref="Content"/> into its own configuration type.
+/// A host reads only the connector assembly name from a section, and from a target whether the
+/// state of a run with errors is stored. Everything else in it belongs to the connector, which
+/// deserializes <see cref="Content"/> into its own configuration type.
 /// </remarks>
 public sealed class ConnectorSection
 {
@@ -39,10 +40,12 @@ public sealed class ConnectorSection
     /// </summary>
     /// <param name="type">The assembly name of the connector.</param>
     /// <param name="content">The section as UTF-8 encoded YAML.</param>
-    private ConnectorSection(string type, byte[] content)
+    /// <param name="saveDeltaStateOnErrors">Whether the state of a run with errors is stored.</param>
+    private ConnectorSection(string type, byte[] content, bool saveDeltaStateOnErrors = false)
     {
         Type = type;
         Content = content;
+        SaveDeltaStateOnErrors = saveDeltaStateOnErrors;
     }
 
     #endregion
@@ -58,6 +61,13 @@ public sealed class ConnectorSection
     /// Gets the complete section as UTF-8 encoded YAML.
     /// </summary>
     public byte[] Content { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the state a provider reports is stored after a run with
+    /// errors, read from <c>saveDeltaStateOnErrors</c> of the section. Only a target section
+    /// carries it; see <see cref="DeltaState"/>.
+    /// </summary>
+    public bool SaveDeltaStateOnErrors { get; }
 
     #endregion
 
@@ -113,7 +123,28 @@ public sealed class ConnectorSection
         if (Find(section, DeltaKey) is null && Find(root, DeltaKey) is YamlScalarNode delta && delta.Value is not null)
             section.Add(DeltaKey, delta.Value);
 
-        return new ConnectorSection(type.Trim(), Serialize(section));
+        return new ConnectorSection(type.Trim(), Serialize(section), ReadSaveDeltaStateOnErrors(section, sectionName));
+    }
+
+    /// <summary>
+    /// Reads the setting that lets the state of a run with errors be stored.
+    /// </summary>
+    /// <param name="section">The section.</param>
+    /// <param name="sectionName">The section key, for the message of an invalid value.</param>
+    /// <returns>The value; <c>false</c> when the section does not set it.</returns>
+    /// <exception cref="InvalidOperationException">The value is not <c>true</c> or <c>false</c>.</exception>
+    private static bool ReadSaveDeltaStateOnErrors(YamlMappingNode section, string sectionName)
+    {
+        YamlNode? node = Find(section, DeltaState.SaveOnErrorsKey);
+
+        if (node is null)
+            return false;
+
+        if (node is YamlScalarNode scalar && bool.TryParse(scalar.Value?.Trim(), out bool value))
+            return value;
+
+        throw new InvalidOperationException(
+            $"'{sectionName}.{DeltaState.SaveOnErrorsKey}' must be true or false.");
     }
 
     /// <summary>
@@ -160,7 +191,7 @@ public sealed class ConnectorSection
                 Set(section, setting.Key, setting.Value);
         }
 
-        return new ConnectorSection(type, Serialize(section));
+        return new ConnectorSection(type, Serialize(section), SaveDeltaStateOnErrors);
     }
 
     /// <summary>

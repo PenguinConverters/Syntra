@@ -65,7 +65,10 @@ msiexec /i syntra-1.0.12.3-win-x64.msi SERVICE_START=auto
 
 An upgrade keeps a service that starts automatically starting automatically, and starts it
 again. Upgrades and removal leave your configuration files, `Data`, `Logs` and
-`appsettings.json` in place. The installer and every program Penguin Converters built in it
+`appsettings.json` in place. An upgrade installs into the folder the installed version is in,
+also when that is not the default folder, so it finds them there; `INSTALLFOLDER=...` on the
+command line chooses another. This holds for an upgrade from 1.0.19.0, the first release with an
+installer, too. The installer and every program Penguin Converters built in it
 are code-signed.
 
 ### Linux
@@ -239,7 +242,7 @@ file that holds the full log.
 
 ## Data files
 
-After every run without errors, the console and service hosts write what the provider reports for
+After every run without errors (see [A run with errors](#a-run-with-errors)), the console and service hosts write what the provider reports for
 the next run to `Data/<configuration-file-name>.data`, beside the executable. A job in `Lab.yaml`
 stores `Data/Lab.data`.
 
@@ -250,6 +253,39 @@ The root `Delta` setting decides whether the stored data is used:
   is still stored, so a later delta run resumes from it.
 
 Schema mode writes nothing and neither reads nor stores data.
+
+### A run with errors
+
+By default a run that reports an error keeps the data it started from. The next delta run reads
+the same changes again, so an entity that failed to be written gets another chance. That is the
+safe choice and what the engine has always done.
+
+`saveDeltaStateOnErrors`, set on the target beside `thresholds`, stores the data of such a run
+anyway:
+
+```yaml
+target:
+  type: PenguinConverters.Syntra.Consumer.AzureSQL
+  tableName: dbo.ADUser
+  thresholds:
+    DeletePercent: 10
+  saveDeltaStateOnErrors: true
+```
+
+Use it where reading the same changes again costs more than losing a few: a source with millions
+of changes a day, where one entity that never fits would otherwise hold every later run on the
+same window. An entity that failed is then not read again until it changes at the source, or until
+a full run. The log of each such run says `Saved data to ... despite the errors`.
+
+Some data is never stored, whatever the setting says:
+
+| The run | What happens |
+|---|---|
+| stopped with an exception | the source was not read to its end; nothing is stored |
+| had a source that could not read everything | the source withdraws its data, and nothing is stored; the Entra ID and REST sources do this |
+| reported empty data | nothing is stored; the next run would otherwise start from nothing |
+
+The value has to be `true` or `false`; anything else stops the job before it runs.
 
 ### The data is locked for the whole run
 

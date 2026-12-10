@@ -272,20 +272,31 @@ public class Worker : IHostedService, IDisposable
             }
         }
 
-        if (consumer.HadErrors || provider.HadErrors)
+        bool hadErrors = consumer.HadErrors || provider.HadErrors;
+        byte[]? state = provider.Metadata;
+        string? refusal = DeltaState.Refusal(hadErrors, job.Target.SaveDeltaStateOnErrors, state);
+
+        if (hadErrors)
+            _logger.LogWarning("Job '{Name}' completed with errors.", job.Name);
+
+        if (refusal is not null)
         {
-            _logger.LogWarning("Job '{Name}' completed with errors; the stored data at {Location} is kept", job.Name, lease.Location);
+            _logger.LogWarning("Job '{Name}': the stored data at {Location} is kept, because {Reason}.", job.Name, lease.Location, refusal);
             return;
         }
 
-        if (provider.Metadata is null)
-        {
-            _logger.LogWarning("Job '{Name}' completed; the provider reported no data, nothing was stored in {Location}.", job.Name, lease.Location);
-            return;
-        }
+        await lease.WriteAsync(state!, cancellationToken).ConfigureAwait(false);
 
-        await lease.WriteAsync(provider.Metadata, cancellationToken).ConfigureAwait(false);
-        _logger.LogInformation("Job '{Name}' synchronization completed; data saved to {Location}", job.Name, lease.Location);
+        if (hadErrors)
+        {
+            _logger.LogWarning(
+                "Job '{Name}': data saved to {Location} despite the errors, because {Setting} is on.",
+                job.Name, lease.Location, DeltaState.SaveOnErrorsKey);
+        }
+        else
+        {
+            _logger.LogInformation("Job '{Name}' synchronization completed; data saved to {Location}", job.Name, lease.Location);
+        }
     }
 
     /// <summary>
