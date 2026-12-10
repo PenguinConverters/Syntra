@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L15)
+Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L15)
 
 Opens sessions with a database token acquired on behalf of the caller. The token of a user is exchanged for one of that same user, so the database sees the person. A connection is pooled by its token, so a pooled session is only ever reused for the token it was opened with.
 
@@ -38,7 +38,7 @@ public EntraOnBehalfOfConnectionFactory(ITokenAcquisition tokenAcquisition, IOpt
 | `connectionStrings` | [SqlConnectionStrings](SqlConnectionStrings.md "PenguinConverters.Syntra.Api.Execution.SqlConnectionStrings") | The connection strings. |
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger-1 "Microsoft.Extensions.Logging.ILogger<TCategoryName>")&lt;[EntraOnBehalfOfConnectionFactory](EntraOnBehalfOfConnectionFactory.md "PenguinConverters.Syntra.Api.Execution.EntraOnBehalfOfConnectionFactory")&gt; | The logger. |
 
-Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L64)
+Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L64)
 
 ## Methods
 
@@ -65,7 +65,7 @@ public static bool IsUser(ClaimsPrincipal caller)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the token of the caller carries a delegated scope.
 
-Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L130)
+Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L130)
 
 <a id="openasync-system-security-claims-claimsprincipal-system-boolean-system-threading-cancellationtoken"></a>
 
@@ -99,4 +99,4 @@ Implements: [`ISqlConnectionFactory.OpenAsync`](ISqlConnectionFactory.md#openasy
 
 A caller whose token carries a delegated scope is a user, and the session is opened as that user. A caller without one is an application: it is served on a session of the API identity when [`DatabaseSettings.AllowApplicationCallers`](../PenguinConverters.Syntra.Api.Settings/DatabaseSettings.md#allowapplicationcallers) is on, and refused otherwise. A failed exchange is never answered with a session of another identity.
 
-Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L87)
+Source: [Api/Execution/EntraOnBehalfOfConnectionFactory.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/EntraOnBehalfOfConnectionFactory.cs#L87)

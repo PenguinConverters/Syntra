@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Authentication/AuthenticationFactory.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/AuthenticationFactory.cs#L18)
+Source: [Provider.RESTful/Authentication/AuthenticationFactory.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/AuthenticationFactory.cs#L18)
 
 Builds the Kiota authentication provider a configuration describes.
 
@@ -43,4 +43,4 @@ public static IAuthenticationProvider? Create(Configuration configuration, Discl
 
 **Returns:** IAuthenticationProvider? - The authentication provider, or `null` when the API is anonymous or the credentials the configured mode needs are missing.
 
-Source: [Provider.RESTful/Authentication/AuthenticationFactory.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/AuthenticationFactory.cs#L36)
+Source: [Provider.RESTful/Authentication/AuthenticationFactory.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/AuthenticationFactory.cs#L36)

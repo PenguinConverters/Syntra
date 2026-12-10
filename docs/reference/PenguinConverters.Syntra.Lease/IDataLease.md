@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Lease](README.md)  
 Assembly: [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md)  
-Source: [Lease/IDataLease.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLease.cs#L7)
+Source: [Lease/IDataLease.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLease.cs#L7)
 
 Exclusive hold on the data of one synchronization for the length of a run. While it is held no other run can read or write the data; disposing it releases the hold.
 
@@ -32,7 +32,7 @@ byte[]? Content { get; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]?
 
-Source: [Lease/IDataLease.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLease.cs#L24)
+Source: [Lease/IDataLease.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLease.cs#L24)
 
 <a id="key"></a>
 
@@ -46,7 +46,7 @@ string Key { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/IDataLease.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLease.cs#L14)
+Source: [Lease/IDataLease.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLease.cs#L14)
 
 <a id="location"></a>
 
@@ -60,7 +60,7 @@ string Location { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Lease/IDataLease.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLease.cs#L19)
+Source: [Lease/IDataLease.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLease.cs#L19)
 
 ## Methods
 
@@ -87,4 +87,4 @@ Task WriteAsync(byte[] content, CancellationToken cancellationToken)
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the data is stored.
 
-Source: [Lease/IDataLease.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLease.cs#L36)
+Source: [Lease/IDataLease.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLease.cs#L36)

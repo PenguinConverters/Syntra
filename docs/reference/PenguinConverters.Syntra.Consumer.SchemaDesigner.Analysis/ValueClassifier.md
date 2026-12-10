@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Analysis/ValueClassifier.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/ValueClassifier.cs#L18)
+Source: [Consumer.SchemaDesigner/Analysis/ValueClassifier.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/ValueClassifier.cs#L18)
 
 Tells what a property value holds. A string is read for what it carries - a number, a date, an identifier - because most sources deliver every value as text.
 
@@ -40,4 +40,4 @@ public static Observation Classify(object? value)
 
 **Returns:** [Observation](Observation.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.Observation") - What the value holds.
 
-Source: [Consumer.SchemaDesigner/Analysis/ValueClassifier.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/ValueClassifier.cs#L46)
+Source: [Consumer.SchemaDesigner/Analysis/ValueClassifier.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/ValueClassifier.cs#L46)

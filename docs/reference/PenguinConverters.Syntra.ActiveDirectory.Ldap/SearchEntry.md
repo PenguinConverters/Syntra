@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L54)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L54)
 
 One entry returned by a directory search, with every attribute value as the bytes the server sent.
 
@@ -36,7 +36,7 @@ public SearchEntry(string DistinguishedName, IReadOnlyDictionary<string, byte[][
 | `DistinguishedName` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The distinguished name of the entry. |
 | `Attributes` | [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][]&gt; | The attribute values keyed by attribute description, compared without regard to case. |
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L54)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L54)
 
 ## Properties
 
@@ -57,7 +57,7 @@ public IReadOnlyDictionary<string, byte[][]> Attributes { get; init; }
 
 **Type:** [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][]&gt;
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L56)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L56)
 
 <a id="distinguishedname"></a>
 
@@ -71,4 +71,4 @@ public string DistinguishedName { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L55)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L55)

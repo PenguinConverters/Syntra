@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Settings/TargetConfiguration.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L8)
+Source: [Core/Settings/TargetConfiguration.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L8)
 
 Configuration for a destination connector (consumer).
 
@@ -36,7 +36,7 @@ public List<string> Columns { get; set; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Core/Settings/TargetConfiguration.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L49)
+Source: [Core/Settings/TargetConfiguration.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L49)
 
 <a id="connectionstring"></a>
 
@@ -50,7 +50,7 @@ public Secret? ConnectionString { get; set; }
 
 **Type:** [Secret](../PenguinConverters.Keyra.Settings/Secret.md "PenguinConverters.Keyra.Settings.Secret")?
 
-Source: [Core/Settings/TargetConfiguration.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L44)
+Source: [Core/Settings/TargetConfiguration.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L44)
 
 <a id="delta"></a>
 
@@ -68,7 +68,7 @@ public bool Delta { get; set; }
 
 Carries [`Configuration.Delta`](Configuration.md#delta) to the consumer. The pipeline fills it in before the consumer is built.
 
-Source: [Core/Settings/TargetConfiguration.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L38)
+Source: [Core/Settings/TargetConfiguration.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L38)
 
 <a id="objectnamespace"></a>
 
@@ -86,7 +86,7 @@ public string? ObjectNamespace { get; set; }
 
 Carries [`Configuration.ObjectNamespace`](Configuration.md#objectnamespace) to the consumer. The pipeline fills it in before the consumer is built when the target section does not set it.
 
-Source: [Core/Settings/TargetConfiguration.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L29)
+Source: [Core/Settings/TargetConfiguration.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L29)
 
 <a id="primarykeys"></a>
 
@@ -100,7 +100,7 @@ public List<string> PrimaryKeys { get; set; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Core/Settings/TargetConfiguration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L54)
+Source: [Core/Settings/TargetConfiguration.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L54)
 
 <a id="tablename"></a>
 
@@ -114,7 +114,7 @@ public string? TableName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Core/Settings/TargetConfiguration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L20)
+Source: [Core/Settings/TargetConfiguration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L20)
 
 <a id="type"></a>
 
@@ -128,4 +128,4 @@ public string Type { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Settings/TargetConfiguration.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/TargetConfiguration.cs#L15)
+Source: [Core/Settings/TargetConfiguration.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/TargetConfiguration.cs#L15)

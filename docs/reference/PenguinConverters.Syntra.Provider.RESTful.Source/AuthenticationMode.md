@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/AuthenticationMode.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationMode.cs#L11)
+Source: [Provider.RESTful/Source/AuthenticationMode.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationMode.cs#L11)
 
 Selects how requests are authenticated.
 

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.ActiveDirectory.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.ActiveDirectory](../assemblies/PenguinConverters.Syntra.Provider.ActiveDirectory.md)  
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L11)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L11)
 
 Configuration settings for the Active Directory source provider. Defines LDAP connection parameters, search filters, and authentication options.
 
@@ -34,7 +34,7 @@ public const int DefaultDomainControllerFailoverHours = 48
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L39)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L39)
 
 <a id="defaultldapfilterdeleted"></a>
 
@@ -48,7 +48,7 @@ public const string DefaultLdapFilterDeleted = "isDeleted=*"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L23)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L23)
 
 <a id="defaultpagesize"></a>
 
@@ -62,7 +62,7 @@ public const int DefaultPageSize = 300
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L33)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L33)
 
 <a id="defaultport"></a>
 
@@ -76,7 +76,7 @@ public const int DefaultPort = 636
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L18)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L18)
 
 <a id="ldapfilterdeletedpattern"></a>
 
@@ -90,7 +90,7 @@ public const string LdapFilterDeletedPattern = "(&({0})(isDeleted=*))"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L28)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L28)
 
 ## Properties
 
@@ -133,7 +133,7 @@ public Dictionary<string, AttributeOverride>? Attributes { get; set; }
 
 { description: { MultiValue: false } }
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 174](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L174)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 174](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L174)
 
 <a id="authtype"></a>
 
@@ -151,7 +151,7 @@ public string AuthType { get; set; }
 
 Negotiate
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 126](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L126)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 126](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L126)
 
 <a id="basedn"></a>
 
@@ -169,7 +169,7 @@ public string? BaseDN { get; set; }
 
 "DC=contoso,DC=com"
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L49)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L49)
 
 <a id="children"></a>
 
@@ -187,7 +187,7 @@ public List<Child>? Children { get; set; }
 
 \[ { Property: member } \]
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 201](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L201)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 201](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L201)
 
 <a id="delta"></a>
 
@@ -205,7 +205,7 @@ public bool Delta { get; set; }
 
 true
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L111)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 111](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L111)
 
 <a id="deltadeletions"></a>
 
@@ -223,7 +223,7 @@ public bool DeltaDeletions { get; set; }
 
 true
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L89)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L89)
 
 <a id="domaincontrollerfailoverhours"></a>
 
@@ -241,7 +241,7 @@ public int DomainControllerFailoverHours { get; set; }
 
 48
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 159](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L159)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 159](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L159)
 
 <a id="ldapclientvendor"></a>
 
@@ -259,7 +259,7 @@ public string LdapClientVendor { get; set; }
 
 Auto
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 134](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L134)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 134](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L134)
 
 <a id="ldapfilter"></a>
 
@@ -277,7 +277,7 @@ public string? LdapFilter { get; set; }
 
 "(objectCategory=group)"
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L70)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L70)
 
 <a id="ldapfilterdeleted"></a>
 
@@ -295,7 +295,7 @@ public string LdapFilterDeleted { get; set; }
 
 "(objectClass=group)"
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L80)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L80)
 
 <a id="pagesize"></a>
 
@@ -313,7 +313,7 @@ public int PageSize { get; set; }
 
 300
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L141)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L141)
 
 <a id="password"></a>
 
@@ -331,7 +331,7 @@ public Secret? Password { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 103](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L103)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 103](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L103)
 
 <a id="port"></a>
 
@@ -349,7 +349,7 @@ public int Port { get; set; }
 
 636
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L63)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L63)
 
 <a id="properties"></a>
 
@@ -371,7 +371,7 @@ A value written as `<%attribute%>` is that attribute of the object, or a setting
 
 { objectGUID: "&lt;%objectGUID%&gt;", domain: "&lt;%Source:ServerName%&gt;" }
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 194](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L194)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 194](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L194)
 
 <a id="propertiestoload"></a>
 
@@ -389,7 +389,7 @@ public List<string>? PropertiesToLoad { get; set; }
 
 \[ objectGUID, sAMAccountName, mail \]
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L182)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 182](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L182)
 
 <a id="searchscope"></a>
 
@@ -407,7 +407,7 @@ public string SearchScope { get; set; }
 
 Subtree
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 118](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L118)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 118](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L118)
 
 <a id="securesocketlayer"></a>
 
@@ -425,7 +425,7 @@ public bool SecureSocketLayer { get; set; }
 
 true
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 166](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L166)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 166](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L166)
 
 <a id="servername"></a>
 
@@ -443,7 +443,7 @@ public string? ServerName { get; set; }
 
 contoso.com
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L56)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L56)
 
 <a id="timeoutseconds"></a>
 
@@ -461,7 +461,7 @@ public int TimeoutSeconds { get; set; }
 
 600
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L148)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L148)
 
 <a id="username"></a>
 
@@ -479,4 +479,4 @@ public Secret? Username { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.ActiveDirectory/Source/Configuration.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Source/Configuration.cs#L96)
+Source: [Provider.ActiveDirectory/Source/Configuration.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Source/Configuration.cs#L96)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Logging.File](README.md)  
 Assembly: [PenguinConverters.Syntra.Logging.File](../assemblies/PenguinConverters.Syntra.Logging.File.md)  
-Source: [Logging.File/FileLoggerProvider.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerProvider.cs#L10)
+Source: [Logging.File/FileLoggerProvider.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerProvider.cs#L10)
 
 Provides loggers that write their entries to log files. Registered as `File`, so its levels are configured under `Logging:File:LogLevel`.
 
@@ -35,7 +35,7 @@ public FileLoggerProvider(FileLoggerOptions options)
 |---|---|---|
 | `options` | [FileLoggerOptions](FileLoggerOptions.md "PenguinConverters.Syntra.Logging.File.FileLoggerOptions") | The options of the logger. |
 
-Source: [Logging.File/FileLoggerProvider.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerProvider.cs#L26)
+Source: [Logging.File/FileLoggerProvider.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerProvider.cs#L26)
 
 ## Properties
 
@@ -57,7 +57,7 @@ public string? CurrentFilePath { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Logging.File/FileLoggerProvider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerProvider.cs#L38)
+Source: [Logging.File/FileLoggerProvider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerProvider.cs#L38)
 
 <a id="folder"></a>
 
@@ -71,7 +71,7 @@ public string Folder { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Logging.File/FileLoggerProvider.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerProvider.cs#L43)
+Source: [Logging.File/FileLoggerProvider.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerProvider.cs#L43)
 
 <a id="writefailures"></a>
 
@@ -85,7 +85,7 @@ public long WriteFailures { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Logging.File/FileLoggerProvider.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerProvider.cs#L48)
+Source: [Logging.File/FileLoggerProvider.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerProvider.cs#L48)
 
 ## Methods
 
@@ -114,7 +114,7 @@ public ILogger CreateLogger(string categoryName)
 
 Implements: [`ILoggerProvider.CreateLogger`](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.iloggerprovider.createlogger)
 
-Source: [Logging.File/FileLoggerProvider.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerProvider.cs#L59)
+Source: [Logging.File/FileLoggerProvider.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerProvider.cs#L59)
 
 <a id="dispose"></a>
 
@@ -128,4 +128,4 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Logging.File/FileLoggerProvider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerProvider.cs#L105)
+Source: [Logging.File/FileLoggerProvider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerProvider.cs#L105)

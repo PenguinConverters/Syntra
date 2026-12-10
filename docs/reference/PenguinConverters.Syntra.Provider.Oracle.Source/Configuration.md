@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Oracle.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Oracle](../assemblies/PenguinConverters.Syntra.Provider.Oracle.md)  
-Source: [Provider.Oracle/Source/Configuration.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L9)
+Source: [Provider.Oracle/Source/Configuration.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L9)
 
 Configuration settings for the Oracle source provider: the connection, the table or view that is read, and the columns that drive delta synchronization and deletion.
 
@@ -30,7 +30,7 @@ public const string DefaultClause = "1=1"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Oracle/Source/Configuration.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L16)
+Source: [Provider.Oracle/Source/Configuration.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L16)
 
 ## Properties
 
@@ -62,7 +62,7 @@ public string Clause { get; set; }
 
 "STATUS = 'A'"
 
-Source: [Provider.Oracle/Source/Configuration.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L73)
+Source: [Provider.Oracle/Source/Configuration.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L73)
 
 <a id="commandtimeoutseconds"></a>
 
@@ -80,7 +80,7 @@ public int CommandTimeoutSeconds { get; set; }
 
 600
 
-Source: [Provider.Oracle/Source/Configuration.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L87)
+Source: [Provider.Oracle/Source/Configuration.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L87)
 
 <a id="connectionstring"></a>
 
@@ -98,7 +98,7 @@ public Secret? ConnectionString { get; set; }
 
 { Value: "Data Source=(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=oracle.example.com)(PORT=1521))(CONNECT\_DATA=(SERVICE\_NAME=ORCLPDB1)))", Protected: false }
 
-Source: [Provider.Oracle/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L27)
+Source: [Provider.Oracle/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L27)
 
 <a id="deletedcolumn"></a>
 
@@ -116,7 +116,7 @@ public string? DeletedColumn { get; set; }
 
 DELETED\_AT
 
-Source: [Provider.Oracle/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L62)
+Source: [Provider.Oracle/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L62)
 
 <a id="delta"></a>
 
@@ -134,7 +134,7 @@ public bool Delta { get; set; }
 
 true
 
-Source: [Provider.Oracle/Source/Configuration.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L80)
+Source: [Provider.Oracle/Source/Configuration.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L80)
 
 <a id="offsetcolumn"></a>
 
@@ -152,7 +152,7 @@ public string? OffsetColumn { get; set; }
 
 MODIFIED
 
-Source: [Provider.Oracle/Source/Configuration.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L55)
+Source: [Provider.Oracle/Source/Configuration.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L55)
 
 <a id="password"></a>
 
@@ -170,7 +170,7 @@ public Secret? Password { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.Oracle/Source/Configuration.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L40)
+Source: [Provider.Oracle/Source/Configuration.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L40)
 
 <a id="tablename"></a>
 
@@ -188,7 +188,7 @@ public string? TableName { get; set; }
 
 HR.EMPLOYEES
 
-Source: [Provider.Oracle/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L47)
+Source: [Provider.Oracle/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L47)
 
 <a id="username"></a>
 
@@ -206,4 +206,4 @@ public Secret? Username { get; set; }
 
 { Value: "SYNTRA\_READER", Protected: false }
 
-Source: [Provider.Oracle/Source/Configuration.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Source/Configuration.cs#L34)
+Source: [Provider.Oracle/Source/Configuration.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Source/Configuration.cs#L34)

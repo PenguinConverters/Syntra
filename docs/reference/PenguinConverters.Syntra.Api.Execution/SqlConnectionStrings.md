@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/SqlConnectionStrings.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L9)
+Source: [Api/Execution/SqlConnectionStrings.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L9)
 
 Derives the connection strings the API opens sessions with from the configured one.
 
@@ -40,7 +40,7 @@ public SqlConnectionStrings(DatabaseSettings settings)
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | The configured connection string is empty, or carries a user name, a password or an authentication keyword. |
 
-Source: [Api/Execution/SqlConnectionStrings.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L30)
+Source: [Api/Execution/SqlConnectionStrings.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L30)
 
 ## Fields
 
@@ -60,7 +60,7 @@ public const string ApplicationName = "Syntra.Api"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Execution/SqlConnectionStrings.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L16)
+Source: [Api/Execution/SqlConnectionStrings.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L16)
 
 ## Properties
 
@@ -82,7 +82,7 @@ public bool IsPooled { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Execution/SqlConnectionStrings.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L83)
+Source: [Api/Execution/SqlConnectionStrings.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L83)
 
 <a id="readonly"></a>
 
@@ -96,7 +96,7 @@ public string ReadOnly { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Execution/SqlConnectionStrings.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L75)
+Source: [Api/Execution/SqlConnectionStrings.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L75)
 
 <a id="readwrite"></a>
 
@@ -110,7 +110,7 @@ public string ReadWrite { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Execution/SqlConnectionStrings.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L70)
+Source: [Api/Execution/SqlConnectionStrings.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L70)
 
 ## Methods
 
@@ -137,7 +137,7 @@ public string Get(bool readOnly)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The connection string.
 
-Source: [Api/Execution/SqlConnectionStrings.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L94)
+Source: [Api/Execution/SqlConnectionStrings.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L94)
 
 <a id="get-system-boolean-system-string-system-string"></a>
 
@@ -163,4 +163,4 @@ public string Get(bool readOnly, string userName, string password)
 
 The values are written by the builder, which quotes them, so neither can add or change a keyword of the connection string.
 
-Source: [Api/Execution/SqlConnectionStrings.cs line 113](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlConnectionStrings.cs#L113)
+Source: [Api/Execution/SqlConnectionStrings.cs line 113](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlConnectionStrings.cs#L113)

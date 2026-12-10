@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L22)
+Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L22)
 
 Negotiates a token with a token or login endpoint and caches it until it expires.
 
@@ -44,7 +44,7 @@ public EndpointAccessTokenProvider(HttpClient httpClient, AuthenticationSettings
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger") | The logger to use for diagnostic output. |
 | `allowedHosts` | [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1 "System.Collections.Generic.IEnumerable<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;? | The hosts the token may be presented to. An empty set allows any host. |
 
-Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L55)
+Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L55)
 
 ## Properties
 
@@ -66,7 +66,7 @@ public AllowedHostsValidator AllowedHostsValidator { get; }
 
 Implements: `IAccessTokenProvider.AllowedHostsValidator`
 
-Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L77)
+Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L77)
 
 ## Methods
 
@@ -87,7 +87,7 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 323](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L323)
+Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 323](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L323)
 
 <a id="getauthorizationtokenasync-system-uri-system-collections-generic-dictionary-system-string-system-object-system-threading-cancellationtoken"></a>
 
@@ -111,4 +111,4 @@ public Task<string> GetAuthorizationTokenAsync(Uri uri, Dictionary<string, objec
 
 Implements: `IAccessTokenProvider.GetAuthorizationTokenAsync`
 
-Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L84)
+Source: [Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/EndpointAccessTokenProvider.cs#L84)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L12)
+Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L12)
 
 Reads a call written into an endpoint, such as `rest/report/<%ReportId(Weekly Scan)%>/download`.
 
@@ -35,7 +35,7 @@ public const string Prefix = "<%"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L19)
+Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L19)
 
 <a id="suffix"></a>
 
@@ -49,7 +49,7 @@ public const string Suffix = "%>"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L24)
+Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L24)
 
 ## Methods
 
@@ -78,4 +78,4 @@ public static bool TryParse(string? endPoint, out string placeholder, out string
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the endpoint carries a call; otherwise, `false`.
 
-Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L41)
+Source: [Provider.Tenable/Source/FunctionPlaceholder.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/FunctionPlaceholder.cs#L41)

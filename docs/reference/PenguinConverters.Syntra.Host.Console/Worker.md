@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Host.Console](README.md)  
 Assembly: [CMDSYNTRA](../assemblies/CMDSYNTRA.md)  
-Source: [Host.Console/Worker.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Console/Worker.cs#L17)
+Source: [Host.Console/Worker.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Console/Worker.cs#L17)
 
 Loads YAML configuration, creates provider and consumer instances, and runs synchronization. Supports an optional SchemaDesigner mode for schema inference.
 
@@ -38,7 +38,7 @@ public Worker(string configurationPath, bool schemaMode, ILogger logger, IDataLe
 | `dataLeases` | [IDataLeaseProvider](../PenguinConverters.Syntra.Lease/IDataLeaseProvider.md "PenguinConverters.Syntra.Lease.IDataLeaseProvider") | The store that holds the data each run leaves for the next one. |
 | `schemaSettings` | [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?&gt;? | The settings the command line gives the schema designer, by the name the designer reads them under; `null` for none. |
 
-Source: [Host.Console/Worker.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Console/Worker.cs#L51)
+Source: [Host.Console/Worker.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Console/Worker.cs#L51)
 
 ## Methods
 
@@ -64,4 +64,4 @@ public Task RunAsync(CancellationToken cancellationToken = default(CancellationT
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the workflow has finished.
 
-Source: [Host.Console/Worker.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Console/Worker.cs#L75)
+Source: [Host.Console/Worker.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Console/Worker.cs#L75)

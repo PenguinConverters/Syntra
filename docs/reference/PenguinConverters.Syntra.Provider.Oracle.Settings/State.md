@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Oracle.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Oracle](../assemblies/PenguinConverters.Syntra.Provider.Oracle.md)  
-Source: [Provider.Oracle/Settings/State.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Settings/State.cs#L7)
+Source: [Provider.Oracle/Settings/State.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Settings/State.cs#L7)
 
 The synchronization state the Oracle provider stores after a run: the highest value of the offset column it read, and what it needs to bind that value with the type of the column.
 
@@ -33,7 +33,7 @@ public string? Offset { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Oracle/Settings/State.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Settings/State.cs#L21)
+Source: [Provider.Oracle/Settings/State.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Settings/State.cs#L21)
 
 <a id="offsetcolumn"></a>
 
@@ -47,7 +47,7 @@ public string? OffsetColumn { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Oracle/Settings/State.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Settings/State.cs#L15)
+Source: [Provider.Oracle/Settings/State.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Settings/State.cs#L15)
 
 <a id="offsettype"></a>
 
@@ -61,7 +61,7 @@ public string? OffsetType { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Oracle/Settings/State.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Settings/State.cs#L27)
+Source: [Provider.Oracle/Settings/State.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Settings/State.cs#L27)
 
 <a id="oracletype"></a>
 
@@ -75,4 +75,4 @@ public string? OracleType { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Oracle/Settings/State.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/Settings/State.cs#L33)
+Source: [Provider.Oracle/Settings/State.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/Settings/State.cs#L33)

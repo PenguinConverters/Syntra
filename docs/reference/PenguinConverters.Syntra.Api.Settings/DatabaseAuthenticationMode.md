@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Settings/DatabaseAuthenticationMode.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseAuthenticationMode.cs#L6)
+Source: [Api/Settings/DatabaseAuthenticationMode.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseAuthenticationMode.cs#L6)
 
 The ways the identity of a caller is carried into the database session.
 

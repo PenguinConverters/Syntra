@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Endpoints](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Endpoints/ProcedureHandler.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ProcedureHandler.cs#L17)
+Source: [Api/Endpoints/ProcedureHandler.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ProcedureHandler.cs#L17)
 
 Serves the execution of a stored procedure. The procedure is called as a procedure, with a typed parameter for every value, and its whole outcome is read before the answer is begun, so an error the procedure raises at any point is answered with a status.
 
@@ -35,7 +35,7 @@ public ProcedureHandler(RequestServices services, ILogger<ProcedureHandler> logg
 | `services` | [RequestServices](RequestServices.md "PenguinConverters.Syntra.Api.Endpoints.RequestServices") | The services of the request. |
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger-1 "Microsoft.Extensions.Logging.ILogger<TCategoryName>")&lt;[ProcedureHandler](ProcedureHandler.md "PenguinConverters.Syntra.Api.Endpoints.ProcedureHandler")&gt; | The logger. |
 
-Source: [Api/Endpoints/ProcedureHandler.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ProcedureHandler.cs#L62)
+Source: [Api/Endpoints/ProcedureHandler.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ProcedureHandler.cs#L62)
 
 ## Methods
 
@@ -68,4 +68,4 @@ public Task HandleAsync(HttpContext context, string path)
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The request cannot be served. |
 
-Source: [Api/Endpoints/ProcedureHandler.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ProcedureHandler.cs#L79)
+Source: [Api/Endpoints/ProcedureHandler.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ProcedureHandler.cs#L79)

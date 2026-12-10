@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L70)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L70)
 
 Identifies what a change does to the values of one attribute.
 

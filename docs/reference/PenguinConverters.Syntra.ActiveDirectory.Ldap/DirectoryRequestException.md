@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 102](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L102)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 102](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L102)
 
 The failure of a directory operation, independent of the LDAP client library that reported it.
 
@@ -37,7 +37,7 @@ public DirectoryRequestException(string message, int resultCode, Exception? inne
 | `resultCode` | [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32") | The LDAP result code, or [`DirectoryRequestException.Unknown`](#unknown). |
 | `innerException` | [Exception](https://learn.microsoft.com/dotnet/api/system.exception "System.Exception")? | The exception raised by the LDAP client library. |
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L141)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L141)
 
 ## Fields
 
@@ -61,7 +61,7 @@ public const int AttributeOrValueExists = 20
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L114)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L114)
 
 <a id="entryalreadyexists"></a>
 
@@ -75,7 +75,7 @@ public const int EntryAlreadyExists = 68
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 124](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L124)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 124](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L124)
 
 <a id="nosuchattribute"></a>
 
@@ -89,7 +89,7 @@ public const int NoSuchAttribute = 16
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L109)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L109)
 
 <a id="nosuchobject"></a>
 
@@ -103,7 +103,7 @@ public const int NoSuchObject = 32
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L119)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L119)
 
 <a id="unknown"></a>
 
@@ -117,7 +117,7 @@ public const int Unknown = -1
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 129](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L129)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 129](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L129)
 
 ## Properties
 
@@ -137,4 +137,4 @@ public int ResultCode { get; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 154](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L154)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 154](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L154)

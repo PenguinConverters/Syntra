@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/SqlErrorMapper.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L12)
+Source: [Api/Execution/SqlErrorMapper.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L12)
 
 Turns an error raised by the database into the failure reported to the caller: a status, a code that names the kind of failure, and a message written for the caller. The message of the database itself reaches the caller only for an error a procedure raised on purpose; any other stays in the log.
 
@@ -35,7 +35,7 @@ public const string DatabaseErrorCode = "DatabaseError"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Execution/SqlErrorMapper.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L35)
+Source: [Api/Execution/SqlErrorMapper.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L35)
 
 <a id="firststatuserror"></a>
 
@@ -49,7 +49,7 @@ public const int FirstStatusError = 50400
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Execution/SqlErrorMapper.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L25)
+Source: [Api/Execution/SqlErrorMapper.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L25)
 
 <a id="firstusererror"></a>
 
@@ -63,7 +63,7 @@ public const int FirstUserError = 50000
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Execution/SqlErrorMapper.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L19)
+Source: [Api/Execution/SqlErrorMapper.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L19)
 
 <a id="laststatuserror"></a>
 
@@ -77,7 +77,7 @@ public const int LastStatusError = 50599
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Execution/SqlErrorMapper.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L30)
+Source: [Api/Execution/SqlErrorMapper.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L30)
 
 <a id="servererrorcode"></a>
 
@@ -91,7 +91,7 @@ public const string ServerErrorCode = "ServerError"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Execution/SqlErrorMapper.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L40)
+Source: [Api/Execution/SqlErrorMapper.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L40)
 
 <a id="servererrormessage"></a>
 
@@ -105,7 +105,7 @@ public const string ServerErrorMessage = "The request could not be completed. Qu
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Execution/SqlErrorMapper.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L45)
+Source: [Api/Execution/SqlErrorMapper.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L45)
 
 ## Methods
 
@@ -137,7 +137,7 @@ public static ApiException Map(SqlException exception, string target)
 
 An exception can carry several errors. The first decides the failure, and only its message can reach the caller: the joined message of the exception could carry the text of a later error, with the names of tables, columns and constraints.
 
-Source: [Api/Execution/SqlErrorMapper.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L77)
+Source: [Api/Execution/SqlErrorMapper.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L77)
 
 <a id="map-system-int32-system-byte-system-string-system-string"></a>
 
@@ -160,4 +160,4 @@ public static ApiException Map(int number, byte severity, string message, string
 
 **Returns:** [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") - The failure reported to the caller. An error a procedure raises itself carries its message to the caller: a number from 50400 to 50599 sets the status to that number minus 50000, and any other number from 50000 is a bad request. A denied permission and a missing object are both reported as not found. A known error of the database is reported with a status, a code and a message of the API. The message of any other error stays in the log.
 
-Source: [Api/Execution/SqlErrorMapper.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/SqlErrorMapper.cs#L101)
+Source: [Api/Execution/SqlErrorMapper.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/SqlErrorMapper.cs#L101)

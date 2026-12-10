@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/RestPage.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestPage.cs#L16)
+Source: [Provider.RESTful/Source/RestPage.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestPage.cs#L16)
 
 A single page of a REST collection response.
 
@@ -37,7 +37,7 @@ public RestPage(IReadOnlyList<QuickDictionary> Entries, string? NextLink, string
 | `NextLink` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The URL of the following page as the response stated it, absolute or relative, or `null` when the response carried none. |
 | `NextToken` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The continuation token the response carried, or `null` when it carried none. |
 
-Source: [Provider.RESTful/Source/RestPage.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestPage.cs#L16)
+Source: [Provider.RESTful/Source/RestPage.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestPage.cs#L16)
 
 ## Properties
 
@@ -59,7 +59,7 @@ public IReadOnlyList<QuickDictionary> Entries { get; init; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt;
 
-Source: [Provider.RESTful/Source/RestPage.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestPage.cs#L17)
+Source: [Provider.RESTful/Source/RestPage.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestPage.cs#L17)
 
 <a id="nextlink"></a>
 
@@ -73,7 +73,7 @@ public string? NextLink { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.RESTful/Source/RestPage.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestPage.cs#L18)
+Source: [Provider.RESTful/Source/RestPage.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestPage.cs#L18)
 
 <a id="nexttoken"></a>
 
@@ -87,4 +87,4 @@ public string? NextToken { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.RESTful/Source/RestPage.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/RestPage.cs#L19)
+Source: [Provider.RESTful/Source/RestPage.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/RestPage.cs#L19)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Security/PublisherTrust.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherTrust.cs#L6)
+Source: [Core/Security/PublisherTrust.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherTrust.cs#L6)
 
 What could be established about who produced a file.
 

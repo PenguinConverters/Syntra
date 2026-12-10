@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L9)
+Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L9)
 
 Settings of the scheme that authenticates a caller with the user name and password of a SQL Server login, sent with HTTP Basic authentication.
 
@@ -30,7 +30,7 @@ public const string SectionName = "Authentication:Basic"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L16)
+Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L16)
 
 ## Properties
 
@@ -51,7 +51,7 @@ public string Realm { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L25)
+Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L25)
 
 <a id="requirehttps"></a>
 
@@ -65,4 +65,4 @@ public bool RequireHttps { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L32)
+Source: [Api/Authentication/SqlLoginAuthenticationOptions.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginAuthenticationOptions.cs#L32)

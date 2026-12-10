@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/InstanceBuilder.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L16)
+Source: [Core/InstanceBuilder.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L16)
 
 Dynamically loads connector assemblies and creates provider/consumer instances via reflection. Uses the Builder pattern to configure dependencies before building.
 
@@ -46,7 +46,7 @@ public InstanceBuilder(string assemblyName)
 |---|---|
 | [ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception "System.ArgumentNullException") | Thrown when `assemblyName` is null or empty. |
 
-Source: [Core/InstanceBuilder.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L48)
+Source: [Core/InstanceBuilder.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L48)
 
 ## Fields
 
@@ -66,7 +66,7 @@ public const string ConnectorDirectoryName = "connectors"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/InstanceBuilder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L24)
+Source: [Core/InstanceBuilder.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L24)
 
 ## Methods
 
@@ -99,7 +99,7 @@ public object Build()
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when the assembly cannot be loaded, no implementation is found, or signature validation fails. |
 
-Source: [Core/InstanceBuilder.cs line 152](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L152)
+Source: [Core/InstanceBuilder.cs line 152](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L152)
 
 <a id="withconfiguration-system-byte"></a>
 
@@ -119,7 +119,7 @@ public InstanceBuilder<T> WithConfiguration(byte[] configuration)
 
 **Returns:** [InstanceBuilder](InstanceBuilder-1.md "PenguinConverters.Syntra.Core.InstanceBuilder<T>")&lt;T&gt; - This builder instance for fluent chaining.
 
-Source: [Core/InstanceBuilder.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L65)
+Source: [Core/InstanceBuilder.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L65)
 
 <a id="withdecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -139,7 +139,7 @@ public InstanceBuilder<T> WithDecryptor(Decryptor decryptor)
 
 **Returns:** [InstanceBuilder](InstanceBuilder-1.md "PenguinConverters.Syntra.Core.InstanceBuilder<T>")&lt;T&gt; - This builder instance for fluent chaining.
 
-Source: [Core/InstanceBuilder.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L98)
+Source: [Core/InstanceBuilder.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L98)
 
 <a id="withdeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -159,7 +159,7 @@ public InstanceBuilder<T> WithDeserializer(Func<byte[], Type, object> deserializ
 
 **Returns:** [InstanceBuilder](InstanceBuilder-1.md "PenguinConverters.Syntra.Core.InstanceBuilder<T>")&lt;T&gt; - This builder instance for fluent chaining.
 
-Source: [Core/InstanceBuilder.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L87)
+Source: [Core/InstanceBuilder.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L87)
 
 <a id="withlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -179,7 +179,7 @@ public InstanceBuilder<T> WithLogger(ILogger logger)
 
 **Returns:** [InstanceBuilder](InstanceBuilder-1.md "PenguinConverters.Syntra.Core.InstanceBuilder<T>")&lt;T&gt; - This builder instance for fluent chaining.
 
-Source: [Core/InstanceBuilder.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L109)
+Source: [Core/InstanceBuilder.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L109)
 
 <a id="withmetadata-system-byte"></a>
 
@@ -199,7 +199,7 @@ public InstanceBuilder<T> WithMetadata(byte[]? metadata)
 
 **Returns:** [InstanceBuilder](InstanceBuilder-1.md "PenguinConverters.Syntra.Core.InstanceBuilder<T>")&lt;T&gt; - This builder instance for fluent chaining.
 
-Source: [Core/InstanceBuilder.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L76)
+Source: [Core/InstanceBuilder.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L76)
 
 <a id="withpublickey-system-byte"></a>
 
@@ -219,7 +219,7 @@ public InstanceBuilder<T> WithPublicKey(byte[] publicKey)
 
 **Returns:** [InstanceBuilder](InstanceBuilder-1.md "PenguinConverters.Syntra.Core.InstanceBuilder<T>")&lt;T&gt; - This builder instance for fluent chaining.
 
-Source: [Core/InstanceBuilder.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L120)
+Source: [Core/InstanceBuilder.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L120)
 
 <a id="withpublisher-system-string"></a>
 
@@ -243,4 +243,4 @@ public InstanceBuilder<T> WithPublisher(string publisher)
 
 Defaults to the publisher of the assembly this type lives in, so a connector is expected to come from whoever produced the framework it plugs into. A mismatch is reported and does not stop the connector loading: an operator's own build is a legitimate thing to run, and this records what was run rather than deciding it.
 
-Source: [Core/InstanceBuilder.cs line 137](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/InstanceBuilder.cs#L137)
+Source: [Core/InstanceBuilder.cs line 137](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/InstanceBuilder.cs#L137)

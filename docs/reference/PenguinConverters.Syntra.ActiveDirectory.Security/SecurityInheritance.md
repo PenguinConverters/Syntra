@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Security/SecurityInheritance.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityInheritance.cs#L7)
+Source: [ActiveDirectory/Security/SecurityInheritance.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityInheritance.cs#L7)
 
 The objects an access control entry applies to: the object holding it, the objects below it, or both.
 

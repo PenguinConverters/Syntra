@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.ServiceNow](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.ServiceNow](../assemblies/PenguinConverters.Syntra.Provider.ServiceNow.md)  
-Source: [Provider.ServiceNow/Provider.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Provider.cs#L14)
+Source: [Provider.ServiceNow/Provider.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Provider.cs#L14)
 
 ServiceNow source provider that retrieves entities via the ServiceNow REST API. Authenticates using JWT (OAuth client credentials) and supports delta synchronization based on a DateTime offset tracking the "Modified Date" field.
 
@@ -40,4 +40,4 @@ public override IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Overrides: [`Provider.RetrieveAsync`](../PenguinConverters.Syntra.Core.Source/Provider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.ServiceNow/Provider.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ServiceNow/Provider.cs#L61)
+Source: [Provider.ServiceNow/Provider.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ServiceNow/Provider.cs#L61)

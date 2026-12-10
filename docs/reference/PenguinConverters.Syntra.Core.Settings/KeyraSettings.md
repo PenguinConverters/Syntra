@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Settings/KeyraSettings.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/KeyraSettings.cs#L14)
+Source: [Core/Settings/KeyraSettings.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/KeyraSettings.cs#L14)
 
 Locates the Keyra vault key that discloses the [`Secret`](../PenguinConverters.Keyra.Settings/Secret.md) values carried by a configuration, and builds the [`Decryptor`](../PenguinConverters.Keyra/Decryptor.md) from it.
 
@@ -35,7 +35,7 @@ public const string DefaultPasswordVariable = "SYNTRA_KEYRA_PASSWORD"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Settings/KeyraSettings.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/KeyraSettings.cs#L28)
+Source: [Core/Settings/KeyraSettings.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/KeyraSettings.cs#L28)
 
 <a id="defaultsharevariable"></a>
 
@@ -49,7 +49,7 @@ public const string DefaultShareVariable = "SYNTRA_KEYRA_SHARE"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Core/Settings/KeyraSettings.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/KeyraSettings.cs#L22)
+Source: [Core/Settings/KeyraSettings.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/KeyraSettings.cs#L22)
 
 ## Properties
 
@@ -75,7 +75,7 @@ public string? KeyFile { get; set; }
 
 /etc/syntra/syntra.keyra
 
-Source: [Core/Settings/KeyraSettings.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/KeyraSettings.cs#L40)
+Source: [Core/Settings/KeyraSettings.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/KeyraSettings.cs#L40)
 
 <a id="passwordvariable"></a>
 
@@ -93,7 +93,7 @@ public string? PasswordVariable { get; set; }
 
 CONTOSO\_KEYRA\_PASSWORD
 
-Source: [Core/Settings/KeyraSettings.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/KeyraSettings.cs#L57)
+Source: [Core/Settings/KeyraSettings.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/KeyraSettings.cs#L57)
 
 <a id="sharevariable"></a>
 
@@ -111,7 +111,7 @@ public string? ShareVariable { get; set; }
 
 CONTOSO\_KEYRA\_SHARE
 
-Source: [Core/Settings/KeyraSettings.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/KeyraSettings.cs#L49)
+Source: [Core/Settings/KeyraSettings.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/KeyraSettings.cs#L49)
 
 ## Methods
 
@@ -137,4 +137,4 @@ public Decryptor CreateDecryptor()
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when no key source is configured, or when the key cannot be opened with the supplied credential. |
 
-Source: [Core/Settings/KeyraSettings.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Settings/KeyraSettings.cs#L74)
+Source: [Core/Settings/KeyraSettings.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Settings/KeyraSettings.cs#L74)

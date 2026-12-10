@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L10)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L10)
 
 Represents replication metadata for an Active Directory attribute. Deserialized from the `msDS-ReplAttributeMetaData` attribute XML format.
 
@@ -36,7 +36,7 @@ public string? AttributeName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L18)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L18)
 
 <a id="lastoriginatingchangetime"></a>
 
@@ -50,7 +50,7 @@ public string? LastOriginatingChangeTime { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L30)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L30)
 
 <a id="lastoriginatingdsadn"></a>
 
@@ -64,7 +64,7 @@ public string? LastOriginatingDsaDn { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L54)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L54)
 
 <a id="lastoriginatingdsainvocationid"></a>
 
@@ -78,7 +78,7 @@ public string? LastOriginatingDsaInvocationId { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L36)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L36)
 
 <a id="localchangeusn"></a>
 
@@ -92,7 +92,7 @@ public long LocalChangeUsn { get; set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L48)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L48)
 
 <a id="originatingchangeusn"></a>
 
@@ -106,7 +106,7 @@ public long OriginatingChangeUsn { get; set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L42)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L42)
 
 <a id="version"></a>
 
@@ -120,7 +120,7 @@ public int Version { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L24)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L24)
 
 ## Methods
 
@@ -140,4 +140,4 @@ public DateTime? GetLastOriginatingChangeDateTime()
 
 **Returns:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")? - The parsed [`DateTime`](https://learn.microsoft.com/dotnet/api/system.datetime), or `null` if the value cannot be parsed.
 
-Source: [ActiveDirectory/ReplAttributeMetaData.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplAttributeMetaData.cs#L64)
+Source: [ActiveDirectory/ReplAttributeMetaData.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplAttributeMetaData.cs#L64)

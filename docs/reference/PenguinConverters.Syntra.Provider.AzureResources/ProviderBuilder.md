@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.AzureResources](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.AzureResources](../assemblies/PenguinConverters.Syntra.Provider.AzureResources.md)  
-Source: [Provider.AzureResources/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/ProviderBuilder.cs#L6)
+Source: [Provider.AzureResources/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/ProviderBuilder.cs#L6)
 
 Builds an Azure Resources [`Provider`](Provider.md).
 
@@ -33,4 +33,4 @@ protected override Provider CreateProvider()
 
 Overrides: [`ProviderBuilder.CreateProvider`](../PenguinConverters.Syntra.Provider.RESTful/ProviderBuilder.md#createprovider)
 
-Source: [Provider.AzureResources/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/ProviderBuilder.cs#L11)
+Source: [Provider.AzureResources/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/ProviderBuilder.cs#L11)

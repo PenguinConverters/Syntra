@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.AzureSQL](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.AzureSQL](../assemblies/PenguinConverters.Syntra.Consumer.AzureSQL.md)  
-Source: [Consumer.AzureSQL/Consumer.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Consumer.cs#L42)
+Source: [Consumer.AzureSQL/Consumer.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Consumer.cs#L42)
 
 Azure SQL consumer that writes entities to a SQL Server target table in set-based batches.
 
@@ -45,7 +45,7 @@ public ValueTask DisposeAsync()
 
 Implements: [`IAsyncDisposable.DisposeAsync`](https://learn.microsoft.com/dotnet/api/system.iasyncdisposable.disposeasync)
 
-Source: [Consumer.AzureSQL/Consumer.cs line 333](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Consumer.cs#L333)
+Source: [Consumer.AzureSQL/Consumer.cs line 333](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Consumer.cs#L333)
 
 <a id="finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -68,7 +68,7 @@ public override Task FinalizeAsync(IProvider provider, CancellationToken cancell
 
 Overrides: [`Consumer.FinalizeAsync`](../PenguinConverters.Syntra.Core.Target/Consumer.md#finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Consumer.AzureSQL/Consumer.cs line 296](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Consumer.cs#L296)
+Source: [Consumer.AzureSQL/Consumer.cs line 296](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Consumer.cs#L296)
 
 <a id="synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -91,4 +91,4 @@ public override Task SynchronizeAsync(IProvider provider, CancellationToken canc
 
 Overrides: [`Consumer.SynchronizeAsync`](../PenguinConverters.Syntra.Core.Target/Consumer.md#synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Consumer.AzureSQL/Consumer.cs line 241](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Consumer.cs#L241)
+Source: [Consumer.AzureSQL/Consumer.cs line 241](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Consumer.cs#L241)

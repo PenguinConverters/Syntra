@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.AzureSQL.Target](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.AzureSQL](../assemblies/PenguinConverters.Syntra.Consumer.AzureSQL.md)  
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L11)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L11)
 
 Configuration settings for the Azure SQL consumer. Defines MSSQL destination parameters including connection, table schema, MERGE behavior, and parallel processing options.
 
@@ -33,7 +33,7 @@ public const int DefaultBatchSize = 2000
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L23)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L23)
 
 <a id="defaultcommandtimeoutseconds"></a>
 
@@ -47,7 +47,7 @@ public const int DefaultCommandTimeoutSeconds = 300
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L28)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L28)
 
 <a id="defaultdeletedcolumnname"></a>
 
@@ -61,7 +61,7 @@ public const string DefaultDeletedColumnName = "Deleted"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L33)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L33)
 
 <a id="defaultmaxdegreeofparallelism"></a>
 
@@ -75,7 +75,7 @@ public const int DefaultMaxDegreeOfParallelism = 4
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L18)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L18)
 
 ## Properties
 
@@ -94,6 +94,7 @@ Source: [Consumer.AzureSQL/Target/Configuration.cs line 18](https://github.com/P
 | [PrimaryKeys](#primarykeys) | Gets or sets the primary key columns used for MERGE matching, each with the value it takes. This is the short form of stating a key under [`Configuration.Properties`](#properties). |
 | [Properties](#properties) | Gets or sets the columns whose value is not simply the source property of the same name, keyed by column name. Every other writable column of the table is filled from the source property named like it and needs no entry. |
 | [ReconcileDeletions](#reconciledeletions) | Gets or sets a value indicating whether a full synchronization removes the target rows whose key the source no longer returns. Defaults to `false`. |
+| [SaveDeltaStateOnErrors](#savedeltastateonerrors) | Gets or sets a value indicating whether the delta state of a run that reported errors is stored for the next run. Defaults to `false`: a run with errors keeps the state it started from, so the next delta run reads the same changes again. |
 | [ShadowColumn](#shadowcolumn) | Gets or sets a value indicating whether a shadow column is used to store a JSON snapshot of the source entity for audit purposes. Defaults to `false`. |
 | [TableName](#tablename) | Gets or sets the destination table name. |
 | [Thresholds](#thresholds) | Gets or sets the limits on how many rows one reconciliation may remove. Keys are `DeletePercent`, the largest share of the rows in scope in percent (0 to 100, default `10`), and `DeleteCount`, the largest number of rows; when both apply the stricter one decides. |
@@ -118,7 +119,7 @@ A batch locks the target rows it reads until its `MERGE` completes. Above roughl
 
 2000
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 170](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L170)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 183](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L183)
 
 <a id="columnstoignore"></a>
 
@@ -136,7 +137,7 @@ public List<string>? ColumnsToIgnore { get; set; }
 
 \[ thumbnailPhoto, userCertificate \]
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L93)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L93)
 
 <a id="commandtimeoutseconds"></a>
 
@@ -154,7 +155,7 @@ public int CommandTimeoutSeconds { get; set; }
 
 600
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 176](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L176)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 189](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L189)
 
 <a id="connectionstring"></a>
 
@@ -172,7 +173,7 @@ public Secret? ConnectionString { get; set; }
 
 { Value: "Server=sql.contoso.com;Database=Syntra;Integrated Security=true;Encrypt=true", Protected: false }
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L44)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L44)
 
 <a id="deletedcolumnname"></a>
 
@@ -190,7 +191,7 @@ public string DeletedColumnName { get; set; }
 
 ADUserDeleted
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 196](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L196)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 209](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L209)
 
 <a id="deletionconstraints"></a>
 
@@ -212,7 +213,7 @@ Required when several synchronizations write the same table: each one names the 
 
 { ADUserDomainFQDN: contoso.com }
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L128)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L128)
 
 <a id="delta"></a>
 
@@ -234,7 +235,7 @@ A delta synchronization returns only what changed, so the keys it does not retur
 
 true
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L117)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L117)
 
 <a id="hasdeletedcolumn"></a>
 
@@ -256,7 +257,7 @@ When set, an entity the source reports as deleted is staged like any other row w
 
 true
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 189](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L189)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 202](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L202)
 
 <a id="maxdegreeofparallelism"></a>
 
@@ -278,7 +279,7 @@ No longer used by this consumer. Writes go through a session-scoped temporary st
 
 4
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 155](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L155)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 168](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L168)
 
 <a id="objectnamespace"></a>
 
@@ -300,7 +301,7 @@ The staging table is named after this value. The host supplies it and guarantees
 
 ActiveDirectory.ADUser
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L62)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L62)
 
 <a id="primarykeys"></a>
 
@@ -322,7 +323,7 @@ Nothing written takes the source property named like the column. `<%name%>` take
 
 { objectGUID: , ADUserDomainFQDN: "&lt;%Source:ServerName%&gt;" }
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L76)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L76)
 
 <a id="properties"></a>
 
@@ -340,7 +341,7 @@ public Dictionary<string, PropertyDefinition?>? Properties { get; set; }
 
 { mail: { Value: "&lt;%proxyMail%&gt;" } }
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L84)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L84)
 
 <a id="reconciledeletions"></a>
 
@@ -362,7 +363,29 @@ Applies only when [`Configuration.Delta`](#delta) is `false`, the source stream 
 
 true
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L106)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 106](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L106)
+
+<a id="savedeltastateonerrors"></a>
+
+### SaveDeltaStateOnErrors
+
+Gets or sets a value indicating whether the delta state of a run that reported errors is stored for the next run. Defaults to `false`: a run with errors keeps the state it started from, so the next delta run reads the same changes again.
+
+```csharp
+public bool SaveDeltaStateOnErrors { get; set; }
+```
+
+**Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
+
+**Remarks**
+
+The host reads this setting, not the connector. When it is on, a row that failed to be written is not read again by the next delta run. A state the source withdrew because its own read failed, and the state of a run that stopped with an exception, are never stored.
+
+**Example**
+
+false
+
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 152](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L152)
 
 <a id="shadowcolumn"></a>
 
@@ -380,7 +403,7 @@ public bool ShadowColumn { get; set; }
 
 true
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 204](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L204)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 217](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L217)
 
 <a id="tablename"></a>
 
@@ -398,7 +421,7 @@ public string? TableName { get; set; }
 
 ADUser
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L50)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L50)
 
 <a id="thresholds"></a>
 
@@ -420,4 +443,4 @@ When a reconciliation would remove more, none is removed and the run is recorded
 
 { DeletePercent: 10 }
 
-Source: [Consumer.AzureSQL/Target/Configuration.cs line 139](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.AzureSQL/Target/Configuration.cs#L139)
+Source: [Consumer.AzureSQL/Target/Configuration.cs line 139](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.AzureSQL/Target/Configuration.cs#L139)

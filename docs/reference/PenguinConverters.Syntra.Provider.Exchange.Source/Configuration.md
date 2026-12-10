@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Exchange.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Exchange](../assemblies/PenguinConverters.Syntra.Provider.Exchange.md)  
-Source: [Provider.Exchange/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Exchange/Source/Configuration.cs#L10)
+Source: [Provider.Exchange/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Exchange/Source/Configuration.cs#L10)
 
 Configuration settings for the Exchange Online source provider. Defines Microsoft Graph API connection parameters for Exchange mailbox data.
 
@@ -37,7 +37,7 @@ public string? ClientId { get; set; }
 
 "00000000-0000-0000-0000-000000000000"
 
-Source: [Provider.Exchange/Source/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Exchange/Source/Configuration.cs#L24)
+Source: [Provider.Exchange/Source/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Exchange/Source/Configuration.cs#L24)
 
 <a id="clientsecret"></a>
 
@@ -55,7 +55,7 @@ public Secret? ClientSecret { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.Exchange/Source/Configuration.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Exchange/Source/Configuration.cs#L31)
+Source: [Provider.Exchange/Source/Configuration.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Exchange/Source/Configuration.cs#L31)
 
 <a id="endpoint"></a>
 
@@ -73,7 +73,7 @@ public string? EndPoint { get; set; }
 
 "/users/{id}/mailFolders"
 
-Source: [Provider.Exchange/Source/Configuration.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Exchange/Source/Configuration.cs#L38)
+Source: [Provider.Exchange/Source/Configuration.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Exchange/Source/Configuration.cs#L38)
 
 <a id="tenantid"></a>
 
@@ -91,4 +91,4 @@ public string? TenantId { get; set; }
 
 "00000000-0000-0000-0000-000000000000"
 
-Source: [Provider.Exchange/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Exchange/Source/Configuration.cs#L18)
+Source: [Provider.Exchange/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Exchange/Source/Configuration.cs#L18)

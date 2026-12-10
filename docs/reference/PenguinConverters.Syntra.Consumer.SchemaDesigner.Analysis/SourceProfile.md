@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L9)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L9)
 
 What the entities of one source looked like: a profile of every property, and how well a stated key told the entities apart.
 
@@ -36,7 +36,7 @@ public SourceProfile(IEnumerable<string> keyProperties, int distinctLimit, int s
 | `distinctLimit` | [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32") | The number of different values counted before counting stops. |
 | `sampleLimit` | [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32") | The number of values of a property kept for a report. |
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L41)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L41)
 
 ## Properties
 
@@ -61,7 +61,7 @@ public long DeletedCount { get; private set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L61)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L61)
 
 <a id="entitycount"></a>
 
@@ -75,7 +75,7 @@ public long EntityCount { get; private set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L55)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L55)
 
 <a id="keychecked"></a>
 
@@ -89,7 +89,7 @@ public bool KeyChecked { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L81)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L81)
 
 <a id="keyduplicates"></a>
 
@@ -103,7 +103,7 @@ public long KeyDuplicates { get; private set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L76)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L76)
 
 <a id="keymissing"></a>
 
@@ -117,7 +117,7 @@ public long KeyMissing { get; private set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L71)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L71)
 
 <a id="properties"></a>
 
@@ -131,7 +131,7 @@ public IReadOnlyList<PropertyProfile> Properties { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[PropertyProfile](PropertyProfile.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.PropertyProfile")&gt;
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L66)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L66)
 
 ## Methods
 
@@ -156,7 +156,7 @@ public void Add(IEntity entity)
 |---|---|---|
 | `entity` | [IEntity](../PenguinConverters.Syntra.Core.Entities/IEntity.md "PenguinConverters.Syntra.Core.Entities.IEntity") | The entity. |
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L101)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L101)
 
 <a id="find-system-string"></a>
 
@@ -176,4 +176,4 @@ public PropertyProfile? Find(string name)
 
 **Returns:** [PropertyProfile](PropertyProfile.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.PropertyProfile")? - The profile, or `null` when no entity carried the property.
 
-Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L92)
+Source: [Consumer.SchemaDesigner/Analysis/SourceProfile.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/SourceProfile.cs#L92)

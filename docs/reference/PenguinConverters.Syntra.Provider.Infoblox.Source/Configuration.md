@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Infoblox.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Infoblox](../assemblies/PenguinConverters.Syntra.Provider.Infoblox.md)  
-Source: [Provider.Infoblox/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L20)
+Source: [Provider.Infoblox/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L20)
 
 Configuration for the Infoblox source provider.
 
@@ -34,7 +34,7 @@ Initializes a new instance of the [`Configuration`](Configuration.md) class with
 public Configuration()
 ```
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L77)
+Source: [Provider.Infoblox/Source/Configuration.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L77)
 
 ## Fields
 
@@ -62,7 +62,7 @@ public const string DefaultIdentityProperty = "_ref"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L32)
+Source: [Provider.Infoblox/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L32)
 
 <a id="defaultpagesize"></a>
 
@@ -76,7 +76,7 @@ public const int DefaultPageSize = 1000
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L67)
+Source: [Provider.Infoblox/Source/Configuration.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L67)
 
 <a id="defaultpropertiesparameter"></a>
 
@@ -90,7 +90,7 @@ public const string DefaultPropertiesParameter = "_return_fields"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L37)
+Source: [Provider.Infoblox/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L37)
 
 <a id="defaultresultpath"></a>
 
@@ -104,7 +104,7 @@ public const string DefaultResultPath = "result"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L27)
+Source: [Provider.Infoblox/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L27)
 
 <a id="defaulttokenparameter"></a>
 
@@ -118,7 +118,7 @@ public const string DefaultTokenParameter = "_page_id"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L62)
+Source: [Provider.Infoblox/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L62)
 
 <a id="defaulttokenpath"></a>
 
@@ -132,7 +132,7 @@ public const string DefaultTokenPath = "next_page_id"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L57)
+Source: [Provider.Infoblox/Source/Configuration.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L57)
 
 <a id="maxresultsparameter"></a>
 
@@ -146,7 +146,7 @@ public const string MaxResultsParameter = "_max_results"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L52)
+Source: [Provider.Infoblox/Source/Configuration.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L52)
 
 <a id="pagingparameter"></a>
 
@@ -160,7 +160,7 @@ public const string PagingParameter = "_paging"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L47)
+Source: [Provider.Infoblox/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L47)
 
 <a id="returnasobjectparameter"></a>
 
@@ -174,7 +174,7 @@ public const string ReturnAsObjectParameter = "_return_as_object"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L42)
+Source: [Provider.Infoblox/Source/Configuration.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L42)
 
 ## Methods
 
@@ -200,4 +200,4 @@ A deserializer fills an object it is given rather than merging into one, so a ne
 
 A derived configuration overrides this to restore the defaults of any nested section it sets, filling in only what is still unset so that a configured value always wins. It runs once, after deserialization, whichever serializer the host uses.
 
-Source: [Provider.Infoblox/Source/Configuration.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Infoblox/Source/Configuration.cs#L87)
+Source: [Provider.Infoblox/Source/Configuration.cs line 87](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Infoblox/Source/Configuration.cs#L87)

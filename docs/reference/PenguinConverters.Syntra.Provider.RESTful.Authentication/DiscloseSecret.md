@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Authentication/DiscloseSecret.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Authentication/DiscloseSecret.cs#L19)
+Source: [Provider.RESTful/Authentication/DiscloseSecret.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Authentication/DiscloseSecret.cs#L19)
 
 Discloses a configured secret, whether it is stored as plaintext or as Keyra ciphertext.
 

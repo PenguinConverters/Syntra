@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/JsonPath.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/JsonPath.cs#L14)
+Source: [Provider.RESTful/Source/JsonPath.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/JsonPath.cs#L14)
 
 Resolves a dotted path against a parsed JSON document, so that the shape of a response is configuration rather than code.
 
@@ -34,7 +34,7 @@ public const char Separator = '.'
 
 **Type:** [char](https://learn.microsoft.com/dotnet/api/system.char "System.Char")
 
-Source: [Provider.RESTful/Source/JsonPath.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/JsonPath.cs#L21)
+Source: [Provider.RESTful/Source/JsonPath.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/JsonPath.cs#L21)
 
 ## Methods
 
@@ -62,7 +62,7 @@ public static string? ResolveString(JsonElement element, string? path)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - The string the path names, or `null` when the path does not resolve, resolves to a value that is not a string or a number, or resolves to an empty string.
 
-Source: [Provider.RESTful/Source/JsonPath.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/JsonPath.cs#L98)
+Source: [Provider.RESTful/Source/JsonPath.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/JsonPath.cs#L98)
 
 <a id="tryresolve-system-text-json-jsonelement-system-string-system-text-json-jsonelement"></a>
 
@@ -84,4 +84,4 @@ public static bool TryResolve(JsonElement element, string? path, out JsonElement
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the path resolves; otherwise, `false`.
 
-Source: [Provider.RESTful/Source/JsonPath.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/JsonPath.cs#L36)
+Source: [Provider.RESTful/Source/JsonPath.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/JsonPath.cs#L36)

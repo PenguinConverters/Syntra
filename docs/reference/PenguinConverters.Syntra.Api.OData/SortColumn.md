@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SortColumn.cs#L10)
+Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SortColumn.cs#L10)
 
 A column rows are ordered by, and the direction.
 
@@ -36,7 +36,7 @@ public SortColumn(CatalogColumn Column, bool Descending)
 | `Column` | [CatalogColumn](../PenguinConverters.Syntra.Api.Catalog/CatalogColumn.md "PenguinConverters.Syntra.Api.Catalog.CatalogColumn") | The column. |
 | `Descending` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether the largest value comes first. |
 
-Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SortColumn.cs#L10)
+Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SortColumn.cs#L10)
 
 ## Properties
 
@@ -57,7 +57,7 @@ public CatalogColumn Column { get; init; }
 
 **Type:** [CatalogColumn](../PenguinConverters.Syntra.Api.Catalog/CatalogColumn.md "PenguinConverters.Syntra.Api.Catalog.CatalogColumn")
 
-Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SortColumn.cs#L10)
+Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SortColumn.cs#L10)
 
 <a id="descending"></a>
 
@@ -71,4 +71,4 @@ public bool Descending { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/SortColumn.cs#L10)
+Source: [Api/OData/SortColumn.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/SortColumn.cs#L10)

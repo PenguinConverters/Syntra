@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.EntraID.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.EntraID](../assemblies/PenguinConverters.Syntra.Provider.EntraID.md)  
-Source: [Provider.EntraID/Settings/State.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Settings/State.cs#L14)
+Source: [Provider.EntraID/Settings/State.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Settings/State.cs#L14)
 
 Tracks the synchronization state for the Entra ID provider. Stores the Microsoft Graph delta token issued by the last successful run, alongside the endpoint it was issued for.
 
@@ -36,7 +36,7 @@ public DateTime DateTime { get; }
 
 **Type:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")
 
-Source: [Provider.EntraID/Settings/State.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Settings/State.cs#L32)
+Source: [Provider.EntraID/Settings/State.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Settings/State.cs#L32)
 
 <a id="deltatoken"></a>
 
@@ -50,7 +50,7 @@ public string? DeltaToken { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.EntraID/Settings/State.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Settings/State.cs#L22)
+Source: [Provider.EntraID/Settings/State.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Settings/State.cs#L22)
 
 <a id="endpoint"></a>
 
@@ -64,4 +64,4 @@ public string? EndPoint { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.EntraID/Settings/State.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/Settings/State.cs#L27)
+Source: [Provider.EntraID/Settings/State.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/Settings/State.cs#L27)

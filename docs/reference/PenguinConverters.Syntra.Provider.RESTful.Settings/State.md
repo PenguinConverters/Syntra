@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Settings/State.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Settings/State.cs#L11)
+Source: [Provider.RESTful/Settings/State.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Settings/State.cs#L11)
 
 The watermark a delta run resumes from, recorded alongside the endpoint that produced it.
 
@@ -37,7 +37,7 @@ public string? EndPoint { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.RESTful/Settings/State.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Settings/State.cs#L31)
+Source: [Provider.RESTful/Settings/State.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Settings/State.cs#L31)
 
 <a id="offset"></a>
 
@@ -51,7 +51,7 @@ public DateTime? Offset { get; set; }
 
 **Type:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")?
 
-Source: [Provider.RESTful/Settings/State.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Settings/State.cs#L19)
+Source: [Provider.RESTful/Settings/State.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Settings/State.cs#L19)
 
 <a id="recorded"></a>
 
@@ -65,7 +65,7 @@ public DateTime Recorded { get; set; }
 
 **Type:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")
 
-Source: [Provider.RESTful/Settings/State.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Settings/State.cs#L36)
+Source: [Provider.RESTful/Settings/State.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Settings/State.cs#L36)
 
 <a id="token"></a>
 
@@ -79,4 +79,4 @@ public string? Token { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.RESTful/Settings/State.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Settings/State.cs#L26)
+Source: [Provider.RESTful/Settings/State.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Settings/State.cs#L26)

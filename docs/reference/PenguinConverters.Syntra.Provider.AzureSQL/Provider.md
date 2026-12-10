@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.AzureSQL](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.AzureSQL](../assemblies/PenguinConverters.Syntra.Provider.AzureSQL.md)  
-Source: [Provider.AzureSQL/Provider.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureSQL/Provider.cs#L16)
+Source: [Provider.AzureSQL/Provider.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureSQL/Provider.cs#L16)
 
 Azure SQL source provider that retrieves entities from SQL Server or Azure SQL Database. Supports full synchronization via SELECT queries and delta synchronization using an offset column (datetime) to track changes since the last sync run.
 
@@ -40,4 +40,4 @@ public override IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Overrides: [`Provider.RetrieveAsync`](../PenguinConverters.Syntra.Core.Source/Provider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.AzureSQL/Provider.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureSQL/Provider.cs#L63)
+Source: [Provider.AzureSQL/Provider.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureSQL/Provider.cs#L63)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Provider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Provider.cs#L38)
+Source: [Provider.Tenable/Provider.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Provider.cs#L38)
 
 Tenable source provider, reading a scan report export.
 
@@ -43,7 +43,7 @@ public const string LegacyReportIdFunction = "GETReportMaxId"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Provider.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Provider.cs#L51)
+Source: [Provider.Tenable/Provider.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Provider.cs#L51)
 
 <a id="reportidfunction"></a>
 
@@ -57,7 +57,7 @@ public const string ReportIdFunction = "ReportId"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Provider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Provider.cs#L45)
+Source: [Provider.Tenable/Provider.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Provider.cs#L45)
 
 ## Properties
 
@@ -83,7 +83,7 @@ Overrides: [`Provider.ReadsContent`](../PenguinConverters.Syntra.Provider.RESTfu
 
 A Tenable report answers with a delimited export, never with JSON, so the body is always read rather than parsed. The report listing is read directly and does not come through here.
 
-Source: [Provider.Tenable/Provider.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Provider.cs#L76)
+Source: [Provider.Tenable/Provider.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Provider.cs#L76)
 
 ## Methods
 
@@ -107,7 +107,7 @@ protected override Configuration? ReadConfiguration()
 
 Overrides: [`Provider.ReadConfiguration`](../PenguinConverters.Syntra.Provider.RESTful/Provider.md#readconfiguration)
 
-Source: [Provider.Tenable/Provider.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Provider.cs#L65)
+Source: [Provider.Tenable/Provider.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Provider.cs#L65)
 
 <a id="readcontent-system-io-stream-penguinconverters-syntra-provider-restful-source-configuration-system-threading-cancellationtoken"></a>
 
@@ -131,7 +131,7 @@ protected override IAsyncEnumerable<QuickDictionary> ReadContent(Stream content,
 
 Overrides: [`Provider.ReadContent`](../PenguinConverters.Syntra.Provider.RESTful/Provider.md#readcontent-system-io-stream-penguinconverters-syntra-provider-restful-source-configuration-system-threading-cancellationtoken)
 
-Source: [Provider.Tenable/Provider.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Provider.cs#L79)
+Source: [Provider.Tenable/Provider.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Provider.cs#L79)
 
 <a id="resolveendpointasync-penguinconverters-syntra-provider-restful-source-configuration-system-string-system-threading-cancellationtoken"></a>
 
@@ -155,4 +155,4 @@ protected override ValueTask<string> ResolveEndPointAsync(Configuration configur
 
 Overrides: [`Provider.ResolveEndPointAsync`](../PenguinConverters.Syntra.Provider.RESTful/Provider.md#resolveendpointasync-penguinconverters-syntra-provider-restful-source-configuration-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.Tenable/Provider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Provider.cs#L105)
+Source: [Provider.Tenable/Provider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Provider.cs#L105)

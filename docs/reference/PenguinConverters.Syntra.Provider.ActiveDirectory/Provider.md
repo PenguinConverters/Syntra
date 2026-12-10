@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.ActiveDirectory](../assemblies/PenguinConverters.Syntra.Provider.ActiveDirectory.md)  
-Source: [Provider.ActiveDirectory/Provider.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L36)
+Source: [Provider.ActiveDirectory/Provider.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L36)
 
 Active Directory source provider that retrieves entities via LDAP. Supports full synchronization with configurable search filters and delta synchronization using USN change tracking: a stored watermark, and nothing else, decides whether a run is a delta or a full pass. When a level below the objects is configured, the provider streams the values of that attribute instead of the objects, sourcing their changes from value-level replication metadata.
 
@@ -59,7 +59,7 @@ public const string LdapBindAttribute = "distinguishedName"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L53)
+Source: [Provider.ActiveDirectory/Provider.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L53)
 
 <a id="ldapdeletedobjectscontainerpattern"></a>
 
@@ -73,7 +73,7 @@ public const string LdapDeletedObjectsContainerPattern = "<WKGUID=18E2EA80684F11
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L105)
+Source: [Provider.ActiveDirectory/Provider.cs line 105](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L105)
 
 <a id="ldapdnshostnameattribute"></a>
 
@@ -87,7 +87,7 @@ public const string LdapDnsHostNameAttribute = "dNSHostName"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L84)
+Source: [Provider.ActiveDirectory/Provider.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L84)
 
 <a id="ldapfilterpatternchanged"></a>
 
@@ -101,7 +101,7 @@ public const string LdapFilterPatternChanged = "(&({0})(uSNChanged>={1}))"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L43)
+Source: [Provider.ActiveDirectory/Provider.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L43)
 
 <a id="ldapfilterpatterndeleted"></a>
 
@@ -115,7 +115,7 @@ public const string LdapFilterPatternDeleted = "(&({0})(isDeleted=*))"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L48)
+Source: [Provider.ActiveDirectory/Provider.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L48)
 
 <a id="ldapfilterpatternobject"></a>
 
@@ -129,7 +129,7 @@ public const string LdapFilterPatternObject = "(objectClass=*)"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L68)
+Source: [Provider.ActiveDirectory/Provider.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L68)
 
 <a id="ldaphighestcommittedusnattribute"></a>
 
@@ -143,7 +143,7 @@ public const string LdapHighestCommittedUsnAttribute = "highestCommittedUSN"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L79)
+Source: [Provider.ActiveDirectory/Provider.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L79)
 
 <a id="ldapisdeletedattribute"></a>
 
@@ -157,7 +157,7 @@ public const string LdapIsDeletedAttribute = "isDeleted"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L99)
+Source: [Provider.ActiveDirectory/Provider.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L99)
 
 <a id="ldaplastknownparentattribute"></a>
 
@@ -171,7 +171,7 @@ public const string LdapLastKnownParentAttribute = "lastKnownParent"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L94)
+Source: [Provider.ActiveDirectory/Provider.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L94)
 
 <a id="ldapobjectguidattribute"></a>
 
@@ -185,7 +185,7 @@ public const string LdapObjectGuidAttribute = "objectGUID"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L89)
+Source: [Provider.ActiveDirectory/Provider.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L89)
 
 <a id="ldapservernameattribute"></a>
 
@@ -199,7 +199,7 @@ public const string LdapServerNameAttribute = "serverName"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L74)
+Source: [Provider.ActiveDirectory/Provider.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L74)
 
 <a id="ldapusnchangedattribute"></a>
 
@@ -213,7 +213,7 @@ public const string LdapUsnChangedAttribute = "uSNChanged"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L58)
+Source: [Provider.ActiveDirectory/Provider.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L58)
 
 <a id="ldapusncreatedattribute"></a>
 
@@ -227,7 +227,7 @@ public const string LdapUsnCreatedAttribute = "uSNCreated"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L63)
+Source: [Provider.ActiveDirectory/Provider.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L63)
 
 <a id="permissionaccesscontroltype"></a>
 
@@ -241,7 +241,7 @@ public const string PermissionAccessControlType = "accessControlType"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L130)
+Source: [Provider.ActiveDirectory/Provider.cs line 130](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L130)
 
 <a id="permissionaccessright"></a>
 
@@ -255,7 +255,7 @@ public const string PermissionAccessRight = "accessRight"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 135](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L135)
+Source: [Provider.ActiveDirectory/Provider.cs line 135](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L135)
 
 <a id="permissioninheritancetype"></a>
 
@@ -269,7 +269,7 @@ public const string PermissionInheritanceType = "inheritanceType"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 160](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L160)
+Source: [Provider.ActiveDirectory/Provider.cs line 160](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L160)
 
 <a id="permissioninheritedobjecttype"></a>
 
@@ -283,7 +283,7 @@ public const string PermissionInheritedObjectType = "inheritedObjectType"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 150](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L150)
+Source: [Provider.ActiveDirectory/Provider.cs line 150](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L150)
 
 <a id="permissioninheritedobjecttypename"></a>
 
@@ -297,7 +297,7 @@ public const string PermissionInheritedObjectTypeName = "inheritedObjectTypeName
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 155](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L155)
+Source: [Provider.ActiveDirectory/Provider.cs line 155](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L155)
 
 <a id="permissionisinherited"></a>
 
@@ -311,7 +311,7 @@ public const string PermissionIsInherited = "isInherited"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 165](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L165)
+Source: [Provider.ActiveDirectory/Provider.cs line 165](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L165)
 
 <a id="permissionobjecttype"></a>
 
@@ -325,7 +325,7 @@ public const string PermissionObjectType = "objectType"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 140](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L140)
+Source: [Provider.ActiveDirectory/Provider.cs line 140](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L140)
 
 <a id="permissionobjecttypename"></a>
 
@@ -339,7 +339,7 @@ public const string PermissionObjectTypeName = "objectTypeName"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L145)
+Source: [Provider.ActiveDirectory/Provider.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L145)
 
 <a id="permissionsecurityattribute"></a>
 
@@ -353,7 +353,7 @@ public const string PermissionSecurityAttribute = "securityAttribute"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L120)
+Source: [Provider.ActiveDirectory/Provider.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L120)
 
 <a id="permissiontrusteesid"></a>
 
@@ -367,7 +367,7 @@ public const string PermissionTrusteeSid = "trusteeSid"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 125](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L125)
+Source: [Provider.ActiveDirectory/Provider.cs line 125](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L125)
 
 <a id="probetimeoutseconds"></a>
 
@@ -381,7 +381,7 @@ public const int ProbeTimeoutSeconds = 30
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 110](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L110)
+Source: [Provider.ActiveDirectory/Provider.cs line 110](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L110)
 
 <a id="sourcefactdomaincontroller"></a>
 
@@ -395,7 +395,7 @@ public const string SourceFactDomainController = "DomainController"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.ActiveDirectory/Provider.cs line 115](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L115)
+Source: [Provider.ActiveDirectory/Provider.cs line 115](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L115)
 
 ## Properties
 
@@ -417,7 +417,7 @@ protected override object? SourceSettings { get; }
 
 Overrides: [`Provider.SourceSettings`](../PenguinConverters.Syntra.Core.Source/Provider.md#sourcesettings)
 
-Source: [Provider.ActiveDirectory/Provider.cs line 209](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L209)
+Source: [Provider.ActiveDirectory/Provider.cs line 209](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L209)
 
 ## Methods
 
@@ -447,7 +447,7 @@ public Provider AddAttributeDecoder(string attributeName, Func<byte[][], object?
 
 **Returns:** [Provider](Provider.md "PenguinConverters.Syntra.Provider.ActiveDirectory.Provider") - This provider for chaining.
 
-Source: [Provider.ActiveDirectory/Provider.cs line 243](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L243)
+Source: [Provider.ActiveDirectory/Provider.cs line 243](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L243)
 
 <a id="disposeasync"></a>
 
@@ -463,7 +463,7 @@ public ValueTask DisposeAsync()
 
 Implements: [`IAsyncDisposable.DisposeAsync`](https://learn.microsoft.com/dotnet/api/system.iasyncdisposable.disposeasync)
 
-Source: [Provider.ActiveDirectory/Provider.cs line 375](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L375)
+Source: [Provider.ActiveDirectory/Provider.cs line 375](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L375)
 
 <a id="retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken"></a>
 
@@ -493,7 +493,7 @@ public override IAsyncEnumerable<IEntity> RetrieveAsync(IEnumerable<string> prop
 
 Overrides: [`Provider.RetrieveAsync`](../PenguinConverters.Syntra.Core.Source/Provider.md#retrieveasync-system-collections-generic-ienumerable-system-string-system-threading-cancellationtoken)
 
-Source: [Provider.ActiveDirectory/Provider.cs line 264](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L264)
+Source: [Provider.ActiveDirectory/Provider.cs line 264](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L264)
 
 <a id="trygetsourcefact-system-string-system-object"></a>
 
@@ -516,4 +516,4 @@ protected override bool TryGetSourceFact(string name, out object? value)
 
 Overrides: [`Provider.TryGetSourceFact`](../PenguinConverters.Syntra.Core.Source/Provider.md#trygetsourcefact-system-string-system-object)
 
-Source: [Provider.ActiveDirectory/Provider.cs line 1025](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.ActiveDirectory/Provider.cs#L1025)
+Source: [Provider.ActiveDirectory/Provider.cs line 1025](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.ActiveDirectory/Provider.cs#L1025)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/AttributeSchema.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L68)
+Source: [ActiveDirectory/AttributeSchema.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L68)
 
 The definition of one attribute as the directory schema declares it.
 
@@ -39,7 +39,7 @@ public AttributeSchema(string Name, string AttributeSyntax, int OMSyntax, bool I
 | `IsSingleValued` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether the schema allows the attribute one value only. |
 | `Type` | [AttributeType](AttributeType.md "PenguinConverters.Syntra.ActiveDirectory.AttributeType") | The representation the syntax pair maps to. |
 
-Source: [ActiveDirectory/AttributeSchema.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L68)
+Source: [ActiveDirectory/AttributeSchema.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L68)
 
 ## Properties
 
@@ -63,7 +63,7 @@ public string AttributeSyntax { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/AttributeSchema.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L70)
+Source: [ActiveDirectory/AttributeSchema.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L70)
 
 <a id="issinglevalued"></a>
 
@@ -77,7 +77,7 @@ public bool IsSingleValued { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/AttributeSchema.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L72)
+Source: [ActiveDirectory/AttributeSchema.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L72)
 
 <a id="name"></a>
 
@@ -91,7 +91,7 @@ public string Name { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/AttributeSchema.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L69)
+Source: [ActiveDirectory/AttributeSchema.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L69)
 
 <a id="omsyntax"></a>
 
@@ -105,7 +105,7 @@ public int OMSyntax { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/AttributeSchema.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L71)
+Source: [ActiveDirectory/AttributeSchema.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L71)
 
 <a id="type"></a>
 
@@ -119,4 +119,4 @@ public AttributeType Type { get; init; }
 
 **Type:** [AttributeType](AttributeType.md "PenguinConverters.Syntra.ActiveDirectory.AttributeType")
 
-Source: [ActiveDirectory/AttributeSchema.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L73)
+Source: [ActiveDirectory/AttributeSchema.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L73)

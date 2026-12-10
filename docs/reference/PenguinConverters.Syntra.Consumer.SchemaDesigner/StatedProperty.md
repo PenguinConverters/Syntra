@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/StatedProperty.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/StatedProperty.cs#L6)
+Source: [Consumer.SchemaDesigner/StatedProperty.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/StatedProperty.cs#L6)
 
 A column the target section of a job configuration states, as a table consumer reads it.
 
@@ -31,7 +31,7 @@ public bool PrimaryKey { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/StatedProperty.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/StatedProperty.cs#L19)
+Source: [Consumer.SchemaDesigner/StatedProperty.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/StatedProperty.cs#L19)
 
 <a id="value"></a>
 
@@ -45,4 +45,4 @@ public string? Value { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/StatedProperty.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/StatedProperty.cs#L14)
+Source: [Consumer.SchemaDesigner/StatedProperty.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/StatedProperty.cs#L14)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Program.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Program.cs#L19)
+Source: [Api/Program.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Program.cs#L19)
 
 Entry point of the Syntra REST API. The API exposes the tables, views, table-valued functions and stored procedures of one database, on a database session that belongs to the caller.
 
@@ -41,7 +41,7 @@ public static void ConfigureServices(WebApplicationBuilder builder)
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | The way callers authenticate and the way they are carried into the database do not belong together. |
 
-Source: [Api/Program.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Program.cs#L74)
+Source: [Api/Program.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Program.cs#L74)
 
 <a id="main-system-string"></a>
 
@@ -59,4 +59,4 @@ public static void Main(string[] args)
 |---|---|---|
 | `args` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")[] | Command-line arguments. |
 
-Source: [Api/Program.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Program.cs#L27)
+Source: [Api/Program.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Program.cs#L27)

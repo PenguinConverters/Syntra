@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/KerberosDelegationConnectionFactory.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/KerberosDelegationConnectionFactory.cs#L16)
+Source: [Api/Execution/KerberosDelegationConnectionFactory.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/KerberosDelegationConnectionFactory.cs#L16)
 
 Opens sessions as the Windows identity of the caller. The caller is impersonated while the connection is opened, and Kerberos constrained delegation issues the ticket for the database, so the account the API runs under needs no login there. A connection is pooled by the Windows identity it was opened under.
 
@@ -37,7 +37,7 @@ public KerberosDelegationConnectionFactory(IOptions<DatabaseSettings> settings, 
 | `connectionStrings` | [SqlConnectionStrings](SqlConnectionStrings.md "PenguinConverters.Syntra.Api.Execution.SqlConnectionStrings") | The connection strings. |
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger-1 "Microsoft.Extensions.Logging.ILogger<TCategoryName>")&lt;[KerberosDelegationConnectionFactory](KerberosDelegationConnectionFactory.md "PenguinConverters.Syntra.Api.Execution.KerberosDelegationConnectionFactory")&gt; | The logger. |
 
-Source: [Api/Execution/KerberosDelegationConnectionFactory.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/KerberosDelegationConnectionFactory.cs#L62)
+Source: [Api/Execution/KerberosDelegationConnectionFactory.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/KerberosDelegationConnectionFactory.cs#L62)
 
 ## Methods
 
@@ -78,4 +78,4 @@ Implements: [`ISqlConnectionFactory.OpenAsync`](ISqlConnectionFactory.md#openasy
 
 After the connection is opened, the login of the session is read back and compared with the caller. A session that turns out to belong to somebody else is discarded with its pool, and the request fails.
 
-Source: [Api/Execution/KerberosDelegationConnectionFactory.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/KerberosDelegationConnectionFactory.cs#L83)
+Source: [Api/Execution/KerberosDelegationConnectionFactory.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/KerberosDelegationConnectionFactory.cs#L83)

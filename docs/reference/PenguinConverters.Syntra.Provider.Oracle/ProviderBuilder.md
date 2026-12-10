@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Oracle](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Oracle](../assemblies/PenguinConverters.Syntra.Provider.Oracle.md)  
-Source: [Provider.Oracle/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/ProviderBuilder.cs#L11)
+Source: [Provider.Oracle/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/ProviderBuilder.cs#L11)
 
 Builds an Oracle [`IProvider`](../PenguinConverters.Syntra.Core.Source/IProvider.md) instance from its configuration, credentials and the offset of the previous run.
 
@@ -42,7 +42,7 @@ public void AddConfiguration(byte[] configuration)
 
 Implements: [`IProviderBuilder.AddConfiguration`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addconfiguration-system-byte)
 
-Source: [Provider.Oracle/ProviderBuilder.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/ProviderBuilder.cs#L27)
+Source: [Provider.Oracle/ProviderBuilder.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/ProviderBuilder.cs#L27)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -62,7 +62,7 @@ public void AddDecryptor(Decryptor decryptor)
 
 Implements: [`IProviderBuilder.AddDecryptor`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddecryptor-penguinconverters-keyra-decryptor)
 
-Source: [Provider.Oracle/ProviderBuilder.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/ProviderBuilder.cs#L51)
+Source: [Provider.Oracle/ProviderBuilder.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/ProviderBuilder.cs#L51)
 
 <a id="adddeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -82,7 +82,7 @@ public void AddDeserializer(Func<byte[], Type, object> deserializer)
 
 Implements: [`IProviderBuilder.AddDeserializer`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddeserializer-system-func-system-byte-system-type-system-object)
 
-Source: [Provider.Oracle/ProviderBuilder.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/ProviderBuilder.cs#L39)
+Source: [Provider.Oracle/ProviderBuilder.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/ProviderBuilder.cs#L39)
 
 <a id="addlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -102,7 +102,7 @@ public void AddLogger(ILogger logger)
 
 Implements: [`IProviderBuilder.AddLogger`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addlogger-microsoft-extensions-logging-ilogger)
 
-Source: [Provider.Oracle/ProviderBuilder.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/ProviderBuilder.cs#L45)
+Source: [Provider.Oracle/ProviderBuilder.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/ProviderBuilder.cs#L45)
 
 <a id="addmetadata-system-byte"></a>
 
@@ -122,7 +122,7 @@ public void AddMetadata(byte[]? metadata)
 
 Implements: [`IProviderBuilder.AddMetadata`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addmetadata-system-byte)
 
-Source: [Provider.Oracle/ProviderBuilder.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/ProviderBuilder.cs#L33)
+Source: [Provider.Oracle/ProviderBuilder.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/ProviderBuilder.cs#L33)
 
 <a id="build"></a>
 
@@ -144,4 +144,4 @@ public IProvider Build()
 
 Implements: [`IProviderBuilder.Build`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#build)
 
-Source: [Provider.Oracle/ProviderBuilder.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Oracle/ProviderBuilder.cs#L58)
+Source: [Provider.Oracle/ProviderBuilder.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Oracle/ProviderBuilder.cs#L58)

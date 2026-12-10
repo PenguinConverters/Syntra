@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/AttributeSchema.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L6)
+Source: [ActiveDirectory/AttributeSchema.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L6)
 
 Identifies the .NET representation an attribute value is cast to.
 

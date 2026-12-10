@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L6)
+Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L6)
 
 An SSH algorithm a host reported as supported, in one of the negotiation categories.
 
@@ -34,7 +34,7 @@ public string Algorithm { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L25)
+Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L25)
 
 <a id="algorithmclean"></a>
 
@@ -48,7 +48,7 @@ public string AlgorithmClean { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L31)
+Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L31)
 
 <a id="type"></a>
 
@@ -62,7 +62,7 @@ public string? Type { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L14)
+Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L14)
 
 <a id="typegroup"></a>
 
@@ -76,4 +76,4 @@ public string? TypeGroup { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L20)
+Source: [Provider.Tenable/Nessus/SecureShellAlgorithm.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellAlgorithm.cs#L20)

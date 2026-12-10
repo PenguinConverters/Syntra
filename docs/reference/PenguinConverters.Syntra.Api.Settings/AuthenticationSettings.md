@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Settings/AuthenticationSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/AuthenticationSettings.cs#L6)
+Source: [Api/Settings/AuthenticationSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/AuthenticationSettings.cs#L6)
 
 Settings of how a caller authenticates to the API.
 
@@ -31,7 +31,7 @@ public const string EntraSectionName = "Authentication:Entra"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/AuthenticationSettings.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/AuthenticationSettings.cs#L18)
+Source: [Api/Settings/AuthenticationSettings.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/AuthenticationSettings.cs#L18)
 
 <a id="sectionname"></a>
 
@@ -45,7 +45,7 @@ public const string SectionName = "Authentication"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/AuthenticationSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/AuthenticationSettings.cs#L13)
+Source: [Api/Settings/AuthenticationSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/AuthenticationSettings.cs#L13)
 
 ## Properties
 
@@ -67,7 +67,7 @@ public string ApplicationRole { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/AuthenticationSettings.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/AuthenticationSettings.cs#L37)
+Source: [Api/Settings/AuthenticationSettings.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/AuthenticationSettings.cs#L37)
 
 <a id="mode"></a>
 
@@ -81,7 +81,7 @@ public AuthenticationMode Mode { get; set; }
 
 **Type:** [AuthenticationMode](AuthenticationMode.md "PenguinConverters.Syntra.Api.Settings.AuthenticationMode")
 
-Source: [Api/Settings/AuthenticationSettings.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/AuthenticationSettings.cs#L27)
+Source: [Api/Settings/AuthenticationSettings.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/AuthenticationSettings.cs#L27)
 
 <a id="scope"></a>
 
@@ -95,4 +95,4 @@ public string Scope { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/AuthenticationSettings.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/AuthenticationSettings.cs#L32)
+Source: [Api/Settings/AuthenticationSettings.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/AuthenticationSettings.cs#L32)

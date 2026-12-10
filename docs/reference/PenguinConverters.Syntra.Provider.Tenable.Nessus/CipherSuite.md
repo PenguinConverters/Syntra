@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/CipherSuite.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CipherSuite.cs#L6)
+Source: [Provider.Tenable/Nessus/CipherSuite.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CipherSuite.cs#L6)
 
 A TLS cipher suite a host reported as supported, under the protocol version it was offered on.
 
@@ -33,7 +33,7 @@ public List<string> Code { get; set; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Provider.Tenable/Nessus/CipherSuite.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CipherSuite.cs#L23)
+Source: [Provider.Tenable/Nessus/CipherSuite.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CipherSuite.cs#L23)
 
 <a id="name"></a>
 
@@ -47,7 +47,7 @@ public string Name { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/CipherSuite.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CipherSuite.cs#L18)
+Source: [Provider.Tenable/Nessus/CipherSuite.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CipherSuite.cs#L18)
 
 <a id="tlsversion"></a>
 
@@ -61,4 +61,4 @@ public string TLSVersion { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/CipherSuite.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/CipherSuite.cs#L13)
+Source: [Provider.Tenable/Nessus/CipherSuite.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/CipherSuite.cs#L13)

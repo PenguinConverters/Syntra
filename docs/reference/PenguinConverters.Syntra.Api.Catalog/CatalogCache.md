@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/CatalogCache.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogCache.cs#L14)
+Source: [Api/Catalog/CatalogCache.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogCache.cs#L14)
 
 Holds the shape of database objects between requests. A shape is the same for every caller; whether a caller may use the object is decided by the database on each execution, so a held shape grants nothing. A held shape is only handed to a caller the database lets see the object, so it never reveals an object, its columns or its parameters to anyone else.
 
@@ -36,7 +36,7 @@ public CatalogCache(IOptions<ApiSettings> settings, IOptions<DatabaseSettings> d
 | `database` | [IOptions](https://learn.microsoft.com/dotnet/api/microsoft.extensions.options.ioptions-1 "Microsoft.Extensions.Options.IOptions<TOptions>")&lt;[DatabaseSettings](../PenguinConverters.Syntra.Api.Settings/DatabaseSettings.md "PenguinConverters.Syntra.Api.Settings.DatabaseSettings")&gt; | The database settings. |
 | `timeProvider` | [TimeProvider](https://learn.microsoft.com/dotnet/api/system.timeprovider "System.TimeProvider") | Supplies the current time. |
 
-Source: [Api/Catalog/CatalogCache.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogCache.cs#L62)
+Source: [Api/Catalog/CatalogCache.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogCache.cs#L62)
 
 ## Methods
 
@@ -66,7 +66,7 @@ public Task<CatalogObject?> GetAsync(SqlConnection connection, string schema, st
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[CatalogObject](CatalogObject.md "PenguinConverters.Syntra.Api.Catalog.CatalogObject")?&gt; - The shape, or `null` when the schema is not exposed or the object is unknown and the caller can see none of that name.
 
-Source: [Api/Catalog/CatalogCache.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogCache.cs#L85)
+Source: [Api/Catalog/CatalogCache.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogCache.cs#L85)
 
 <a id="invalidate-system-string-system-string"></a>
 
@@ -85,4 +85,4 @@ public void Invalidate(string schema, string name)
 | `schema` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | Name of the schema of the object. |
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | Name of the object. |
 
-Source: [Api/Catalog/CatalogCache.cs line 144](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogCache.cs#L144)
+Source: [Api/Catalog/CatalogCache.cs line 144](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogCache.cs#L144)

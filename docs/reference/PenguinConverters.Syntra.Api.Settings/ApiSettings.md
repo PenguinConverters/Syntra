@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Settings/ApiSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L6)
+Source: [Api/Settings/ApiSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L6)
 
 Settings of the surface the API exposes.
 
@@ -30,7 +30,7 @@ public const string SectionName = "Api"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/ApiSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L13)
+Source: [Api/Settings/ApiSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L13)
 
 ## Properties
 
@@ -55,7 +55,7 @@ public bool AllowMultiStatementFunctions { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Settings/ApiSettings.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L45)
+Source: [Api/Settings/ApiSettings.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L45)
 
 <a id="catalogrefreshseconds"></a>
 
@@ -69,7 +69,7 @@ public int CatalogRefreshSeconds { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/ApiSettings.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L39)
+Source: [Api/Settings/ApiSettings.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L39)
 
 <a id="defaultpagesize"></a>
 
@@ -83,7 +83,7 @@ public int DefaultPageSize { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/ApiSettings.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L28)
+Source: [Api/Settings/ApiSettings.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L28)
 
 <a id="maxpagesize"></a>
 
@@ -97,7 +97,7 @@ public int MaxPageSize { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/ApiSettings.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L33)
+Source: [Api/Settings/ApiSettings.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L33)
 
 <a id="maxprocedureresponsebytes"></a>
 
@@ -111,7 +111,7 @@ public int MaxProcedureResponseBytes { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/ApiSettings.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L50)
+Source: [Api/Settings/ApiSettings.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L50)
 
 <a id="schemas"></a>
 
@@ -125,4 +125,4 @@ public string[] Schemas { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")[]
 
-Source: [Api/Settings/ApiSettings.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/ApiSettings.cs#L23)
+Source: [Api/Settings/ApiSettings.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/ApiSettings.cs#L23)

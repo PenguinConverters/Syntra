@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L7)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 7](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L7)
 
 A single observation parsed out of a Nessus plugin output, carrying the asset it was made against. The parsers derive from this to add what their plugin reports.
 
@@ -32,7 +32,7 @@ public const char KeySeparator = '|'
 
 **Type:** [char](https://learn.microsoft.com/dotnet/api/system.char "System.Char")
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L14)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L14)
 
 ## Properties
 
@@ -64,7 +64,7 @@ public string? DNSName { get; set; }
 
 Implements: [`INessusRecord.DNSName`](INessusRecord.md#dnsname)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L34)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L34)
 
 <a id="firstdiscovered"></a>
 
@@ -80,7 +80,7 @@ public DateOnly? FirstDiscovered { get; set; }
 
 Implements: [`INessusRecord.FirstDiscovered`](INessusRecord.md#firstdiscovered)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L49)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L49)
 
 <a id="ipaddress"></a>
 
@@ -96,7 +96,7 @@ public string? IPAddress { get; set; }
 
 Implements: [`INessusRecord.IPAddress`](INessusRecord.md#ipaddress)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L31)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L31)
 
 <a id="lastmodified"></a>
 
@@ -112,7 +112,7 @@ public DateOnly? LastModified { get; }
 
 Implements: [`INessusRecord.LastModified`](INessusRecord.md#lastmodified)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L55)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L55)
 
 <a id="lastobserved"></a>
 
@@ -128,7 +128,7 @@ public DateOnly? LastObserved { get; set; }
 
 Implements: [`INessusRecord.LastObserved`](INessusRecord.md#lastobserved)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L52)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L52)
 
 <a id="message"></a>
 
@@ -144,7 +144,7 @@ public string? Message { get; set; }
 
 Implements: [`INessusRecord.Message`](INessusRecord.md#message)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L46)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L46)
 
 <a id="plugin"></a>
 
@@ -158,7 +158,7 @@ public long? Plugin { get; set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")?
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L28)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L28)
 
 <a id="pluginname"></a>
 
@@ -172,7 +172,7 @@ public string? PluginName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L23)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L23)
 
 <a id="port"></a>
 
@@ -188,7 +188,7 @@ public int? Port { get; set; }
 
 Implements: [`INessusRecord.Port`](INessusRecord.md#port)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L43)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L43)
 
 <a id="protocol"></a>
 
@@ -204,7 +204,7 @@ public string? Protocol { get; set; }
 
 Implements: [`INessusRecord.Protocol`](INessusRecord.md#protocol)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L40)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L40)
 
 <a id="shortname"></a>
 
@@ -220,7 +220,7 @@ public string? ShortName { get; set; }
 
 Implements: [`INessusRecord.ShortName`](INessusRecord.md#shortname)
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L37)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L37)
 
 ## Methods
 
@@ -246,4 +246,4 @@ Implements: [`INessusRecord.GetKey`](INessusRecord.md#getkey)
 
 The parts are joined by a separator rather than concatenated, so that an address ending in a digit and a port cannot run together into the same key as a different pair.
 
-Source: [Provider.Tenable/Nessus/NessusRecord.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusRecord.cs#L66)
+Source: [Provider.Tenable/Nessus/NessusRecord.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusRecord.cs#L66)

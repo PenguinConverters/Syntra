@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Authentication](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Authentication/SqlLoginIdentity.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginIdentity.cs#L9)
+Source: [Api/Authentication/SqlLoginIdentity.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginIdentity.cs#L9)
 
 A caller authenticated with the user name and password of a SQL Server login. The password is held for the request only, to open the session of the caller, and never by a claim.
 
@@ -36,7 +36,7 @@ public SqlLoginIdentity(string userName, string password)
 | `userName` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The user name of the login. |
 | `password` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The password of the login. |
 
-Source: [Api/Authentication/SqlLoginIdentity.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginIdentity.cs#L27)
+Source: [Api/Authentication/SqlLoginIdentity.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginIdentity.cs#L27)
 
 ## Fields
 
@@ -56,7 +56,7 @@ public const string Type = "SqlLogin"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Authentication/SqlLoginIdentity.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginIdentity.cs#L16)
+Source: [Api/Authentication/SqlLoginIdentity.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginIdentity.cs#L16)
 
 ## Properties
 
@@ -77,7 +77,7 @@ public string Password { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Authentication/SqlLoginIdentity.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginIdentity.cs#L46)
+Source: [Api/Authentication/SqlLoginIdentity.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginIdentity.cs#L46)
 
 <a id="username"></a>
 
@@ -91,4 +91,4 @@ public string UserName { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Authentication/SqlLoginIdentity.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Authentication/SqlLoginIdentity.cs#L41)
+Source: [Api/Authentication/SqlLoginIdentity.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Authentication/SqlLoginIdentity.cs#L41)

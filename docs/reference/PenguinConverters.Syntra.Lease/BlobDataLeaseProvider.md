@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Lease](README.md)  
 Assembly: [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md)  
-Source: [Lease/BlobDataLeaseProvider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/BlobDataLeaseProvider.cs#L15)
+Source: [Lease/BlobDataLeaseProvider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/BlobDataLeaseProvider.cs#L15)
 
 Holds the data of a synchronization in a blob of an Azure Storage container, named by the object namespace of the configuration, which falls back to the name of the configuration file. A blob lease is taken for the length of the run and renewed in the background, so the blob itself is the lock across every machine that reaches the container; writes carry the lease, so a run that lost it cannot write.
 
@@ -36,7 +36,7 @@ public BlobDataLeaseProvider(BlobContainerClient container, TimeSpan leaseDurati
 | `container` | [BlobContainerClient](https://learn.microsoft.com/dotnet/api/azure.storage.blobs.blobcontainerclient "Azure.Storage.Blobs.BlobContainerClient") | The container the data blobs are kept in. |
 | `leaseDuration` | [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan "System.TimeSpan") | The duration of a blob lease, from 15 to 60 seconds; it is renewed every third of it. |
 
-Source: [Lease/BlobDataLeaseProvider.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/BlobDataLeaseProvider.cs#L31)
+Source: [Lease/BlobDataLeaseProvider.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/BlobDataLeaseProvider.cs#L31)
 
 ## Methods
 
@@ -66,7 +66,7 @@ public string Describe(DataKey key)
 
 Implements: [`IDataLeaseProvider.Describe`](IDataLeaseProvider.md#describe-penguinconverters-syntra-lease-datakey)
 
-Source: [Lease/BlobDataLeaseProvider.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/BlobDataLeaseProvider.cs#L117)
+Source: [Lease/BlobDataLeaseProvider.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/BlobDataLeaseProvider.cs#L117)
 
 <a id="fromcontaineruri-system-uri-system-timespan"></a>
 
@@ -87,7 +87,7 @@ public static BlobDataLeaseProvider FromContainerUri(Uri containerUri, TimeSpan 
 
 **Returns:** [BlobDataLeaseProvider](BlobDataLeaseProvider.md "PenguinConverters.Syntra.Lease.BlobDataLeaseProvider") - The provider.
 
-Source: [Lease/BlobDataLeaseProvider.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/BlobDataLeaseProvider.cs#L53)
+Source: [Lease/BlobDataLeaseProvider.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/BlobDataLeaseProvider.cs#L53)
 
 <a id="tryacquireasync-penguinconverters-syntra-lease-datakey-system-threading-cancellationtoken"></a>
 
@@ -110,4 +110,4 @@ public Task<IDataLease?> TryAcquireAsync(DataKey key, CancellationToken cancella
 
 Implements: [`IDataLeaseProvider.TryAcquireAsync`](IDataLeaseProvider.md#tryacquireasync-penguinconverters-syntra-lease-datakey-system-threading-cancellationtoken)
 
-Source: [Lease/BlobDataLeaseProvider.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/BlobDataLeaseProvider.cs#L67)
+Source: [Lease/BlobDataLeaseProvider.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/BlobDataLeaseProvider.cs#L67)

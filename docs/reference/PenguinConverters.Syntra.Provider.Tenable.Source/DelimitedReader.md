@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Source/DelimitedReader.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/DelimitedReader.cs#L22)
+Source: [Provider.Tenable/Source/DelimitedReader.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/DelimitedReader.cs#L22)
 
 Reads a delimited export - the format a Tenable report downloads as - into one property bag per row, streaming as the response arrives.
 
@@ -37,7 +37,7 @@ public const string DuplicateColumnFormat = "{0} ({1})"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/DelimitedReader.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/DelimitedReader.cs#L40)
+Source: [Provider.Tenable/Source/DelimitedReader.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/DelimitedReader.cs#L40)
 
 <a id="unnamedcolumnformat"></a>
 
@@ -51,7 +51,7 @@ public const string UnnamedColumnFormat = "Column {0}"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Source/DelimitedReader.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/DelimitedReader.cs#L34)
+Source: [Provider.Tenable/Source/DelimitedReader.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/DelimitedReader.cs#L34)
 
 ## Methods
 
@@ -80,4 +80,4 @@ public static IAsyncEnumerable<QuickDictionary> ReadAsync(Stream content, char d
 
 **Returns:** [IAsyncEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1 "System.Collections.Generic.IAsyncEnumerable<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt; - One property bag per row.
 
-Source: [Provider.Tenable/Source/DelimitedReader.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Source/DelimitedReader.cs#L54)
+Source: [Provider.Tenable/Source/DelimitedReader.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Source/DelimitedReader.cs#L54)

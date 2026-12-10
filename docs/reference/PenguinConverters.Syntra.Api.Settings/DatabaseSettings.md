@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Settings](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Settings/DatabaseSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L6)
+Source: [Api/Settings/DatabaseSettings.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L6)
 
 Settings of the database the API serves and of how a caller is carried into it.
 
@@ -30,7 +30,7 @@ public const string SectionName = "Database"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/DatabaseSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L13)
+Source: [Api/Settings/DatabaseSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L13)
 
 ## Properties
 
@@ -59,7 +59,7 @@ public bool AllowApplicationCallers { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Settings/DatabaseSettings.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L40)
+Source: [Api/Settings/DatabaseSettings.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L40)
 
 <a id="commandtimeoutseconds"></a>
 
@@ -73,7 +73,7 @@ public int CommandTimeoutSeconds { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/DatabaseSettings.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L58)
+Source: [Api/Settings/DatabaseSettings.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L58)
 
 <a id="connecttimeoutseconds"></a>
 
@@ -87,7 +87,7 @@ public int ConnectTimeoutSeconds { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/DatabaseSettings.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L63)
+Source: [Api/Settings/DatabaseSettings.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L63)
 
 <a id="connectionlifetimeseconds"></a>
 
@@ -101,7 +101,7 @@ public int ConnectionLifetimeSeconds { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/DatabaseSettings.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L74)
+Source: [Api/Settings/DatabaseSettings.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L74)
 
 <a id="connectionstring"></a>
 
@@ -115,7 +115,7 @@ public string ConnectionString { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/DatabaseSettings.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L23)
+Source: [Api/Settings/DatabaseSettings.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L23)
 
 <a id="maxpoolsize"></a>
 
@@ -129,7 +129,7 @@ public int MaxPoolSize { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Api/Settings/DatabaseSettings.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L68)
+Source: [Api/Settings/DatabaseSettings.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L68)
 
 <a id="mode"></a>
 
@@ -143,7 +143,7 @@ public DatabaseAuthenticationMode Mode { get; set; }
 
 **Type:** [DatabaseAuthenticationMode](DatabaseAuthenticationMode.md "PenguinConverters.Syntra.Api.Settings.DatabaseAuthenticationMode")
 
-Source: [Api/Settings/DatabaseSettings.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L28)
+Source: [Api/Settings/DatabaseSettings.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L28)
 
 <a id="readonlyintentforreads"></a>
 
@@ -157,7 +157,7 @@ public bool ReadOnlyIntentForReads { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Settings/DatabaseSettings.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L53)
+Source: [Api/Settings/DatabaseSettings.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L53)
 
 <a id="requirekerberos"></a>
 
@@ -171,7 +171,7 @@ public bool RequireKerberos { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Settings/DatabaseSettings.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L47)
+Source: [Api/Settings/DatabaseSettings.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L47)
 
 <a id="sqlscope"></a>
 
@@ -185,4 +185,4 @@ public string SqlScope { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Settings/DatabaseSettings.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Settings/DatabaseSettings.cs#L33)
+Source: [Api/Settings/DatabaseSettings.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Settings/DatabaseSettings.cs#L33)

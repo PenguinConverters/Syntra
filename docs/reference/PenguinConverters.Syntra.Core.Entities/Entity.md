@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Entities](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Entities/Entity.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L9)
+Source: [Core/Entities/Entity.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L9)
 
 Default implementation of [`IEntity`](IEntity.md) backed by a [`QuickDictionary`](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md), which is sized for the handful of properties a typical entity carries.
 
@@ -32,7 +32,7 @@ Initializes a new instance of the [`Entity`](Entity.md) class.
 public Entity()
 ```
 
-Source: [Core/Entities/Entity.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L22)
+Source: [Core/Entities/Entity.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L22)
 
 <a id="ctor-system-collections-generic-idictionary-system-string-system-object"></a>
 
@@ -56,7 +56,7 @@ public Entity(IDictionary<string, object?> properties)
 |---|---|
 | [ArgumentNullException](https://learn.microsoft.com/dotnet/api/system.argumentnullexception "System.ArgumentNullException") | Thrown when `properties` is `null`. |
 
-Source: [Core/Entities/Entity.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L44)
+Source: [Core/Entities/Entity.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L44)
 
 <a id="ctor-system-string"></a>
 
@@ -74,7 +74,7 @@ public Entity(string? identifier)
 |---|---|---|
 | `identifier` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The unique identifier for this entity. |
 
-Source: [Core/Entities/Entity.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L31)
+Source: [Core/Entities/Entity.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L31)
 
 <a id="ctor-system-string-system-collections-generic-idictionary-system-string-system-object"></a>
 
@@ -103,7 +103,7 @@ public Entity(string? identifier, IDictionary<string, object?> properties)
 
 A [`QuickDictionary`](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md) that already carries the case-insensitive key semantics this type guarantees is taken over rather than copied, because a source query allocates one per record and copying every one of them would double the allocation for no gain. Any other dictionary is copied, so the entity is never left aliasing a collection with different key semantics.
 
-Source: [Core/Entities/Entity.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L64)
+Source: [Core/Entities/Entity.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L64)
 
 ## Properties
 
@@ -127,7 +127,7 @@ public string? Identifier { get; }
 
 Implements: [`IEntity.Identifier`](IEntity.md#identifier)
 
-Source: [Core/Entities/Entity.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L82)
+Source: [Core/Entities/Entity.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L82)
 
 <a id="properties"></a>
 
@@ -143,7 +143,7 @@ public IDictionary<string, object?> Properties { get; }
 
 Implements: [`IEntity.Properties`](IEntity.md#properties)
 
-Source: [Core/Entities/Entity.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L88)
+Source: [Core/Entities/Entity.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L88)
 
 <a id="state"></a>
 
@@ -159,7 +159,7 @@ public EntityState State { get; set; }
 
 Implements: [`IEntity.State`](IEntity.md#state)
 
-Source: [Core/Entities/Entity.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L85)
+Source: [Core/Entities/Entity.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L85)
 
 ## Indexers
 
@@ -187,7 +187,7 @@ public object? this[string propertyName] { get; set; }
 
 Implements: [`IEntity.this[]`](IEntity.md#item-system-string)
 
-Source: [Core/Entities/Entity.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L95)
+Source: [Core/Entities/Entity.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L95)
 
 ## Methods
 
@@ -209,4 +209,4 @@ public override string ToString()
 
 Overrides: [`object.ToString`](https://learn.microsoft.com/dotnet/api/system.object.tostring)
 
-Source: [Core/Entities/Entity.cs line 108](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Entities/Entity.cs#L108)
+Source: [Core/Entities/Entity.cs line 108](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Entities/Entity.cs#L108)

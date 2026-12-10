@@ -5,34 +5,34 @@
 | Property | Value |
 |---|---|
 | Identity | `CMDSYNTRA, Version=1.0.0.0, Culture=neutral, PublicKeyToken=504804aad4b43f9d` |
-| Version | 1.0.19.0 |
+| Version | 1.0.20.0 |
 | Kind | Executable |
-| Source | [Host.Console](https://github.com/PenguinConverters/Syntra/tree/1.0.19.0/Host.Console) |
+| Source | [Host.Console](https://github.com/PenguinConverters/Syntra/tree/1.0.20.0/Host.Console) |
 
 ## References
 
 - [PenguinConverters.Keyra](PenguinConverters.Keyra.md) 3.5.1.2
-- [PenguinConverters.Syntra.ActiveDirectory](PenguinConverters.Syntra.ActiveDirectory.md) 1.0.19.0
-- [PenguinConverters.Syntra.Consumer.ActiveDirectory](PenguinConverters.Syntra.Consumer.ActiveDirectory.md) 1.0.19.0
-- [PenguinConverters.Syntra.Consumer.AzureSQL](PenguinConverters.Syntra.Consumer.AzureSQL.md) 1.0.19.0
-- [PenguinConverters.Syntra.Consumer.SchemaDesigner](PenguinConverters.Syntra.Consumer.SchemaDesigner.md) 1.0.19.0
-- [PenguinConverters.Syntra.Core](PenguinConverters.Syntra.Core.md) 1.0.19.0
-- [PenguinConverters.Syntra.Lease](PenguinConverters.Syntra.Lease.md) 1.0.19.0
-- [PenguinConverters.Syntra.Logging.File](PenguinConverters.Syntra.Logging.File.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.ActiveDirectory](PenguinConverters.Syntra.Provider.ActiveDirectory.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.AzureResources](PenguinConverters.Syntra.Provider.AzureResources.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.AzureSQL](PenguinConverters.Syntra.Provider.AzureSQL.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.CMDB](PenguinConverters.Syntra.Provider.CMDB.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.Ciphersuite](PenguinConverters.Syntra.Provider.Ciphersuite.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.DevOps](PenguinConverters.Syntra.Provider.DevOps.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.EntraID](PenguinConverters.Syntra.Provider.EntraID.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.Exchange](PenguinConverters.Syntra.Provider.Exchange.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.Infoblox](PenguinConverters.Syntra.Provider.Infoblox.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.Oracle](PenguinConverters.Syntra.Provider.Oracle.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.RESTful](PenguinConverters.Syntra.Provider.RESTful.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.ServiceNow](PenguinConverters.Syntra.Provider.ServiceNow.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.Tenable](PenguinConverters.Syntra.Provider.Tenable.md) 1.0.19.0
-- [PenguinConverters.Syntra.Provider.Tufin](PenguinConverters.Syntra.Provider.Tufin.md) 1.0.19.0
+- [PenguinConverters.Syntra.ActiveDirectory](PenguinConverters.Syntra.ActiveDirectory.md) 1.0.20.0
+- [PenguinConverters.Syntra.Consumer.ActiveDirectory](PenguinConverters.Syntra.Consumer.ActiveDirectory.md) 1.0.20.0
+- [PenguinConverters.Syntra.Consumer.AzureSQL](PenguinConverters.Syntra.Consumer.AzureSQL.md) 1.0.20.0
+- [PenguinConverters.Syntra.Consumer.SchemaDesigner](PenguinConverters.Syntra.Consumer.SchemaDesigner.md) 1.0.20.0
+- [PenguinConverters.Syntra.Core](PenguinConverters.Syntra.Core.md) 1.0.20.0
+- [PenguinConverters.Syntra.Lease](PenguinConverters.Syntra.Lease.md) 1.0.20.0
+- [PenguinConverters.Syntra.Logging.File](PenguinConverters.Syntra.Logging.File.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.ActiveDirectory](PenguinConverters.Syntra.Provider.ActiveDirectory.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.AzureResources](PenguinConverters.Syntra.Provider.AzureResources.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.AzureSQL](PenguinConverters.Syntra.Provider.AzureSQL.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.CMDB](PenguinConverters.Syntra.Provider.CMDB.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.Ciphersuite](PenguinConverters.Syntra.Provider.Ciphersuite.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.DevOps](PenguinConverters.Syntra.Provider.DevOps.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.EntraID](PenguinConverters.Syntra.Provider.EntraID.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.Exchange](PenguinConverters.Syntra.Provider.Exchange.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.Infoblox](PenguinConverters.Syntra.Provider.Infoblox.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.Oracle](PenguinConverters.Syntra.Provider.Oracle.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.RESTful](PenguinConverters.Syntra.Provider.RESTful.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.ServiceNow](PenguinConverters.Syntra.Provider.ServiceNow.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.Tenable](PenguinConverters.Syntra.Provider.Tenable.md) 1.0.20.0
+- [PenguinConverters.Syntra.Provider.Tufin](PenguinConverters.Syntra.Provider.Tufin.md) 1.0.20.0
 
 <details><summary>Other assemblies (58)</summary>
 

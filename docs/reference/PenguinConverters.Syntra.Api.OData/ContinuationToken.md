@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.OData](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/OData/ContinuationToken.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L12)
+Source: [Api/OData/ContinuationToken.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L12)
 
 The position a page continues from. It holds the position only: the filter, the ordering and the selection travel in the link beside it, so no state is kept between two pages.
 
@@ -37,7 +37,7 @@ public ContinuationToken(bool backward, string signature, IReadOnlyList<string?>
 | `values` | [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?&gt;? | Values of the ordering columns of the row the page continues from, or `null` when the position is a number of rows. |
 | `skip` | [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")? | Number of rows to pass over, or `null` when the position is a row. |
 
-Source: [Api/OData/ContinuationToken.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L28)
+Source: [Api/OData/ContinuationToken.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L28)
 
 ## Properties
 
@@ -60,7 +60,7 @@ public bool Backward { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/OData/ContinuationToken.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L43)
+Source: [Api/OData/ContinuationToken.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L43)
 
 <a id="signature"></a>
 
@@ -74,7 +74,7 @@ public string Signature { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/OData/ContinuationToken.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L48)
+Source: [Api/OData/ContinuationToken.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L48)
 
 <a id="skip"></a>
 
@@ -88,7 +88,7 @@ public long? Skip { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")?
 
-Source: [Api/OData/ContinuationToken.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L59)
+Source: [Api/OData/ContinuationToken.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L59)
 
 <a id="values"></a>
 
@@ -102,7 +102,7 @@ public IReadOnlyList<string?>? Values { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?&gt;?
 
-Source: [Api/OData/ContinuationToken.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L54)
+Source: [Api/OData/ContinuationToken.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L54)
 
 ## Methods
 
@@ -136,7 +136,7 @@ public static ContinuationToken Decode(string text)
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The text is not a token. |
 
-Source: [Api/OData/ContinuationToken.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L117)
+Source: [Api/OData/ContinuationToken.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L117)
 
 <a id="encode"></a>
 
@@ -150,7 +150,7 @@ public string Encode()
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The token.
 
-Source: [Api/OData/ContinuationToken.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L82)
+Source: [Api/OData/ContinuationToken.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L82)
 
 <a id="sign-system-collections-generic-ienumerable-penguinconverters-syntra-api-odata-sortcolumn"></a>
 
@@ -170,4 +170,4 @@ public static string Sign(IEnumerable<SortColumn> sort)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - A short text that differs when the columns or their directions differ.
 
-Source: [Api/OData/ContinuationToken.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/OData/ContinuationToken.cs#L70)
+Source: [Api/OData/ContinuationToken.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/OData/ContinuationToken.cs#L70)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Ciphersuite.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Ciphersuite](../assemblies/PenguinConverters.Syntra.Provider.Ciphersuite.md)  
-Source: [Provider.Ciphersuite/Source/Configuration.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Source/Configuration.cs#L14)
+Source: [Provider.Ciphersuite/Source/Configuration.cs line 14](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Source/Configuration.cs#L14)
 
 Configuration for the cipher suite source provider.
 
@@ -32,7 +32,7 @@ Initializes a new instance of the [`Configuration`](Configuration.md) class with
 public Configuration()
 ```
 
-Source: [Provider.Ciphersuite/Source/Configuration.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Source/Configuration.cs#L36)
+Source: [Provider.Ciphersuite/Source/Configuration.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Source/Configuration.cs#L36)
 
 ## Fields
 
@@ -53,7 +53,7 @@ public const string DefaultIdentityProperty = "iana_name"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Ciphersuite/Source/Configuration.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Source/Configuration.cs#L26)
+Source: [Provider.Ciphersuite/Source/Configuration.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Source/Configuration.cs#L26)
 
 <a id="defaultresultpath"></a>
 
@@ -67,7 +67,7 @@ public const string DefaultResultPath = "ciphersuites"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Ciphersuite/Source/Configuration.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Source/Configuration.cs#L21)
+Source: [Provider.Ciphersuite/Source/Configuration.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Source/Configuration.cs#L21)
 
 ## Methods
 
@@ -93,4 +93,4 @@ A deserializer fills an object it is given rather than merging into one, so a ne
 
 A derived configuration overrides this to restore the defaults of any nested section it sets, filling in only what is still unset so that a configured value always wins. It runs once, after deserialization, whichever serializer the host uses.
 
-Source: [Provider.Ciphersuite/Source/Configuration.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/Source/Configuration.cs#L46)
+Source: [Provider.Ciphersuite/Source/Configuration.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/Source/Configuration.cs#L46)

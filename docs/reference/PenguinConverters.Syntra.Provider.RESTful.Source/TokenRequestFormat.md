@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/TokenRequestFormat.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/TokenRequestFormat.cs#L6)
+Source: [Provider.RESTful/Source/TokenRequestFormat.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/TokenRequestFormat.cs#L6)
 
 Selects how the credentials of a token or login request are encoded.
 

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Handler.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Handler.cs#L15)
+Source: [Core/Handler.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Handler.cs#L15)
 
 Orchestrates the synchronization pipeline between a source provider and a target consumer. Use [`HandlerBuilder`](HandlerBuilder.md) to create an instance.
 
@@ -31,7 +31,7 @@ public bool HadErrors { get; private set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Core/Handler.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Handler.cs#L66)
+Source: [Core/Handler.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Handler.cs#L66)
 
 <a id="sourcemetadata"></a>
 
@@ -45,7 +45,7 @@ public byte[]? SourceMetadata { get; private set; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]?
 
-Source: [Core/Handler.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Handler.cs#L61)
+Source: [Core/Handler.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Handler.cs#L61)
 
 ## Methods
 
@@ -71,4 +71,4 @@ public Task SynchronizeAsync(CancellationToken cancellationToken = default(Cance
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the pipeline has finished.
 
-Source: [Core/Handler.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Handler.cs#L78)
+Source: [Core/Handler.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Handler.cs#L78)

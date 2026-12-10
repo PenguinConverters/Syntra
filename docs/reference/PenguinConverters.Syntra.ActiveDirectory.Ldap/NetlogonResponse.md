@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L16)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L16)
 
 The answer of a domain controller to an LDAP ping: who it is, which site it serves from, and which site the directory assigns to the address the question came from.
 
@@ -38,7 +38,7 @@ public NetlogonResponse(string? DnsDomainName, string? DnsHostName, string? Doma
 | `DomainControllerSiteName` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The site the domain controller belongs to. |
 | `ClientSiteName` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The site of the client, or `null` when the address of the client lies in no subnet the directory knows. |
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L16)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L16)
 
 ## Fields
 
@@ -59,7 +59,7 @@ public const string AttributeName = "netlogon"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L27)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L27)
 
 <a id="filterpattern"></a>
 
@@ -73,7 +73,7 @@ public const string FilterPattern = "(&(DnsDomain={0})(NtVer=\\06\\00\\00\\00))"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L33)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L33)
 
 ## Properties
 
@@ -96,7 +96,7 @@ public string? ClientSiteName { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L20)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L20)
 
 <a id="dnsdomainname"></a>
 
@@ -110,7 +110,7 @@ public string? DnsDomainName { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L17)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L17)
 
 <a id="dnshostname"></a>
 
@@ -124,7 +124,7 @@ public string? DnsHostName { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L18)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L18)
 
 <a id="domaincontrollersitename"></a>
 
@@ -138,7 +138,7 @@ public string? DomainControllerSiteName { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L19)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L19)
 
 ## Methods
 
@@ -165,4 +165,4 @@ public static bool TryParse(byte[]? value, out NetlogonResponse? response)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` when the value was read.
 
-Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L75)
+Source: [ActiveDirectory/Ldap/NetlogonResponse.cs line 75](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/NetlogonResponse.cs#L75)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L6)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L6)
 
 What [`ValueClassifier`](ValueClassifier.md) found out about one property value.
 
@@ -44,7 +44,7 @@ public int BinaryLength { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L64)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L64)
 
 <a id="elements"></a>
 
@@ -58,7 +58,7 @@ public int Elements { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L69)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L69)
 
 <a id="fractiondigits"></a>
 
@@ -72,7 +72,7 @@ public int FractionDigits { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L59)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L59)
 
 <a id="fromtext"></a>
 
@@ -86,7 +86,7 @@ public bool FromText { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L74)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L74)
 
 <a id="hasoffset"></a>
 
@@ -100,7 +100,7 @@ public bool HasOffset { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L54)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L54)
 
 <a id="identity"></a>
 
@@ -114,7 +114,7 @@ public string? Identity { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L85)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 85](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L85)
 
 <a id="instant"></a>
 
@@ -128,7 +128,7 @@ public DateTime Instant { get; init; }
 
 **Type:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L49)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L49)
 
 <a id="integerdigits"></a>
 
@@ -142,7 +142,7 @@ public int IntegerDigits { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L33)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L33)
 
 <a id="kind"></a>
 
@@ -156,7 +156,7 @@ public ValueKind Kind { get; init; }
 
 **Type:** [ValueKind](ValueKind.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.ValueKind")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L13)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L13)
 
 <a id="nonascii"></a>
 
@@ -170,7 +170,7 @@ public bool NonAscii { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L23)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L23)
 
 <a id="number"></a>
 
@@ -184,7 +184,7 @@ public decimal Number { get; init; }
 
 **Type:** [decimal](https://learn.microsoft.com/dotnet/api/system.decimal "System.Decimal")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L28)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L28)
 
 <a id="real"></a>
 
@@ -198,7 +198,7 @@ public double Real { get; init; }
 
 **Type:** [double](https://learn.microsoft.com/dotnet/api/system.double "System.Double")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L43)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L43)
 
 <a id="sample"></a>
 
@@ -212,7 +212,7 @@ public string? Sample { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L90)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L90)
 
 <a id="scale"></a>
 
@@ -226,7 +226,7 @@ public int Scale { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L38)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L38)
 
 <a id="textlength"></a>
 
@@ -240,7 +240,7 @@ public int TextLength { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L18)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L18)
 
 <a id="wide"></a>
 
@@ -254,4 +254,4 @@ public bool Wide { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L79)
+Source: [Consumer.SchemaDesigner/Analysis/Observation.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/Observation.cs#L79)

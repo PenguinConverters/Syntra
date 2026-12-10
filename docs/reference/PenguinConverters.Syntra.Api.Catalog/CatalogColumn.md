@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/CatalogColumn.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L6)
+Source: [Api/Catalog/CatalogColumn.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L6)
 
 A column of a table, a view or a table-valued function.
 
@@ -38,7 +38,7 @@ public CatalogColumn(string name, string edmName, CatalogType type, bool isNulla
 | `isNullable` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether the column accepts `NULL`. |
 | `properties` | [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt; | Extended properties of the column, by name. |
 
-Source: [Api/Catalog/CatalogColumn.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L27)
+Source: [Api/Catalog/CatalogColumn.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L27)
 
 ## Fields
 
@@ -58,7 +58,7 @@ public const string NestingSeparator = "=>"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/CatalogColumn.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L13)
+Source: [Api/Catalog/CatalogColumn.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L13)
 
 ## Properties
 
@@ -85,7 +85,7 @@ public string? Description { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Api/Catalog/CatalogColumn.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L86)
+Source: [Api/Catalog/CatalogColumn.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L86)
 
 <a id="edmname"></a>
 
@@ -99,7 +99,7 @@ public string EdmName { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/CatalogColumn.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L54)
+Source: [Api/Catalog/CatalogColumn.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L54)
 
 <a id="iscontent"></a>
 
@@ -113,7 +113,7 @@ public bool IsContent { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogColumn.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L76)
+Source: [Api/Catalog/CatalogColumn.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L76)
 
 <a id="isnullable"></a>
 
@@ -127,7 +127,7 @@ public bool IsNullable { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogColumn.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L64)
+Source: [Api/Catalog/CatalogColumn.cs line 64](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L64)
 
 <a id="isqueryable"></a>
 
@@ -141,7 +141,7 @@ public bool IsQueryable { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Api/Catalog/CatalogColumn.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L81)
+Source: [Api/Catalog/CatalogColumn.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L81)
 
 <a id="name"></a>
 
@@ -155,7 +155,7 @@ public string Name { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Api/Catalog/CatalogColumn.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L48)
+Source: [Api/Catalog/CatalogColumn.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L48)
 
 <a id="properties"></a>
 
@@ -169,7 +169,7 @@ public IReadOnlyDictionary<string, string> Properties { get; }
 
 **Type:** [IReadOnlyDictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlydictionary-2 "System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Api/Catalog/CatalogColumn.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L69)
+Source: [Api/Catalog/CatalogColumn.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L69)
 
 <a id="type"></a>
 
@@ -183,4 +183,4 @@ public CatalogType Type { get; }
 
 **Type:** [CatalogType](CatalogType.md "PenguinConverters.Syntra.Api.Catalog.CatalogType")
 
-Source: [Api/Catalog/CatalogColumn.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/CatalogColumn.cs#L59)
+Source: [Api/Catalog/CatalogColumn.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/CatalogColumn.cs#L59)

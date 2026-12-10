@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L6)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L6)
 
 What every value of one property looked like across the entities analysed.
 
@@ -34,7 +34,7 @@ public PropertyProfile(string name)
 |---|---|---|
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The property name as the source spells it. |
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L22)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L22)
 
 ## Properties
 
@@ -79,7 +79,7 @@ public bool AnyOffset { get; private set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L133)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L133)
 
 <a id="distinctcount"></a>
 
@@ -93,7 +93,7 @@ public long? DistinctCount { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 164](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L164)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 164](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L164)
 
 <a id="empties"></a>
 
@@ -107,7 +107,7 @@ public long Empties { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L49)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L49)
 
 <a id="fromtext"></a>
 
@@ -121,7 +121,7 @@ public long FromText { get; private set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 143](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L143)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 143](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L143)
 
 <a id="hasduplicates"></a>
 
@@ -135,7 +135,7 @@ public bool HasDuplicates { get; private set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 169](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L169)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 169](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L169)
 
 <a id="kinds"></a>
 
@@ -149,7 +149,7 @@ public IReadOnlyList<ValueKind> Kinds { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[ValueKind](ValueKind.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.ValueKind")&gt;
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L59)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L59)
 
 <a id="maxbinarylength"></a>
 
@@ -163,7 +163,7 @@ public int MaxBinaryLength { get; private set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 153](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L153)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 153](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L153)
 
 <a id="maxelements"></a>
 
@@ -177,7 +177,7 @@ public int MaxElements { get; private set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 158](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L158)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 158](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L158)
 
 <a id="maxfractiondigits"></a>
 
@@ -191,7 +191,7 @@ public int MaxFractionDigits { get; private set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 138](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L138)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 138](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L138)
 
 <a id="maxinstant"></a>
 
@@ -205,7 +205,7 @@ public DateTime? MaxInstant { get; private set; }
 
 **Type:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L128)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L128)
 
 <a id="maxintegerdigits"></a>
 
@@ -219,7 +219,7 @@ public int MaxIntegerDigits { get; private set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 103](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L103)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 103](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L103)
 
 <a id="maxlength"></a>
 
@@ -233,7 +233,7 @@ public int MaxLength { get; private set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L83)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L83)
 
 <a id="maxnumber"></a>
 
@@ -247,7 +247,7 @@ public decimal? MaxNumber { get; private set; }
 
 **Type:** [decimal](https://learn.microsoft.com/dotnet/api/system.decimal "System.Decimal")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L98)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L98)
 
 <a id="maxreal"></a>
 
@@ -261,7 +261,7 @@ public double? MaxReal { get; private set; }
 
 **Type:** [double](https://learn.microsoft.com/dotnet/api/system.double "System.Double")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 118](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L118)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 118](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L118)
 
 <a id="maxscale"></a>
 
@@ -275,7 +275,7 @@ public int MaxScale { get; private set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 108](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L108)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 108](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L108)
 
 <a id="mininstant"></a>
 
@@ -289,7 +289,7 @@ public DateTime? MinInstant { get; private set; }
 
 **Type:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 123](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L123)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 123](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L123)
 
 <a id="minlength"></a>
 
@@ -303,7 +303,7 @@ public int? MinLength { get; private set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L78)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L78)
 
 <a id="minnumber"></a>
 
@@ -317,7 +317,7 @@ public decimal? MinNumber { get; private set; }
 
 **Type:** [decimal](https://learn.microsoft.com/dotnet/api/system.decimal "System.Decimal")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L93)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 93](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L93)
 
 <a id="minreal"></a>
 
@@ -331,7 +331,7 @@ public double? MinReal { get; private set; }
 
 **Type:** [double](https://learn.microsoft.com/dotnet/api/system.double "System.Double")?
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 113](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L113)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 113](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L113)
 
 <a id="name"></a>
 
@@ -345,7 +345,7 @@ public string Name { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L34)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L34)
 
 <a id="nonascii"></a>
 
@@ -359,7 +359,7 @@ public bool NonAscii { get; private set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L88)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L88)
 
 <a id="nulls"></a>
 
@@ -373,7 +373,7 @@ public long Nulls { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L44)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L44)
 
 <a id="present"></a>
 
@@ -387,7 +387,7 @@ public long Present { get; private set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L39)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 39](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L39)
 
 <a id="samples"></a>
 
@@ -401,7 +401,7 @@ public IReadOnlyList<string> Samples { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 174](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L174)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 174](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L174)
 
 <a id="values"></a>
 
@@ -415,7 +415,7 @@ public long Values { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L54)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L54)
 
 <a id="wide"></a>
 
@@ -429,7 +429,7 @@ public long Wide { get; private set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L148)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L148)
 
 ## Methods
 
@@ -457,7 +457,7 @@ public void Add(Observation observation, int distinctLimit, int sampleLimit)
 | `distinctLimit` | [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32") | The number of different values counted before counting stops. |
 | `sampleLimit` | [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32") | The number of values kept for a report. |
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 208](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L208)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 208](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L208)
 
 <a id="count-penguinconverters-syntra-consumer-schemadesigner-analysis-valuekind"></a>
 
@@ -477,7 +477,7 @@ public long Count(ValueKind kind)
 
 **Returns:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64") - The number of entities whose value was of that kind.
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 185](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L185)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 185](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L185)
 
 <a id="isunique-system-int64"></a>
 
@@ -497,4 +497,4 @@ public bool IsUnique(long entityCount)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` if the property could serve as a key for these entities.
 
-Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 196](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L196)
+Source: [Consumer.SchemaDesigner/Analysis/PropertyProfile.cs line 196](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Analysis/PropertyProfile.cs#L196)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L40)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L40)
 
 Describes one directory search.
 
@@ -41,7 +41,7 @@ public SearchQuery(string BaseDn, string Filter, SearchScope Scope, IReadOnlyLis
 | `ShowDeleted` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether tombstones and recycled objects are included in the result. |
 | `SecurityDescriptorFlags` | [SecurityMasks](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.securitymasks "System.DirectoryServices.Protocols.SecurityMasks") | The parts of `nTSecurityDescriptor` the server returns, sent as the security descriptor flags control; [`SecurityMasks.None`](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.securitymasks.none) sends no control. |
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L40)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L40)
 
 ## Properties
 
@@ -67,7 +67,7 @@ public IReadOnlyList<string>? Attributes { get; init; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;?
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L44)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L44)
 
 <a id="basedn"></a>
 
@@ -81,7 +81,7 @@ public string BaseDn { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L41)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L41)
 
 <a id="filter"></a>
 
@@ -95,7 +95,7 @@ public string Filter { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L42)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L42)
 
 <a id="pagesize"></a>
 
@@ -109,7 +109,7 @@ public int PageSize { get; init; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L45)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L45)
 
 <a id="scope"></a>
 
@@ -123,7 +123,7 @@ public SearchScope Scope { get; init; }
 
 **Type:** [SearchScope](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.searchscope "System.DirectoryServices.Protocols.SearchScope")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L43)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L43)
 
 <a id="securitydescriptorflags"></a>
 
@@ -137,7 +137,7 @@ public SecurityMasks SecurityDescriptorFlags { get; init; }
 
 **Type:** [SecurityMasks](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.securitymasks "System.DirectoryServices.Protocols.SecurityMasks")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L47)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L47)
 
 <a id="showdeleted"></a>
 
@@ -151,4 +151,4 @@ public bool ShowDeleted { get; init; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/Ldap/LdapModel.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapModel.cs#L46)
+Source: [ActiveDirectory/Ldap/LdapModel.cs line 46](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapModel.cs#L46)

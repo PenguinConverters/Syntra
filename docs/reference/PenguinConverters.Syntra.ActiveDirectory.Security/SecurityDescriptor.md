@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L18)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L18)
 
 The security descriptor of an Active Directory object, read from the self-relative binary form the directory returns for `nTSecurityDescriptor` and for every other attribute of security descriptor syntax, such as `msDS-AllowedToActOnBehalfOfOtherIdentity`.
 
@@ -41,7 +41,7 @@ public SecurityDescriptor(string? ownerSid, string? groupSid, ushort control, IR
 | `control` | [ushort](https://learn.microsoft.com/dotnet/api/system.uint16 "System.UInt16") | The control flags. |
 | `entries` | [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[AccessControlEntry](AccessControlEntry.md "PenguinConverters.Syntra.ActiveDirectory.Security.AccessControlEntry")&gt; | The entries of the discretionary access control list, in order. |
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 136](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L136)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 136](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L136)
 
 ## Fields
 
@@ -65,7 +65,7 @@ public const string AttributeName = "nTSecurityDescriptor"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L25)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L25)
 
 <a id="attributesyntax"></a>
 
@@ -79,7 +79,7 @@ public const string AttributeSyntax = "2.5.5.15"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L30)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L30)
 
 <a id="daclpresentflag"></a>
 
@@ -93,7 +93,7 @@ public const ushort DaclPresentFlag = 4
 
 **Type:** [ushort](https://learn.microsoft.com/dotnet/api/system.uint16 "System.UInt16")
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L43)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L43)
 
 <a id="daclprotectedflag"></a>
 
@@ -107,7 +107,7 @@ public const ushort DaclProtectedFlag = 4096
 
 **Type:** [ushort](https://learn.microsoft.com/dotnet/api/system.uint16 "System.UInt16")
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L48)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L48)
 
 <a id="readableparts"></a>
 
@@ -121,7 +121,7 @@ public const SecurityMasks ReadableParts = Owner | Group | Dacl
 
 **Type:** [SecurityMasks](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.securitymasks "System.DirectoryServices.Protocols.SecurityMasks")
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L38)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L38)
 
 ## Properties
 
@@ -145,7 +145,7 @@ public ushort Control { get; }
 
 **Type:** [ushort](https://learn.microsoft.com/dotnet/api/system.uint16 "System.UInt16")
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L161)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 161](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L161)
 
 <a id="entries"></a>
 
@@ -159,7 +159,7 @@ public IReadOnlyList<AccessControlEntry> Entries { get; }
 
 **Type:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[AccessControlEntry](AccessControlEntry.md "PenguinConverters.Syntra.ActiveDirectory.Security.AccessControlEntry")&gt;
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 173](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L173)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 173](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L173)
 
 <a id="groupsid"></a>
 
@@ -173,7 +173,7 @@ public string? GroupSid { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L156)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L156)
 
 <a id="isdaclprotected"></a>
 
@@ -187,7 +187,7 @@ public bool IsDaclProtected { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L167)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L167)
 
 <a id="ownersid"></a>
 
@@ -201,7 +201,7 @@ public string? OwnerSid { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 151](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L151)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 151](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L151)
 
 ## Methods
 
@@ -234,7 +234,7 @@ public IReadOnlyList<Permission> GetPermissions(bool includeInherited = false)
 
 An access mask is split into its rights, one per bit; a mask holding every standard and directory right is reported once as [`Permission.GenericAllRight`](Permission.md#genericallright). A right that two entries give alike is reported once, as set on the object when one of them is.
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 250](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L250)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 250](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L250)
 
 <a id="getrightnames-penguinconverters-syntra-activedirectory-security-directoryrights"></a>
 
@@ -254,7 +254,7 @@ public static IEnumerable<string> GetRightNames(DirectoryRights rights)
 
 **Returns:** [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1 "System.Collections.Generic.IEnumerable<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt; - The names of the rights, from the lowest bit up.
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 301](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L301)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 301](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L301)
 
 <a id="getsearchflags-system-collections-generic-ienumerable-system-string-system-directoryservices-protocols-securitymasks"></a>
 
@@ -275,7 +275,7 @@ public static SecurityMasks GetSearchFlags(IEnumerable<string>? attributes, Secu
 
 **Returns:** [SecurityMasks](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.securitymasks "System.DirectoryServices.Protocols.SecurityMasks") - The flags to send.
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 186](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L186)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 186](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L186)
 
 <a id="parse-system-readonlyspan-system-byte"></a>
 
@@ -301,4 +301,4 @@ public static SecurityDescriptor Parse(ReadOnlySpan<byte> bytes)
 |---|---|
 | [FormatException](https://learn.microsoft.com/dotnet/api/system.formatexception "System.FormatException") | Thrown when the bytes are not a well-formed security descriptor. |
 
-Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 213](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/SecurityDescriptor.cs#L213)
+Source: [ActiveDirectory/Security/SecurityDescriptor.cs line 213](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/SecurityDescriptor.cs#L213)

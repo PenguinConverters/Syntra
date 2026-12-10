@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Design](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L8)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 8](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L8)
 
 A column a job configuration or the command line states, resolved to where its value comes from.
 
@@ -36,7 +36,7 @@ public StatedColumn(string name, string? value, bool isKey)
 | `value` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? | The value the column is stated to be filled with; empty for the property named like the column. |
 | `isKey` | [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") | Whether the column is part of the key. |
 
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L18)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L18)
 
 ## Properties
 
@@ -60,7 +60,7 @@ public bool Composed { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L74)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L74)
 
 <a id="constant"></a>
 
@@ -74,7 +74,7 @@ public string? Constant { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L68)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L68)
 
 <a id="iskey"></a>
 
@@ -88,7 +88,7 @@ public bool IsKey { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L57)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L57)
 
 <a id="name"></a>
 
@@ -102,7 +102,7 @@ public string Name { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L52)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L52)
 
 <a id="property"></a>
 
@@ -116,7 +116,7 @@ public string? Property { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L63)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L63)
 
 ## Methods
 
@@ -142,4 +142,4 @@ public static IReadOnlyList<StatedColumn> Resolve(Configuration configuration)
 
 **Returns:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[StatedColumn](StatedColumn.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Design.StatedColumn")&gt; - The stated columns. A key given on the command line replaces the key of the target section, whose columns are then stated without being part of a key.
 
-Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L88)
+Source: [Consumer.SchemaDesigner/Design/StatedColumn.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/StatedColumn.cs#L88)

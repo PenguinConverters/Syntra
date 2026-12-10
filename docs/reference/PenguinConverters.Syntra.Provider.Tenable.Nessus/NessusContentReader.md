@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusContentReader.cs#L20)
+Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusContentReader.cs#L20)
 
 Builds the content-reader delegate that reads a Nessus export and expands each of its rows into the observations its plugin output describes.
 
@@ -43,7 +43,7 @@ public static Func<Stream, Configuration, CancellationToken, IAsyncEnumerable<Qu
 
 **Returns:** [Func](https://learn.microsoft.com/dotnet/api/system.func-4 "System.Func<T1, T2, T3, TResult>")&lt;[Stream](https://learn.microsoft.com/dotnet/api/system.io.stream "System.IO.Stream"), [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken "System.Threading.CancellationToken"), [IAsyncEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1 "System.Collections.Generic.IAsyncEnumerable<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt;&gt; - The delegate.
 
-Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusContentReader.cs#L49)
+Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusContentReader.cs#L49)
 
 <a id="create-system-char-system-text-encoding-microsoft-extensions-logging-ilogger"></a>
 
@@ -65,7 +65,7 @@ public static Func<Stream, Configuration, CancellationToken, IAsyncEnumerable<Qu
 
 **Returns:** [Func](https://learn.microsoft.com/dotnet/api/system.func-4 "System.Func<T1, T2, T3, TResult>")&lt;[Stream](https://learn.microsoft.com/dotnet/api/system.io.stream "System.IO.Stream"), [Configuration](../PenguinConverters.Syntra.Provider.RESTful.Source/Configuration.md "PenguinConverters.Syntra.Provider.RESTful.Source.Configuration"), [CancellationToken](https://learn.microsoft.com/dotnet/api/system.threading.cancellationtoken "System.Threading.CancellationToken"), [IAsyncEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1 "System.Collections.Generic.IAsyncEnumerable<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt;&gt; - The delegate.
 
-Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusContentReader.cs#L31)
+Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusContentReader.cs#L31)
 
 <a id="readasync-system-io-stream-system-char-system-text-encoding-microsoft-extensions-logging-ilogger-system-threading-cancellationtoken"></a>
 
@@ -89,4 +89,4 @@ public static IAsyncEnumerable<QuickDictionary> ReadAsync(Stream content, char d
 
 **Returns:** [IAsyncEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.iasyncenumerable-1 "System.Collections.Generic.IAsyncEnumerable<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt; - One property bag per observation.
 
-Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusContentReader.cs#L67)
+Source: [Provider.Tenable/Nessus/NessusContentReader.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusContentReader.cs#L67)

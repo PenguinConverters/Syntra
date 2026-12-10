@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Catalog](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Catalog/ProcedureMethod.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ProcedureMethod.cs#L6)
+Source: [Api/Catalog/ProcedureMethod.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ProcedureMethod.cs#L6)
 
 Decides which HTTP method a stored procedure answers to.
 
@@ -37,4 +37,4 @@ public static string Resolve(string procedureName, string? declaredMethod)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The declared method when it is one a procedure may answer to. Otherwise the method the suffix of the name stands for: `_CREATE` is `POST`, `_UPDATE` is `PATCH`, `_MERGE` is `PUT` and `_DELETE` is `DELETE`. Any other name is `POST`.
 
-Source: [Api/Catalog/ProcedureMethod.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Catalog/ProcedureMethod.cs#L34)
+Source: [Api/Catalog/ProcedureMethod.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Catalog/ProcedureMethod.cs#L34)

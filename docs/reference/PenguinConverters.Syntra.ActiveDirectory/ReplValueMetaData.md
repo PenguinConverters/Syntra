@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/ReplValueMetaData.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L10)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L10)
 
 Represents value-level replication metadata for an Active Directory attribute. Deserialized from the `msDS-ReplValueMetaData` attribute XML format.
 
@@ -30,7 +30,7 @@ public const string Attribute = "msDS-ReplValueMetaData"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L19)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L19)
 
 ## Properties
 
@@ -61,7 +61,7 @@ public string? AttributeName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L35)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L35)
 
 <a id="createdtime"></a>
 
@@ -75,7 +75,7 @@ public string? CreatedTime { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L65)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 65](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L65)
 
 <a id="datasize"></a>
 
@@ -89,7 +89,7 @@ public int DataSize { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L47)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L47)
 
 <a id="deletedtime"></a>
 
@@ -103,7 +103,7 @@ public string? DeletedTime { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L72)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L72)
 
 <a id="isdeleted"></a>
 
@@ -117,7 +117,7 @@ public bool IsDeleted { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L101)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L101)
 
 <a id="lastoriginatingchangetime"></a>
 
@@ -131,7 +131,7 @@ public string? LastOriginatingChangeTime { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L59)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L59)
 
 <a id="lastoriginatingdsadn"></a>
 
@@ -145,7 +145,7 @@ public string? LastOriginatingDsaDn { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L96)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L96)
 
 <a id="lastoriginatingdsainvocationid"></a>
 
@@ -159,7 +159,7 @@ public string? LastOriginatingDsaInvocationId { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L78)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L78)
 
 <a id="localchangeusn"></a>
 
@@ -173,7 +173,7 @@ public long LocalChangeUsn { get; set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L90)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L90)
 
 <a id="objectdn"></a>
 
@@ -187,7 +187,7 @@ public string? ObjectDn { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L41)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L41)
 
 <a id="originatingchangeusn"></a>
 
@@ -201,7 +201,7 @@ public long OriginatingChangeUsn { get; set; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L84)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 84](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L84)
 
 <a id="version"></a>
 
@@ -215,7 +215,7 @@ public int Version { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L53)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 53](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L53)
 
 ## Methods
 
@@ -236,7 +236,7 @@ public DateTime? GetLastOriginatingChangeDateTime()
 
 **Returns:** [DateTime](https://learn.microsoft.com/dotnet/api/system.datetime "System.DateTime")? - The parsed [`DateTime`](https://learn.microsoft.com/dotnet/api/system.datetime), or `null` if the value cannot be parsed.
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L145)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L145)
 
 <a id="tryparse-system-string-penguinconverters-syntra-activedirectory-replvaluemetadata"></a>
 
@@ -257,4 +257,4 @@ public static bool TryParse(string? value, out ReplValueMetaData? metaData)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` if the value was parsed; otherwise, `false`.
 
-Source: [ActiveDirectory/ReplValueMetaData.cs line 118](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/ReplValueMetaData.cs#L118)
+Source: [ActiveDirectory/ReplValueMetaData.cs line 118](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/ReplValueMetaData.cs#L118)

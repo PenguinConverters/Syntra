@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/AttributeSchema.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L78)
+Source: [ActiveDirectory/AttributeSchema.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L78)
 
 Overrides how one attribute is cast, taking precedence over what the directory schema declares.
 
@@ -35,7 +35,7 @@ public bool? MultiValue { get; set; }
 
 false
 
-Source: [ActiveDirectory/AttributeSchema.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L88)
+Source: [ActiveDirectory/AttributeSchema.cs line 88](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L88)
 
 <a id="type"></a>
 
@@ -53,4 +53,4 @@ public string? Type { get; set; }
 
 String
 
-Source: [ActiveDirectory/AttributeSchema.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/AttributeSchema.cs#L95)
+Source: [ActiveDirectory/AttributeSchema.cs line 95](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/AttributeSchema.cs#L95)

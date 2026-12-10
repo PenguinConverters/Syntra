@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tufin.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tufin](../assemblies/PenguinConverters.Syntra.Provider.Tufin.md)  
-Source: [Provider.Tufin/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/Source/Configuration.cs#L20)
+Source: [Provider.Tufin/Source/Configuration.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/Source/Configuration.cs#L20)
 
 Configuration for the Tufin source provider.
 
@@ -34,7 +34,7 @@ Initializes a new instance of the [`Configuration`](Configuration.md) class with
 public Configuration()
 ```
 
-Source: [Provider.Tufin/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/Source/Configuration.cs#L37)
+Source: [Provider.Tufin/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/Source/Configuration.cs#L37)
 
 ## Fields
 
@@ -54,7 +54,7 @@ public const string DefaultIdentityProperty = "id"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tufin/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/Source/Configuration.cs#L27)
+Source: [Provider.Tufin/Source/Configuration.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/Source/Configuration.cs#L27)
 
 ## Methods
 
@@ -80,4 +80,4 @@ A deserializer fills an object it is given rather than merging into one, so a ne
 
 A derived configuration overrides this to restore the defaults of any nested section it sets, filling in only what is still unset so that a configured value always wins. It runs once, after deserialization, whichever serializer the host uses.
 
-Source: [Provider.Tufin/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/Source/Configuration.cs#L47)
+Source: [Provider.Tufin/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/Source/Configuration.cs#L47)

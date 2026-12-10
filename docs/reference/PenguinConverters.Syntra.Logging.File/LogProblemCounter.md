@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Logging.File](README.md)  
 Assembly: [PenguinConverters.Syntra.Logging.File](../assemblies/PenguinConverters.Syntra.Logging.File.md)  
-Source: [Logging.File/LogProblemCounter.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/LogProblemCounter.cs#L10)
+Source: [Logging.File/LogProblemCounter.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/LogProblemCounter.cs#L10)
 
 Counts the warnings and errors logged through the factory it is added to, so a host can report at the end of a run that it finished with problems, whatever its exit code.
 
@@ -32,7 +32,7 @@ public long Errors { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Logging.File/LogProblemCounter.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/LogProblemCounter.cs#L29)
+Source: [Logging.File/LogProblemCounter.cs line 29](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/LogProblemCounter.cs#L29)
 
 <a id="warnings"></a>
 
@@ -46,7 +46,7 @@ public long Warnings { get; }
 
 **Type:** [long](https://learn.microsoft.com/dotnet/api/system.int64 "System.Int64")
 
-Source: [Logging.File/LogProblemCounter.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/LogProblemCounter.cs#L24)
+Source: [Logging.File/LogProblemCounter.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/LogProblemCounter.cs#L24)
 
 ## Methods
 
@@ -75,7 +75,7 @@ public ILogger CreateLogger(string categoryName)
 
 Implements: [`ILoggerProvider.CreateLogger`](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.iloggerprovider.createlogger)
 
-Source: [Logging.File/LogProblemCounter.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/LogProblemCounter.cs#L40)
+Source: [Logging.File/LogProblemCounter.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/LogProblemCounter.cs#L40)
 
 <a id="dispose"></a>
 
@@ -89,4 +89,4 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Logging.File/LogProblemCounter.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/LogProblemCounter.cs#L48)
+Source: [Logging.File/LogProblemCounter.cs line 48](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/LogProblemCounter.cs#L48)

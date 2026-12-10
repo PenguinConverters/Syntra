@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/Certificate.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L6)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L6)
 
 An X.509 certificate a host presented, as read out of the PEM a plugin printed.
 
@@ -50,7 +50,7 @@ public List<string>? CriticalExtensions { get; set; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L94)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L94)
 
 <a id="expired"></a>
 
@@ -64,7 +64,7 @@ public bool Expired { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L54)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L54)
 
 <a id="extendedkeyusage"></a>
 
@@ -78,7 +78,7 @@ public string? ExtendedKeyUsage { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L109)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L109)
 
 <a id="hasprivatekey"></a>
 
@@ -92,7 +92,7 @@ public bool HasPrivateKey { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L61)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 61](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L61)
 
 <a id="issuer"></a>
 
@@ -106,7 +106,7 @@ public string? Issuer { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L18)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L18)
 
 <a id="issuerfriendlyname"></a>
 
@@ -120,7 +120,7 @@ public string? IssuerFriendlyName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L28)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L28)
 
 <a id="keysize"></a>
 
@@ -134,7 +134,7 @@ public int? KeySize { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L89)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L89)
 
 <a id="keyusage"></a>
 
@@ -148,7 +148,7 @@ public string? KeyUsage { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 104](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L104)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 104](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L104)
 
 <a id="pem"></a>
 
@@ -162,7 +162,7 @@ public string? PEM { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L114)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 114](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L114)
 
 <a id="publickeyalgorithm"></a>
 
@@ -176,7 +176,7 @@ public string? PublicKeyAlgorithm { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L71)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 71](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L71)
 
 <a id="selfsigned"></a>
 
@@ -190,7 +190,7 @@ public bool SelfSigned { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L33)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L33)
 
 <a id="signaturealgorithm"></a>
 
@@ -204,7 +204,7 @@ public string? SignatureAlgorithm { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L66)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L66)
 
 <a id="subject"></a>
 
@@ -218,7 +218,7 @@ public string? Subject { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L13)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L13)
 
 <a id="subjectalternativenames"></a>
 
@@ -232,7 +232,7 @@ public string? SubjectAlternativeNames { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L99)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 99](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L99)
 
 <a id="subjectfriendlyname"></a>
 
@@ -246,7 +246,7 @@ public string? SubjectFriendlyName { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L23)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L23)
 
 <a id="thumbprintsha1"></a>
 
@@ -260,7 +260,7 @@ public string? ThumbprintSHA1 { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L83)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L83)
 
 <a id="thumbprintsha256"></a>
 
@@ -274,7 +274,7 @@ public string? ThumbprintSHA256 { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L76)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 76](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L76)
 
 <a id="validfrom"></a>
 
@@ -288,7 +288,7 @@ public string? ValidFrom { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L38)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 38](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L38)
 
 <a id="validuntil"></a>
 
@@ -302,7 +302,7 @@ public string? ValidUntil { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")?
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L43)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 43](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L43)
 
 <a id="validitydays"></a>
 
@@ -316,4 +316,4 @@ public int ValidityDays { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.Tenable/Nessus/Certificate.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/Certificate.cs#L49)
+Source: [Provider.Tenable/Nessus/Certificate.cs line 49](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/Certificate.cs#L49)

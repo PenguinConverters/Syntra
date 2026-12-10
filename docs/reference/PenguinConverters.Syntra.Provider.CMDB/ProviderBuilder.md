@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.CMDB](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.CMDB](../assemblies/PenguinConverters.Syntra.Provider.CMDB.md)  
-Source: [Provider.CMDB/ProviderBuilder.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/ProviderBuilder.cs#L12)
+Source: [Provider.CMDB/ProviderBuilder.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/ProviderBuilder.cs#L12)
 
 Builds a CMDB [`Provider`](Provider.md).
 
@@ -37,4 +37,4 @@ protected override Provider CreateProvider()
 
 Overrides: [`ProviderBuilder.CreateProvider`](../PenguinConverters.Syntra.Provider.RESTful/ProviderBuilder.md#createprovider)
 
-Source: [Provider.CMDB/ProviderBuilder.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/ProviderBuilder.cs#L17)
+Source: [Provider.CMDB/ProviderBuilder.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/ProviderBuilder.cs#L17)

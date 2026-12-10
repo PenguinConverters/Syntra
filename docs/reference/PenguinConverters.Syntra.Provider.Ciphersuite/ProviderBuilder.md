@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Ciphersuite](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Ciphersuite](../assemblies/PenguinConverters.Syntra.Provider.Ciphersuite.md)  
-Source: [Provider.Ciphersuite/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/ProviderBuilder.cs#L6)
+Source: [Provider.Ciphersuite/ProviderBuilder.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/ProviderBuilder.cs#L6)
 
 Builds a cipher suite [`Provider`](Provider.md).
 
@@ -33,4 +33,4 @@ protected override Provider CreateProvider()
 
 Overrides: [`ProviderBuilder.CreateProvider`](../PenguinConverters.Syntra.Provider.RESTful/ProviderBuilder.md#createprovider)
 
-Source: [Provider.Ciphersuite/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Ciphersuite/ProviderBuilder.cs#L11)
+Source: [Provider.Ciphersuite/ProviderBuilder.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Ciphersuite/ProviderBuilder.cs#L11)

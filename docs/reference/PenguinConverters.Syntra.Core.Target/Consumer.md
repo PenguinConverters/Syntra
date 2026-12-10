@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Target](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Target/Consumer.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L13)
+Source: [Core/Target/Consumer.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L13)
 
 Abstract base implementation of [`IConsumer`](IConsumer.md) providing common functionality for configuration deserialization, logging, and credential disclosure.
 
@@ -37,7 +37,7 @@ protected Decryptor? Decryptor { get; private set; }
 
 **Type:** [Decryptor](../PenguinConverters.Keyra/Decryptor.md "PenguinConverters.Keyra.Decryptor")?
 
-Source: [Core/Target/Consumer.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L31)
+Source: [Core/Target/Consumer.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L31)
 
 <a id="deserializer"></a>
 
@@ -51,7 +51,7 @@ protected Func<byte[], Type, object>? Deserializer { get; private set; }
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[], [Type](https://learn.microsoft.com/dotnet/api/system.type "System.Type"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")&gt;?
 
-Source: [Core/Target/Consumer.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L25)
+Source: [Core/Target/Consumer.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L25)
 
 <a id="haderrors"></a>
 
@@ -67,7 +67,7 @@ public virtual bool HadErrors { get; protected set; }
 
 Implements: [`IConsumer.HadErrors`](IConsumer.md#haderrors)
 
-Source: [Core/Target/Consumer.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L44)
+Source: [Core/Target/Consumer.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L44)
 
 <a id="logger"></a>
 
@@ -81,7 +81,7 @@ protected ILogger Logger { get; private set; }
 
 **Type:** [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger")
 
-Source: [Core/Target/Consumer.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L20)
+Source: [Core/Target/Consumer.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L20)
 
 <a id="rawconfiguration"></a>
 
@@ -95,7 +95,7 @@ protected byte[]? RawConfiguration { get; set; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]?
 
-Source: [Core/Target/Consumer.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L36)
+Source: [Core/Target/Consumer.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L36)
 
 <a id="rawmetadata"></a>
 
@@ -109,7 +109,7 @@ protected byte[]? RawMetadata { get; set; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]?
 
-Source: [Core/Target/Consumer.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L41)
+Source: [Core/Target/Consumer.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L41)
 
 ## Methods
 
@@ -144,7 +144,7 @@ protected T? DeserializeConfiguration<T>() where T : class
 
 **Returns:** T? - The deserialized configuration, or the default value if no configuration or deserializer is set.
 
-Source: [Core/Target/Consumer.cs line 138](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L138)
+Source: [Core/Target/Consumer.cs line 138](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L138)
 
 <a id="deserializemetadata-1"></a>
 
@@ -164,7 +164,7 @@ protected T? DeserializeMetadata<T>() where T : class
 
 **Returns:** T? - The deserialized metadata, or the default value if no metadata or deserializer is set.
 
-Source: [Core/Target/Consumer.cs line 151](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L151)
+Source: [Core/Target/Consumer.cs line 151](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L151)
 
 <a id="finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -187,7 +187,7 @@ public abstract Task FinalizeAsync(IProvider provider, CancellationToken cancell
 
 Implements: [`IConsumer.FinalizeAsync`](IConsumer.md#finalizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Core/Target/Consumer.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L54)
+Source: [Core/Target/Consumer.cs line 54](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L54)
 
 <a id="setconfiguration-system-byte"></a>
 
@@ -205,7 +205,7 @@ public void SetConfiguration(byte[] configuration)
 |---|---|---|
 | `configuration` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] | The configuration bytes. |
 
-Source: [Core/Target/Consumer.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L119)
+Source: [Core/Target/Consumer.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L119)
 
 <a id="setdecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -223,7 +223,7 @@ public void SetDecryptor(Decryptor decryptor)
 |---|---|---|
 | `decryptor` | [Decryptor](../PenguinConverters.Keyra/Decryptor.md "PenguinConverters.Keyra.Decryptor") | The decryptor holding the vault key. |
 
-Source: [Core/Target/Consumer.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L78)
+Source: [Core/Target/Consumer.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L78)
 
 <a id="setdeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -241,7 +241,7 @@ public void SetDeserializer(Func<byte[], Type, object> deserializer)
 |---|---|---|
 | `deserializer` | [Func](https://learn.microsoft.com/dotnet/api/system.func-3 "System.Func<T1, T2, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[], [Type](https://learn.microsoft.com/dotnet/api/system.type "System.Type"), [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")&gt; | The deserializer function. |
 
-Source: [Core/Target/Consumer.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L69)
+Source: [Core/Target/Consumer.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L69)
 
 <a id="setlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -259,7 +259,7 @@ public void SetLogger(ILogger logger)
 |---|---|---|
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger") | The logger to use. |
 
-Source: [Core/Target/Consumer.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L60)
+Source: [Core/Target/Consumer.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L60)
 
 <a id="setmetadata-system-byte"></a>
 
@@ -277,7 +277,7 @@ public void SetMetadata(byte[]? metadata)
 |---|---|---|
 | `metadata` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[]? | The metadata bytes. |
 
-Source: [Core/Target/Consumer.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L128)
+Source: [Core/Target/Consumer.cs line 128](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L128)
 
 <a id="synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken"></a>
 
@@ -300,7 +300,7 @@ public abstract Task SynchronizeAsync(IProvider provider, CancellationToken canc
 
 Implements: [`IConsumer.SynchronizeAsync`](IConsumer.md#synchronizeasync-penguinconverters-syntra-core-source-iprovider-system-threading-cancellationtoken)
 
-Source: [Core/Target/Consumer.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L51)
+Source: [Core/Target/Consumer.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L51)
 
 <a id="trydisclose-penguinconverters-keyra-settings-secret-system-char"></a>
 
@@ -321,4 +321,4 @@ protected bool TryDisclose(Secret? secret, out char[] plaintext)
 
 **Returns:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean") - `true` if the value was disclosed; otherwise, `false`.
 
-Source: [Core/Target/Consumer.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Target/Consumer.cs#L92)
+Source: [Core/Target/Consumer.cs line 92](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Target/Consumer.cs#L92)

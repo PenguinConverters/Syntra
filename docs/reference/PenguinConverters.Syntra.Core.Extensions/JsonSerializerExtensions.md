@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Extensions](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Extensions/JsonSerializerExtensions.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/JsonSerializerExtensions.cs#L10)
+Source: [Core/Extensions/JsonSerializerExtensions.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/JsonSerializerExtensions.cs#L10)
 
 Provides reusable [`JsonSerializerOptions`](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions) and helper methods for consistent JSON serialization across the Syntra framework.
 
@@ -40,7 +40,7 @@ public static object? Deserialize(byte[] data, Type type)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - The deserialized object, or `null` if deserialization fails.
 
-Source: [Core/Extensions/JsonSerializerExtensions.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/JsonSerializerExtensions.cs#L45)
+Source: [Core/Extensions/JsonSerializerExtensions.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/JsonSerializerExtensions.cs#L45)
 
 <a id="deserialize-1-system-byte"></a>
 
@@ -66,7 +66,7 @@ public static T? Deserialize<T>(byte[] data)
 
 **Returns:** T? - The deserialized object, or `null` if deserialization fails.
 
-Source: [Core/Extensions/JsonSerializerExtensions.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/JsonSerializerExtensions.cs#L34)
+Source: [Core/Extensions/JsonSerializerExtensions.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/JsonSerializerExtensions.cs#L34)
 
 <a id="getdefaultoptions"></a>
 
@@ -80,7 +80,7 @@ public static JsonSerializerOptions GetDefaultOptions()
 
 **Returns:** [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions "System.Text.Json.JsonSerializerOptions") - The default options instance.
 
-Source: [Core/Extensions/JsonSerializerExtensions.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/JsonSerializerExtensions.cs#L26)
+Source: [Core/Extensions/JsonSerializerExtensions.cs line 26](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/JsonSerializerExtensions.cs#L26)
 
 <a id="serialize-1-0"></a>
 
@@ -106,4 +106,4 @@ public static byte[] Serialize<T>(T value)
 
 **Returns:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[] - The serialized UTF-8 JSON bytes.
 
-Source: [Core/Extensions/JsonSerializerExtensions.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Extensions/JsonSerializerExtensions.cs#L56)
+Source: [Core/Extensions/JsonSerializerExtensions.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Extensions/JsonSerializerExtensions.cs#L56)

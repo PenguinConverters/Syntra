@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tufin](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tufin](../assemblies/PenguinConverters.Syntra.Provider.Tufin.md)  
-Source: [Provider.Tufin/Provider.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/Provider.cs#L12)
+Source: [Provider.Tufin/Provider.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/Provider.cs#L12)
 
 Tufin source provider, reading devices, policies and rules from a Tufin appliance.
 
@@ -37,4 +37,4 @@ protected override Configuration? ReadConfiguration()
 
 Overrides: [`Provider.ReadConfiguration`](../PenguinConverters.Syntra.Provider.RESTful/Provider.md#readconfiguration)
 
-Source: [Provider.Tufin/Provider.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tufin/Provider.cs#L17)
+Source: [Provider.Tufin/Provider.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tufin/Provider.cs#L17)

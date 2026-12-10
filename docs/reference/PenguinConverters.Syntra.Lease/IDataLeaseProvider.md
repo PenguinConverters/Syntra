@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Lease](README.md)  
 Assembly: [PenguinConverters.Syntra.Lease](../assemblies/PenguinConverters.Syntra.Lease.md)  
-Source: [Lease/IDataLeaseProvider.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLeaseProvider.cs#L6)
+Source: [Lease/IDataLeaseProvider.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLeaseProvider.cs#L6)
 
 Hands out exclusive holds on the data of synchronizations.
 
@@ -37,7 +37,7 @@ string Describe(DataKey key)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The location of the data.
 
-Source: [Lease/IDataLeaseProvider.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLeaseProvider.cs#L23)
+Source: [Lease/IDataLeaseProvider.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLeaseProvider.cs#L23)
 
 <a id="tryacquireasync-penguinconverters-syntra-lease-datakey-system-threading-cancellationtoken"></a>
 
@@ -58,4 +58,4 @@ Task<IDataLease?> TryAcquireAsync(DataKey key, CancellationToken cancellationTok
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[IDataLease](IDataLease.md "PenguinConverters.Syntra.Lease.IDataLease")?&gt; - The lease, or `null` when another run holds the data.
 
-Source: [Lease/IDataLeaseProvider.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Lease/IDataLeaseProvider.cs#L16)
+Source: [Lease/IDataLeaseProvider.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Lease/IDataLeaseProvider.cs#L16)

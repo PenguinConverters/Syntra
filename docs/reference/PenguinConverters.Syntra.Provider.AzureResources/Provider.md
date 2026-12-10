@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.AzureResources](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.AzureResources](../assemblies/PenguinConverters.Syntra.Provider.AzureResources.md)  
-Source: [Provider.AzureResources/Provider.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Provider.cs#L12)
+Source: [Provider.AzureResources/Provider.cs line 12](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Provider.cs#L12)
 
 Azure Resources source provider, reading management groups, subscriptions, resource groups, resources and whatever else Azure Resource Manager lists below them.
 
@@ -37,4 +37,4 @@ protected override Configuration? ReadConfiguration()
 
 Overrides: [`Provider.ReadConfiguration`](../PenguinConverters.Syntra.Provider.RESTful/Provider.md#readconfiguration)
 
-Source: [Provider.AzureResources/Provider.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Provider.cs#L17)
+Source: [Provider.AzureResources/Provider.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Provider.cs#L17)

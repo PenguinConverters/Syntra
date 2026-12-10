@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.RESTful.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.RESTful](../assemblies/PenguinConverters.Syntra.Provider.RESTful.md)  
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L13)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 13](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L13)
 
 Credentials and the protocol they are presented with.
 
@@ -38,7 +38,7 @@ public const string DefaultHeaderName = "Authorization"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L20)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L20)
 
 <a id="defaultscheme"></a>
 
@@ -52,7 +52,7 @@ public const string DefaultScheme = "Bearer"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L25)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L25)
 
 <a id="defaulttokenexpirymarginseconds"></a>
 
@@ -66,7 +66,7 @@ public const int DefaultTokenExpiryMarginSeconds = 60
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L42)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L42)
 
 <a id="defaulttokenlifetimeseconds"></a>
 
@@ -80,7 +80,7 @@ public const int DefaultTokenLifetimeSeconds = 3000
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L36)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L36)
 
 <a id="defaultvalueformat"></a>
 
@@ -94,7 +94,7 @@ public const string DefaultValueFormat = "{0}"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L31)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L31)
 
 ## Properties
 
@@ -138,7 +138,7 @@ public Secret? ClientId { get; set; }
 
 { Value: "00000000-0000-0000-0000-000000000000", Protected: false }
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L72)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 72](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L72)
 
 <a id="clientsecret"></a>
 
@@ -156,7 +156,7 @@ public Secret? ClientSecret { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L78)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 78](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L78)
 
 <a id="expiresinpath"></a>
 
@@ -174,7 +174,7 @@ public string? ExpiresInPath { get; set; }
 
 expires\_in
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 169](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L169)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 169](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L169)
 
 <a id="headername"></a>
 
@@ -192,7 +192,7 @@ public string HeaderName { get; set; }
 
 X-API-Key
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L101)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L101)
 
 <a id="key"></a>
 
@@ -210,7 +210,7 @@ public Secret? Key { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L86)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L86)
 
 <a id="logoutendpoint"></a>
 
@@ -228,7 +228,7 @@ public string? LogoutEndPoint { get; set; }
 
 api/v1/logout
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L141)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 141](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L141)
 
 <a id="mode"></a>
 
@@ -246,7 +246,7 @@ public AuthenticationMode Mode { get; set; }
 
 ClientCredentials
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L52)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L52)
 
 <a id="parametername"></a>
 
@@ -264,7 +264,7 @@ public string? ParameterName { get; set; }
 
 api\_key
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L109)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 109](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L109)
 
 <a id="password"></a>
 
@@ -282,7 +282,7 @@ public Secret? Password { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L66)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 66](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L66)
 
 <a id="passwordfield"></a>
 
@@ -300,7 +300,7 @@ public string PasswordField { get; set; }
 
 secret
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 190](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L190)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 190](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L190)
 
 <a id="requestfields"></a>
 
@@ -318,7 +318,7 @@ public SortedList<string, string>? RequestFields { get; set; }
 
 { audience: "https://api.contoso.com", grant\_type: client\_credentials }
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 197](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L197)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 197](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L197)
 
 <a id="requestformat"></a>
 
@@ -336,7 +336,7 @@ public TokenRequestFormat RequestFormat { get; set; }
 
 Json
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L148)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 148](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L148)
 
 <a id="scheme"></a>
 
@@ -354,7 +354,7 @@ public string Scheme { get; set; }
 
 AR-JWT
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L117)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L117)
 
 <a id="scope"></a>
 
@@ -372,7 +372,7 @@ public string? Scope { get; set; }
 
 https://api.contoso.com/.default
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 154](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L154)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 154](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L154)
 
 <a id="secondarykey"></a>
 
@@ -390,7 +390,7 @@ public Secret? SecondaryKey { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L94)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 94](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L94)
 
 <a id="tokenendpoint"></a>
 
@@ -408,7 +408,7 @@ public string? TokenEndPoint { get; set; }
 
 https://login.contoso.com/oauth2/token
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L133)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 133](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L133)
 
 <a id="tokenlifetimeseconds"></a>
 
@@ -426,7 +426,7 @@ public int TokenLifetimeSeconds { get; set; }
 
 3600
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 176](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L176)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 176](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L176)
 
 <a id="tokenpath"></a>
 
@@ -444,7 +444,7 @@ public string? TokenPath { get; set; }
 
 access\_token
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 162](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L162)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 162](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L162)
 
 <a id="username"></a>
 
@@ -462,7 +462,7 @@ public Secret? Username { get; set; }
 
 { Value: "svc-syntra", Protected: false }
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L59)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L59)
 
 <a id="usernamefield"></a>
 
@@ -480,7 +480,7 @@ public string UsernameField { get; set; }
 
 login
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 183](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L183)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 183](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L183)
 
 <a id="valueformat"></a>
 
@@ -498,4 +498,4 @@ public string ValueFormat { get; set; }
 
 "accesskey={0};secretkey={1};"
 
-Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 125](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.RESTful/Source/AuthenticationSettings.cs#L125)
+Source: [Provider.RESTful/Source/AuthenticationSettings.cs line 125](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.RESTful/Source/AuthenticationSettings.cs#L125)

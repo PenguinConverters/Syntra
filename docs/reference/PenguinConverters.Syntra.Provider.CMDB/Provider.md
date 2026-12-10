@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.CMDB](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.CMDB](../assemblies/PenguinConverters.Syntra.Provider.CMDB.md)  
-Source: [Provider.CMDB/Provider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Provider.cs#L15)
+Source: [Provider.CMDB/Provider.cs line 15](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Provider.cs#L15)
 
 CMDB source provider, reading records from the CMDB REST API.
 
@@ -33,7 +33,7 @@ Initializes a new instance of the [`Provider`](Provider.md) class.
 public Provider()
 ```
 
-Source: [Provider.CMDB/Provider.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Provider.cs#L31)
+Source: [Provider.CMDB/Provider.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Provider.cs#L31)
 
 ## Fields
 
@@ -53,7 +53,7 @@ public const string TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.CMDB/Provider.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Provider.cs#L22)
+Source: [Provider.CMDB/Provider.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Provider.cs#L22)
 
 ## Methods
 
@@ -75,4 +75,4 @@ protected override Configuration? ReadConfiguration()
 
 Overrides: [`Provider.ReadConfiguration`](../PenguinConverters.Syntra.Provider.RESTful/Provider.md#readconfiguration)
 
-Source: [Provider.CMDB/Provider.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.CMDB/Provider.cs#L44)
+Source: [Provider.CMDB/Provider.cs line 44](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.CMDB/Provider.cs#L44)

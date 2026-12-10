@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/ILdapClient.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/ILdapClient.cs#L10)
+Source: [ActiveDirectory/Ldap/ILdapClient.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/ILdapClient.cs#L10)
 
 One authenticated session with a directory server, independent of the LDAP client library that carries it. Every failure of a directory operation surfaces as a [`DirectoryRequestException`](DirectoryRequestException.md).
 
@@ -43,7 +43,7 @@ Task AddAsync(string distinguishedName, IReadOnlyList<AttributeChange> attribute
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the entry exists.
 
-Source: [ActiveDirectory/Ldap/ILdapClient.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/ILdapClient.cs#L42)
+Source: [ActiveDirectory/Ldap/ILdapClient.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/ILdapClient.cs#L42)
 
 <a id="connectasync-penguinconverters-syntra-activedirectory-ldap-ldapclientsettings-system-net-networkcredential-system-threading-cancellationtoken"></a>
 
@@ -65,7 +65,7 @@ Task ConnectAsync(LdapClientSettings settings, NetworkCredential? credential, Ca
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the session is bound.
 
-Source: [ActiveDirectory/Ldap/ILdapClient.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/ILdapClient.cs#L24)
+Source: [ActiveDirectory/Ldap/ILdapClient.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/ILdapClient.cs#L24)
 
 <a id="deleteasync-system-string-system-threading-cancellationtoken"></a>
 
@@ -86,7 +86,7 @@ Task DeleteAsync(string distinguishedName, CancellationToken cancellationToken)
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the entry is deleted.
 
-Source: [ActiveDirectory/Ldap/ILdapClient.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/ILdapClient.cs#L59)
+Source: [ActiveDirectory/Ldap/ILdapClient.cs line 59](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/ILdapClient.cs#L59)
 
 <a id="modifyasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken"></a>
 
@@ -108,7 +108,7 @@ Task ModifyAsync(string distinguishedName, IReadOnlyList<AttributeChange> change
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task "System.Threading.Tasks.Task") - A task that completes when the changes are applied.
 
-Source: [ActiveDirectory/Ldap/ILdapClient.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/ILdapClient.cs#L51)
+Source: [ActiveDirectory/Ldap/ILdapClient.cs line 51](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/ILdapClient.cs#L51)
 
 <a id="searchasync-penguinconverters-syntra-activedirectory-ldap-searchquery-system-byte-system-threading-cancellationtoken"></a>
 
@@ -130,4 +130,4 @@ Task<SearchPage> SearchAsync(SearchQuery query, byte[]? cookie, CancellationToke
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[SearchPage](SearchPage.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.SearchPage")&gt; - The entries of the page and the cookie that continues the search.
 
-Source: [ActiveDirectory/Ldap/ILdapClient.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/ILdapClient.cs#L33)
+Source: [ActiveDirectory/Ldap/ILdapClient.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/ILdapClient.cs#L33)

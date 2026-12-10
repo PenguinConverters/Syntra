@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Security/PublisherVerifier.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerifier.cs#L20)
+Source: [Core/Security/PublisherVerifier.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerifier.cs#L20)
 
 Establishes who produced a file from its Authenticode signature.
 
@@ -43,7 +43,7 @@ public static string? GetPublisher(string? path)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")? - The common name of the signing certificate, or `null` when there is none.
 
-Source: [Core/Security/PublisherVerifier.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerifier.cs#L119)
+Source: [Core/Security/PublisherVerifier.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerifier.cs#L119)
 
 <a id="verify-system-string-system-string"></a>
 
@@ -64,4 +64,4 @@ public static PublisherVerification Verify(string path, string? expectedSubject)
 
 **Returns:** [PublisherVerification](PublisherVerification.md "PenguinConverters.Syntra.Core.Security.PublisherVerification") - What was established.
 
-Source: [Core/Security/PublisherVerifier.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Security/PublisherVerifier.cs#L97)
+Source: [Core/Security/PublisherVerifier.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Security/PublisherVerifier.cs#L97)

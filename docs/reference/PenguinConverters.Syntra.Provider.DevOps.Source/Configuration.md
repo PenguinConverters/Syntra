@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.DevOps.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.DevOps](../assemblies/PenguinConverters.Syntra.Provider.DevOps.md)  
-Source: [Provider.DevOps/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/Source/Configuration.cs#L10)
+Source: [Provider.DevOps/Source/Configuration.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/Source/Configuration.cs#L10)
 
 Configuration settings for the Azure DevOps source provider. Defines Azure DevOps REST API connection parameters.
 
@@ -36,7 +36,7 @@ public string? Organization { get; set; }
 
 contoso
 
-Source: [Provider.DevOps/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/Source/Configuration.cs#L18)
+Source: [Provider.DevOps/Source/Configuration.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/Source/Configuration.cs#L18)
 
 <a id="pat"></a>
 
@@ -54,7 +54,7 @@ public Secret? PAT { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.DevOps/Source/Configuration.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/Source/Configuration.cs#L31)
+Source: [Provider.DevOps/Source/Configuration.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/Source/Configuration.cs#L31)
 
 <a id="project"></a>
 
@@ -72,4 +72,4 @@ public string? Project { get; set; }
 
 Identity
 
-Source: [Provider.DevOps/Source/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.DevOps/Source/Configuration.cs#L24)
+Source: [Provider.DevOps/Source/Configuration.cs line 24](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.DevOps/Source/Configuration.cs#L24)

@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Types](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Types/QuickDictionary.cs line 777](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L777)
+Source: [Core/Types/QuickDictionary.cs line 777](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L777)
 
 Enumerates the values of a [`QuickDictionary`](QuickDictionary.md) in insertion order.
 
@@ -32,7 +32,7 @@ public object? Current { get; }
 
 Implements: [`IEnumerator<object>.Current`](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerator-1.current), [`IEnumerator.Current`](https://learn.microsoft.com/dotnet/api/system.collections.ienumerator.current)
 
-Source: [Core/Types/QuickDictionary.cs line 793](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L793)
+Source: [Core/Types/QuickDictionary.cs line 793](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L793)
 
 ## Methods
 
@@ -53,7 +53,7 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [Core/Types/QuickDictionary.cs line 820](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L820)
+Source: [Core/Types/QuickDictionary.cs line 820](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L820)
 
 <a id="movenext"></a>
 
@@ -69,4 +69,4 @@ public bool MoveNext()
 
 Implements: [`IEnumerator.MoveNext`](https://learn.microsoft.com/dotnet/api/system.collections.ienumerator.movenext)
 
-Source: [Core/Types/QuickDictionary.cs line 797](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L797)
+Source: [Core/Types/QuickDictionary.cs line 797](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L797)

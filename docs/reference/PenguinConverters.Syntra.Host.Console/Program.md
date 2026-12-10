@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Host.Console](README.md)  
 Assembly: [CMDSYNTRA](../assemblies/CMDSYNTRA.md)  
-Source: [Host.Console/Program.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Console/Program.cs#L11)
+Source: [Host.Console/Program.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Console/Program.cs#L11)
 
 Entry point for the Syntra console host application.
 
@@ -36,4 +36,4 @@ public static Task<int> Main(string[] args)
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")&gt; - Exit code: 0 for success, 1 for failure.
 
-Source: [Host.Console/Program.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Host.Console/Program.cs#L47)
+Source: [Host.Console/Program.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Host.Console/Program.cs#L47)

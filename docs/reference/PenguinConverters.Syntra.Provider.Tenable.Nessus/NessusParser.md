@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L21)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L21)
 
 Expands one row of a Nessus export into the observations its plugin output describes.
 
@@ -42,7 +42,7 @@ public const string PluginCertificate = "SSL Certificate Information"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L55)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L55)
 
 <a id="pluginciphersuites"></a>
 
@@ -56,7 +56,7 @@ public const string PluginCipherSuites = "SSL Cipher Suites Supported"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L60)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L60)
 
 <a id="plugininternetkeyexchangeversion1"></a>
 
@@ -70,7 +70,7 @@ public const string PluginInternetKeyExchangeVersion1 = "IPSEC Internet Key Exch
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L28)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L28)
 
 <a id="plugininternetkeyexchangeversion2"></a>
 
@@ -84,7 +84,7 @@ public const string PluginInternetKeyExchangeVersion2 = "IPSEC Internet Key Exch
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L34)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 34](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L34)
 
 <a id="pluginkerberos"></a>
 
@@ -98,7 +98,7 @@ public const string PluginKerberos = "Kerberos Information Disclosure"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L40)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L40)
 
 <a id="pluginsecureshellalgorithms"></a>
 
@@ -112,7 +112,7 @@ public const string PluginSecureShellAlgorithms = "SSH Algorithms and Languages 
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L50)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 50](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L50)
 
 <a id="pluginsecureshellversions"></a>
 
@@ -126,7 +126,7 @@ public const string PluginSecureShellVersions = "SSH Protocol Versions Supported
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L45)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L45)
 
 ## Methods
 
@@ -154,7 +154,7 @@ public static IEnumerable<QuickDictionary> Expand(QuickDictionary row, ILogger? 
 
 **Returns:** [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1 "System.Collections.Generic.IEnumerable<T>")&lt;[QuickDictionary](../PenguinConverters.Syntra.Core.Types/QuickDictionary.md "PenguinConverters.Syntra.Core.Types.QuickDictionary")&gt; - One property bag per observation.
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L82)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 82](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L82)
 
 <a id="parse-penguinconverters-syntra-provider-tenable-nessus-nessusplugin-microsoft-extensions-logging-ilogger"></a>
 
@@ -175,4 +175,4 @@ public static IEnumerable<NessusRecord> Parse(NessusPlugin plugin, ILogger? logg
 
 **Returns:** [IEnumerable](https://learn.microsoft.com/dotnet/api/system.collections.generic.ienumerable-1 "System.Collections.Generic.IEnumerable<T>")&lt;[NessusRecord](NessusRecord.md "PenguinConverters.Syntra.Provider.Tenable.Nessus.NessusRecord")&gt; - The records.
 
-Source: [Provider.Tenable/Nessus/NessusParser.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/NessusParser.cs#L98)
+Source: [Provider.Tenable/Nessus/NessusParser.cs line 98](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/NessusParser.cs#L98)

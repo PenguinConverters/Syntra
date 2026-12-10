@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Execution](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Execution/ISqlConnectionFactory.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/ISqlConnectionFactory.cs#L10)
+Source: [Api/Execution/ISqlConnectionFactory.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/ISqlConnectionFactory.cs#L10)
 
 Opens the database session a request runs on. The session belongs to the caller: what the caller may read or execute is decided by the database, not by the API.
 
@@ -44,4 +44,4 @@ Task<SqlConnection> OpenAsync(ClaimsPrincipal caller, bool readOnly, Cancellatio
 |---|---|
 | [ApiException](../PenguinConverters.Syntra.Api/ApiException.md "PenguinConverters.Syntra.Api.ApiException") | The caller cannot be carried into the database. |
 
-Source: [Api/Execution/ISqlConnectionFactory.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Execution/ISqlConnectionFactory.cs#L22)
+Source: [Api/Execution/ISqlConnectionFactory.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Execution/ISqlConnectionFactory.cs#L22)

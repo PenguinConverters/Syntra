@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Api.Endpoints](README.md)  
 Assembly: [PenguinConverters.Syntra.Api](../assemblies/PenguinConverters.Syntra.Api.md)  
-Source: [Api/Endpoints/ApiExceptionHandler.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ApiExceptionHandler.cs#L10)
+Source: [Api/Endpoints/ApiExceptionHandler.cs line 10](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ApiExceptionHandler.cs#L10)
 
 Answers an exception that was raised outside the work of an address - while the caller is authenticated, or in any other part of the request before or after it - in the same format, and with the same logging, as a failure of the work itself.
 
@@ -35,7 +35,7 @@ public ApiExceptionHandler(ILogger<ApiExceptionHandler> logger)
 |---|---|---|
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger-1 "Microsoft.Extensions.Logging.ILogger<TCategoryName>")&lt;[ApiExceptionHandler](ApiExceptionHandler.md "PenguinConverters.Syntra.Api.Endpoints.ApiExceptionHandler")&gt; | The logger. |
 
-Source: [Api/Endpoints/ApiExceptionHandler.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ApiExceptionHandler.cs#L27)
+Source: [Api/Endpoints/ApiExceptionHandler.cs line 27](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ApiExceptionHandler.cs#L27)
 
 ## Methods
 
@@ -65,4 +65,4 @@ public ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception excepti
 
 Implements: [`IExceptionHandler.TryHandleAsync`](https://learn.microsoft.com/dotnet/api/microsoft.aspnetcore.diagnostics.iexceptionhandler.tryhandleasync)
 
-Source: [Api/Endpoints/ApiExceptionHandler.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Api/Endpoints/ApiExceptionHandler.cs#L37)
+Source: [Api/Endpoints/ApiExceptionHandler.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Api/Endpoints/ApiExceptionHandler.cs#L37)

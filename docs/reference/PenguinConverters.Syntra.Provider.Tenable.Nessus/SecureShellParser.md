@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.Tenable.Nessus](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.Tenable](../assemblies/PenguinConverters.Syntra.Provider.Tenable.md)  
-Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellParser.cs#L9)
+Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellParser.cs#L9)
 
 Reads the SSH plugin outputs: the protocol versions a host answers on, and the algorithms it offers in each negotiation category.
 
@@ -31,7 +31,7 @@ public const string AlgorithmSectionMarker = "The server supports the following 
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellParser.cs#L16)
+Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 16](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellParser.cs#L16)
 
 <a id="protocol"></a>
 
@@ -45,7 +45,7 @@ public const string Protocol = "TCP"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellParser.cs#L21)
+Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellParser.cs#L21)
 
 ## Methods
 
@@ -78,7 +78,7 @@ public static string Clean(string? name)
 
 A vendor extension is advertised with an `@domain` suffix and an encrypt-then-MAC variant with a trailing `-etm`. Neither changes which primitive is in use, so a policy written against the primitive matches however the server advertised it.
 
-Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 147](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellParser.cs#L147)
+Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 147](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellParser.cs#L147)
 
 <a id="gettypegroup-system-string"></a>
 
@@ -98,7 +98,7 @@ public static string GetTypeGroup(string? type)
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The category.
 
-Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellParser.cs#L119)
+Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 119](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellParser.cs#L119)
 
 <a id="parsealgorithms-system-string-penguinconverters-syntra-provider-tenable-nessus-nessusplugin"></a>
 
@@ -119,7 +119,7 @@ public static List<SecureShellAlgorithm> ParseAlgorithms(string? output, NessusP
 
 **Returns:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[SecureShellAlgorithm](SecureShellAlgorithm.md "PenguinConverters.Syntra.Provider.Tenable.Nessus.SecureShellAlgorithm")&gt; - One record per algorithm per category.
 
-Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellParser.cs#L63)
+Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellParser.cs#L63)
 
 <a id="parseversions-system-string-penguinconverters-syntra-provider-tenable-nessus-nessusplugin"></a>
 
@@ -140,4 +140,4 @@ public static List<SecureShellVersion> ParseVersions(string? output, NessusPlugi
 
 **Returns:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[SecureShellVersion](SecureShellVersion.md "PenguinConverters.Syntra.Provider.Tenable.Nessus.SecureShellVersion")&gt; - One record per version.
 
-Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.Tenable/Nessus/SecureShellParser.cs#L33)
+Source: [Provider.Tenable/Nessus/SecureShellParser.cs line 33](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.Tenable/Nessus/SecureShellParser.cs#L33)

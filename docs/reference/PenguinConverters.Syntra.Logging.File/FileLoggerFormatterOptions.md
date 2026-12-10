@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Logging.File](README.md)  
 Assembly: [PenguinConverters.Syntra.Logging.File](../assemblies/PenguinConverters.Syntra.Logging.File.md)  
-Source: [Logging.File/FileLoggerOptions.cs line 152](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L152)
+Source: [Logging.File/FileLoggerOptions.cs line 152](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L152)
 
 Options of the JSON formatter.
 
@@ -30,4 +30,4 @@ public JsonSerializerOptions JsonSerializerOptions { get; set; }
 
 **Type:** [JsonSerializerOptions](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions "System.Text.Json.JsonSerializerOptions")
 
-Source: [Logging.File/FileLoggerOptions.cs line 159](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Logging.File/FileLoggerOptions.cs#L159)
+Source: [Logging.File/FileLoggerOptions.cs line 159](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Logging.File/FileLoggerOptions.cs#L159)

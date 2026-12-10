@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L17)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L17)
 
 One entry of the discretionary access control list of an Active Directory object.
 
@@ -40,7 +40,7 @@ public AccessControlEntry(AccessControlType Type, DirectoryRights Rights, string
 | `InheritedObjectType` | [Guid](https://learn.microsoft.com/dotnet/api/system.guid "System.Guid") | The class of the objects below that inherit the entry; [`Guid.Empty`](https://learn.microsoft.com/dotnet/api/system.guid.empty) for every class. |
 | `Flags` | [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte") | The ACE flags: inheritance and whether the entry was inherited. |
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L17)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 17](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L17)
 
 ## Fields
 
@@ -63,7 +63,7 @@ public const byte ContainerInheritFlag = 2
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L30)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 30](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L30)
 
 <a id="inheritonlyflag"></a>
 
@@ -77,7 +77,7 @@ public const byte InheritOnlyFlag = 8
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L40)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 40](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L40)
 
 <a id="inheritedflag"></a>
 
@@ -91,7 +91,7 @@ public const byte InheritedFlag = 16
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L45)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 45](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L45)
 
 <a id="nopropagateinheritflag"></a>
 
@@ -105,7 +105,7 @@ public const byte NoPropagateInheritFlag = 4
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L35)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 35](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L35)
 
 ## Properties
 
@@ -132,7 +132,7 @@ public byte Flags { get; init; }
 
 **Type:** [byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L23)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 23](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L23)
 
 <a id="inheritance"></a>
 
@@ -146,7 +146,7 @@ public SecurityInheritance Inheritance { get; }
 
 **Type:** [SecurityInheritance](SecurityInheritance.md "PenguinConverters.Syntra.ActiveDirectory.Security.SecurityInheritance")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L60)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L60)
 
 <a id="inheritedobjecttype"></a>
 
@@ -160,7 +160,7 @@ public Guid InheritedObjectType { get; init; }
 
 **Type:** [Guid](https://learn.microsoft.com/dotnet/api/system.guid "System.Guid")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L22)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 22](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L22)
 
 <a id="isinherited"></a>
 
@@ -174,7 +174,7 @@ public bool IsInherited { get; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L55)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 55](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L55)
 
 <a id="objecttype"></a>
 
@@ -188,7 +188,7 @@ public Guid ObjectType { get; init; }
 
 **Type:** [Guid](https://learn.microsoft.com/dotnet/api/system.guid "System.Guid")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L21)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 21](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L21)
 
 <a id="rights"></a>
 
@@ -202,7 +202,7 @@ public DirectoryRights Rights { get; init; }
 
 **Type:** [DirectoryRights](DirectoryRights.md "PenguinConverters.Syntra.ActiveDirectory.Security.DirectoryRights")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L19)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L19)
 
 <a id="trusteesid"></a>
 
@@ -216,7 +216,7 @@ public string TrusteeSid { get; init; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L20)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L20)
 
 <a id="type"></a>
 
@@ -230,4 +230,4 @@ public AccessControlType Type { get; init; }
 
 **Type:** [AccessControlType](AccessControlType.md "PenguinConverters.Syntra.ActiveDirectory.Security.AccessControlType")
 
-Source: [ActiveDirectory/Security/AccessControlEntry.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlEntry.cs#L18)
+Source: [ActiveDirectory/Security/AccessControlEntry.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlEntry.cs#L18)

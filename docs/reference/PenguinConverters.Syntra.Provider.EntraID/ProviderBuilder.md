@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.EntraID](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.EntraID](../assemblies/PenguinConverters.Syntra.Provider.EntraID.md)  
-Source: [Provider.EntraID/ProviderBuilder.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L20)
+Source: [Provider.EntraID/ProviderBuilder.cs line 20](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L20)
 
 Builds an Entra ID [`IProvider`](../PenguinConverters.Syntra.Core.Source/IProvider.md) instance with a Microsoft Graph client, credentials, and delta token state.
 
@@ -31,7 +31,7 @@ public const string DefaultScopeSuffix = "/.default"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.EntraID/ProviderBuilder.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L28)
+Source: [Provider.EntraID/ProviderBuilder.cs line 28](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L28)
 
 ## Methods
 
@@ -62,7 +62,7 @@ public void AddConfiguration(byte[] configuration)
 
 Implements: [`IProviderBuilder.AddConfiguration`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addconfiguration-system-byte)
 
-Source: [Provider.EntraID/ProviderBuilder.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L56)
+Source: [Provider.EntraID/ProviderBuilder.cs line 56](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L56)
 
 <a id="adddecryptor-penguinconverters-keyra-decryptor"></a>
 
@@ -82,7 +82,7 @@ public void AddDecryptor(Decryptor decryptor)
 
 Implements: [`IProviderBuilder.AddDecryptor`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddecryptor-penguinconverters-keyra-decryptor)
 
-Source: [Provider.EntraID/ProviderBuilder.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L80)
+Source: [Provider.EntraID/ProviderBuilder.cs line 80](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L80)
 
 <a id="adddeserializer-system-func-system-byte-system-type-system-object"></a>
 
@@ -102,7 +102,7 @@ public void AddDeserializer(Func<byte[], Type, object> deserializer)
 
 Implements: [`IProviderBuilder.AddDeserializer`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#adddeserializer-system-func-system-byte-system-type-system-object)
 
-Source: [Provider.EntraID/ProviderBuilder.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L68)
+Source: [Provider.EntraID/ProviderBuilder.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L68)
 
 <a id="addlogger-microsoft-extensions-logging-ilogger"></a>
 
@@ -122,7 +122,7 @@ public void AddLogger(ILogger logger)
 
 Implements: [`IProviderBuilder.AddLogger`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addlogger-microsoft-extensions-logging-ilogger)
 
-Source: [Provider.EntraID/ProviderBuilder.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L74)
+Source: [Provider.EntraID/ProviderBuilder.cs line 74](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L74)
 
 <a id="addmetadata-system-byte"></a>
 
@@ -142,7 +142,7 @@ public void AddMetadata(byte[]? metadata)
 
 Implements: [`IProviderBuilder.AddMetadata`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#addmetadata-system-byte)
 
-Source: [Provider.EntraID/ProviderBuilder.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L62)
+Source: [Provider.EntraID/ProviderBuilder.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L62)
 
 <a id="build"></a>
 
@@ -158,4 +158,4 @@ public IProvider Build()
 
 Implements: [`IProviderBuilder.Build`](../PenguinConverters.Syntra.Core.Source/IProviderBuilder.md#build)
 
-Source: [Provider.EntraID/ProviderBuilder.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.EntraID/ProviderBuilder.cs#L86)
+Source: [Provider.EntraID/ProviderBuilder.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.EntraID/ProviderBuilder.cs#L86)

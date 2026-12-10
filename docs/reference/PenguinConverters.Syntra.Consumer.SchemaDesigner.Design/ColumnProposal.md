@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Consumer.SchemaDesigner.Design](README.md)  
 Assembly: [PenguinConverters.Syntra.Consumer.SchemaDesigner](../assemblies/PenguinConverters.Syntra.Consumer.SchemaDesigner.md)  
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L9)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 9](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L9)
 
 The data type recommended for one property, and why.
 
@@ -35,7 +35,7 @@ public ColumnProposal(string name, PropertyProfile? profile)
 | `name` | [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") | The name of the column, which is the property name unless the job configuration states another. |
 | `profile` | [PropertyProfile](../PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis/PropertyProfile.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.PropertyProfile")? | The profile the recommendation rests on, or `null` for a value the job configuration composes. |
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L18)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 18](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L18)
 
 ## Properties
 
@@ -64,7 +64,7 @@ public bool IsKey { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L73)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 73](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L73)
 
 <a id="length"></a>
 
@@ -78,7 +78,7 @@ public int? Length { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")?
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L47)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L47)
 
 <a id="name"></a>
 
@@ -92,7 +92,7 @@ public string Name { get; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L31)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 31](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L31)
 
 <a id="notes"></a>
 
@@ -106,7 +106,7 @@ public List<string> Notes { get; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L79)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 79](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L79)
 
 <a id="nullable"></a>
 
@@ -120,7 +120,7 @@ public bool Nullable { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L68)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 68](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L68)
 
 <a id="precision"></a>
 
@@ -134,7 +134,7 @@ public int Precision { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L52)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L52)
 
 <a id="profile"></a>
 
@@ -148,7 +148,7 @@ public PropertyProfile? Profile { get; }
 
 **Type:** [PropertyProfile](../PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis/PropertyProfile.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Analysis.PropertyProfile")?
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L36)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 36](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L36)
 
 <a id="scale"></a>
 
@@ -162,7 +162,7 @@ public int Scale { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L58)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 58](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L58)
 
 <a id="type"></a>
 
@@ -176,7 +176,7 @@ public LogicalType Type { get; set; }
 
 **Type:** [LogicalType](LogicalType.md "PenguinConverters.Syntra.Consumer.SchemaDesigner.Design.LogicalType")
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L41)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 41](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L41)
 
 <a id="unicode"></a>
 
@@ -190,7 +190,7 @@ public bool Unicode { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L63)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 63](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L63)
 
 ## Methods
 
@@ -210,4 +210,4 @@ public string Describe()
 
 **Returns:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String") - The type in words, such as `unicode text(128)` or `decimal(9,2)`.
 
-Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L89)
+Source: [Consumer.SchemaDesigner/Design/ColumnProposal.cs line 89](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Consumer.SchemaDesigner/Design/ColumnProposal.cs#L89)

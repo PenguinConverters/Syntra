@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Security](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Security/AccessControlType.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Security/AccessControlType.cs#L6)
+Source: [ActiveDirectory/Security/AccessControlType.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Security/AccessControlType.cs#L6)
 
 Whether an access control entry grants or denies its rights.
 

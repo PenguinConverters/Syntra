@@ -5,15 +5,15 @@
 | Property | Value |
 |---|---|
 | Identity | `PenguinConverters.Syntra.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=504804aad4b43f9d` |
-| Version | 1.0.19.0 |
+| Version | 1.0.20.0 |
 | Kind | Executable |
-| Source | [Api](https://github.com/PenguinConverters/Syntra/tree/1.0.19.0/Api) |
+| Source | [Api](https://github.com/PenguinConverters/Syntra/tree/1.0.20.0/Api) |
 
 ## References
 
 - [PenguinConverters.Keyra](PenguinConverters.Keyra.md) 3.5.1.2
-- [PenguinConverters.Syntra.Core](PenguinConverters.Syntra.Core.md) 1.0.19.0
-- [PenguinConverters.Syntra.Logging.File](PenguinConverters.Syntra.Logging.File.md) 1.0.19.0
+- [PenguinConverters.Syntra.Core](PenguinConverters.Syntra.Core.md) 1.0.20.0
+- [PenguinConverters.Syntra.Logging.File](PenguinConverters.Syntra.Logging.File.md) 1.0.20.0
 
 <details><summary>Other assemblies (176)</summary>
 

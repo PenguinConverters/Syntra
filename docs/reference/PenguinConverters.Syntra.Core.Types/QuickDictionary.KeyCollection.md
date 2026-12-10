@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Core.Types](README.md)  
 Assembly: [PenguinConverters.Syntra.Core](../assemblies/PenguinConverters.Syntra.Core.md)  
-Source: [Core/Types/QuickDictionary.cs line 608](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L608)
+Source: [Core/Types/QuickDictionary.cs line 608](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L608)
 
 A read-only view over the keys of a [`QuickDictionary`](QuickDictionary.md).
 
@@ -33,7 +33,7 @@ public int Count { get; }
 
 Implements: [`ICollection<string>.Count`](https://learn.microsoft.com/dotnet/api/system.collections.generic.icollection-1.count), [`IReadOnlyCollection<string>.Count`](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlycollection-1.count), [`ICollection.Count`](https://learn.microsoft.com/dotnet/api/system.collections.icollection.count)
 
-Source: [Core/Types/QuickDictionary.cs line 615](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L615)
+Source: [Core/Types/QuickDictionary.cs line 615](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L615)
 
 ## Methods
 
@@ -63,7 +63,7 @@ public bool Contains(string item)
 
 Implements: [`ICollection<string>.Contains`](https://learn.microsoft.com/dotnet/api/system.collections.generic.icollection-1.contains)
 
-Source: [Core/Types/QuickDictionary.cs line 624](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L624)
+Source: [Core/Types/QuickDictionary.cs line 624](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L624)
 
 <a id="copyto-system-string-system-int32"></a>
 
@@ -84,7 +84,7 @@ public void CopyTo(string[] array, int arrayIndex)
 
 Implements: [`ICollection<string>.CopyTo`](https://learn.microsoft.com/dotnet/api/system.collections.generic.icollection-1.copyto)
 
-Source: [Core/Types/QuickDictionary.cs line 629](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L629)
+Source: [Core/Types/QuickDictionary.cs line 629](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L629)
 
 <a id="getenumerator"></a>
 
@@ -98,7 +98,7 @@ public QuickDictionary.KeyCollection.Enumerator GetEnumerator()
 
 **Returns:** [QuickDictionary.KeyCollection.Enumerator](QuickDictionary.KeyCollection.Enumerator.md "PenguinConverters.Syntra.Core.Types.QuickDictionary.KeyCollection.Enumerator") - A struct enumerator.
 
-Source: [Core/Types/QuickDictionary.cs line 659](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Core/Types/QuickDictionary.cs#L659)
+Source: [Core/Types/QuickDictionary.cs line 659](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Core/Types/QuickDictionary.cs#L659)
 
 ## Nested types
 

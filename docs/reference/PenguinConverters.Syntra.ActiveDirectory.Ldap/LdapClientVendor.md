@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/LdapClientVendor.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/LdapClientVendor.cs#L6)
+Source: [ActiveDirectory/Ldap/LdapClientVendor.cs line 6](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/LdapClientVendor.cs#L6)
 
 Identifies the LDAP client library a [`Connection`](../PenguinConverters.Syntra.ActiveDirectory/Connection.md) talks to the directory with.
 

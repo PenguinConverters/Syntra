@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Connection.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L25)
+Source: [ActiveDirectory/Connection.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L25)
 
 Provides LDAP connectivity to Active Directory: paged search, range retrieval of large attributes, object creation, attribute modification, deletion and credential validation.
 
@@ -34,7 +34,7 @@ Initializes a new instance of the [`Connection`](Connection.md) class.
 public Connection()
 ```
 
-Source: [ActiveDirectory/Connection.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L60)
+Source: [ActiveDirectory/Connection.cs line 60](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L60)
 
 <a id="ctor-microsoft-extensions-logging-ilogger"></a>
 
@@ -52,7 +52,7 @@ public Connection(ILogger logger)
 |---|---|---|
 | `logger` | [ILogger](https://learn.microsoft.com/dotnet/api/microsoft.extensions.logging.ilogger "Microsoft.Extensions.Logging.ILogger") | The logger instance. |
 
-Source: [ActiveDirectory/Connection.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L69)
+Source: [ActiveDirectory/Connection.cs line 69](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L69)
 
 ## Fields
 
@@ -72,7 +72,7 @@ public const int DefaultTimeoutSeconds = 600
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Connection.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L32)
+Source: [ActiveDirectory/Connection.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L32)
 
 ## Properties
 
@@ -109,7 +109,7 @@ public AuthType AuthenticationType { get; set; }
 
 **Type:** [AuthType](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.authtype "System.DirectoryServices.Protocols.AuthType")
 
-Source: [ActiveDirectory/Connection.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L107)
+Source: [ActiveDirectory/Connection.cs line 107](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L107)
 
 <a id="basesearchdn"></a>
 
@@ -123,7 +123,7 @@ public string BaseSearchDn { get; set; }
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Connection.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L81)
+Source: [ActiveDirectory/Connection.cs line 81](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L81)
 
 <a id="clientfactory"></a>
 
@@ -137,7 +137,7 @@ public Func<LdapClientVendor, ILdapClient>? ClientFactory { get; set; }
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[LdapClientVendor](../PenguinConverters.Syntra.ActiveDirectory.Ldap/LdapClientVendor.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.LdapClientVendor"), [ILdapClient](../PenguinConverters.Syntra.ActiveDirectory.Ldap/ILdapClient.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.ILdapClient")&gt;?
 
-Source: [ActiveDirectory/Connection.cs line 140](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L140)
+Source: [ActiveDirectory/Connection.cs line 140](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L140)
 
 <a id="decodersbyname"></a>
 
@@ -151,7 +151,7 @@ public Dictionary<string, Func<byte[][], object?>> DecodersByName { get; }
 
 **Type:** [Dictionary](https://learn.microsoft.com/dotnet/api/system.collections.generic.dictionary-2 "System.Collections.Generic.Dictionary<TKey, TValue>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String"), [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt;&gt;
 
-Source: [ActiveDirectory/Connection.cs line 162](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L162)
+Source: [ActiveDirectory/Connection.cs line 162](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L162)
 
 <a id="decryptor"></a>
 
@@ -165,7 +165,7 @@ public Decryptor? Decryptor { get; set; }
 
 **Type:** [Decryptor](../PenguinConverters.Keyra/Decryptor.md "PenguinConverters.Keyra.Decryptor")?
 
-Source: [ActiveDirectory/Connection.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L156)
+Source: [ActiveDirectory/Connection.cs line 156](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L156)
 
 <a id="defaultdecoder"></a>
 
@@ -179,7 +179,7 @@ public Func<byte[][], object?> DefaultDecoder { get; set; }
 
 **Type:** [Func](https://learn.microsoft.com/dotnet/api/system.func-2 "System.Func<T, TResult>")&lt;[byte](https://learn.microsoft.com/dotnet/api/system.byte "System.Byte")[][], [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")?&gt;
 
-Source: [ActiveDirectory/Connection.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L167)
+Source: [ActiveDirectory/Connection.cs line 167](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L167)
 
 <a id="domaincontrollers"></a>
 
@@ -193,7 +193,7 @@ public List<string> DomainControllers { get; set; }
 
 **Type:** [List](https://learn.microsoft.com/dotnet/api/system.collections.generic.list-1 "System.Collections.Generic.List<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt;
 
-Source: [ActiveDirectory/Connection.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L86)
+Source: [ActiveDirectory/Connection.cs line 86](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L86)
 
 <a id="fullyqualifieddnshostname"></a>
 
@@ -207,7 +207,7 @@ public bool FullyQualifiedDnsHostName { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/Connection.cs line 129](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L129)
+Source: [ActiveDirectory/Connection.cs line 129](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L129)
 
 <a id="pagesize"></a>
 
@@ -221,7 +221,7 @@ public int PageSize { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Connection.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L96)
+Source: [ActiveDirectory/Connection.cs line 96](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L96)
 
 <a id="password"></a>
 
@@ -235,7 +235,7 @@ public Secret? Password { get; set; }
 
 **Type:** [Secret](../PenguinConverters.Keyra.Settings/Secret.md "PenguinConverters.Keyra.Settings.Secret")?
 
-Source: [ActiveDirectory/Connection.cs line 150](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L150)
+Source: [ActiveDirectory/Connection.cs line 150](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L150)
 
 <a id="port"></a>
 
@@ -249,7 +249,7 @@ public int Port { get; set; }
 
 **Type:** [int](https://learn.microsoft.com/dotnet/api/system.int32 "System.Int32")
 
-Source: [ActiveDirectory/Connection.cs line 91](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L91)
+Source: [ActiveDirectory/Connection.cs line 91](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L91)
 
 <a id="referralchasingoptions"></a>
 
@@ -263,7 +263,7 @@ public ReferralChasingOptions ReferralChasingOptions { get; set; }
 
 **Type:** [ReferralChasingOptions](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.referralchasingoptions "System.DirectoryServices.Protocols.ReferralChasingOptions")
 
-Source: [ActiveDirectory/Connection.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L117)
+Source: [ActiveDirectory/Connection.cs line 117](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L117)
 
 <a id="searchscope"></a>
 
@@ -277,7 +277,7 @@ public SearchScope SearchScope { get; set; }
 
 **Type:** [SearchScope](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.searchscope "System.DirectoryServices.Protocols.SearchScope")
 
-Source: [ActiveDirectory/Connection.cs line 112](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L112)
+Source: [ActiveDirectory/Connection.cs line 112](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L112)
 
 <a id="securesocketlayer"></a>
 
@@ -291,7 +291,7 @@ public bool SecureSocketLayer { get; set; }
 
 **Type:** [bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")
 
-Source: [ActiveDirectory/Connection.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L101)
+Source: [ActiveDirectory/Connection.cs line 101](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L101)
 
 <a id="securitydescriptorparts"></a>
 
@@ -305,7 +305,7 @@ public SecurityMasks SecurityDescriptorParts { get; set; }
 
 **Type:** [SecurityMasks](https://learn.microsoft.com/dotnet/api/system.directoryservices.protocols.securitymasks "System.DirectoryServices.Protocols.SecurityMasks")
 
-Source: [ActiveDirectory/Connection.cs line 174](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L174)
+Source: [ActiveDirectory/Connection.cs line 174](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L174)
 
 <a id="timeout"></a>
 
@@ -319,7 +319,7 @@ public TimeSpan Timeout { get; set; }
 
 **Type:** [TimeSpan](https://learn.microsoft.com/dotnet/api/system.timespan "System.TimeSpan")
 
-Source: [ActiveDirectory/Connection.cs line 122](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L122)
+Source: [ActiveDirectory/Connection.cs line 122](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L122)
 
 <a id="username"></a>
 
@@ -333,7 +333,7 @@ public Secret? Username { get; set; }
 
 **Type:** [Secret](../PenguinConverters.Keyra.Settings/Secret.md "PenguinConverters.Keyra.Settings.Secret")?
 
-Source: [ActiveDirectory/Connection.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L145)
+Source: [ActiveDirectory/Connection.cs line 145](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L145)
 
 <a id="vendor"></a>
 
@@ -347,7 +347,7 @@ public LdapClientVendor Vendor { get; set; }
 
 **Type:** [LdapClientVendor](../PenguinConverters.Syntra.ActiveDirectory.Ldap/LdapClientVendor.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.LdapClientVendor")
 
-Source: [ActiveDirectory/Connection.cs line 134](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L134)
+Source: [ActiveDirectory/Connection.cs line 134](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L134)
 
 ## Methods
 
@@ -400,7 +400,7 @@ public Task AddAsync(string distinguishedName, IReadOnlyList<AttributeChange> at
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server refuses the creation. |
 
-Source: [ActiveDirectory/Connection.cs line 485](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L485)
+Source: [ActiveDirectory/Connection.cs line 485](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L485)
 
 <a id="adddecoder-system-string-system-func-system-byte-system-object"></a>
 
@@ -421,7 +421,7 @@ public Connection AddDecoder(string attributeName, Func<byte[][], object?> decod
 
 **Returns:** [Connection](Connection.md "PenguinConverters.Syntra.ActiveDirectory.Connection") - This connection for chaining.
 
-Source: [ActiveDirectory/Connection.cs line 204](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L204)
+Source: [ActiveDirectory/Connection.cs line 204](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L204)
 
 <a id="clone"></a>
 
@@ -435,7 +435,7 @@ public Connection Clone()
 
 **Returns:** [Connection](Connection.md "PenguinConverters.Syntra.ActiveDirectory.Connection") - A new [`Connection`](Connection.md) instance with identical settings.
 
-Source: [ActiveDirectory/Connection.cs line 639](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L639)
+Source: [ActiveDirectory/Connection.cs line 639](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L639)
 
 <a id="decode-system-string-system-byte"></a>
 
@@ -456,7 +456,7 @@ public object? Decode(string attributeName, byte[][] values)
 
 **Returns:** [object](https://learn.microsoft.com/dotnet/api/system.object "System.Object")? - What is surfaced for the attribute, or `null` when it holds no value.
 
-Source: [ActiveDirectory/Connection.cs line 678](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L678)
+Source: [ActiveDirectory/Connection.cs line 678](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L678)
 
 <a id="deleteasync-system-string-system-threading-cancellationtoken"></a>
 
@@ -483,7 +483,7 @@ public Task DeleteAsync(string distinguishedName, CancellationToken cancellation
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server refuses the deletion. |
 
-Source: [ActiveDirectory/Connection.cs line 504](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L504)
+Source: [ActiveDirectory/Connection.cs line 504](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L504)
 
 <a id="dispose"></a>
 
@@ -497,7 +497,7 @@ public void Dispose()
 
 Implements: [`IDisposable.Dispose`](https://learn.microsoft.com/dotnet/api/system.idisposable.dispose)
 
-Source: [ActiveDirectory/Connection.cs line 720](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L720)
+Source: [ActiveDirectory/Connection.cs line 720](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L720)
 
 <a id="disposeasync"></a>
 
@@ -513,7 +513,7 @@ public ValueTask DisposeAsync()
 
 Implements: [`IAsyncDisposable.DisposeAsync`](https://learn.microsoft.com/dotnet/api/system.iasyncdisposable.disposeasync)
 
-Source: [ActiveDirectory/Connection.cs line 696](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L696)
+Source: [ActiveDirectory/Connection.cs line 696](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L696)
 
 <a id="isvalidcredentialasync-system-string-system-string-system-threading-cancellationtoken"></a>
 
@@ -541,7 +541,7 @@ public Task<bool> IsValidCredentialAsync(string username, string password, Cance
 |---|---|
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when no domain controller is configured. |
 
-Source: [ActiveDirectory/Connection.cs line 612](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L612)
+Source: [ActiveDirectory/Connection.cs line 612](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L612)
 
 <a id="modifyasync-system-string-system-collections-generic-ireadonlylist-penguinconverters-syntra-activedirectory-ldap-attributechange-system-threading-cancellationtoken"></a>
 
@@ -569,7 +569,7 @@ public Task ModifyAsync(string distinguishedName, IReadOnlyList<AttributeChange>
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server refuses the modification. |
 
-Source: [ActiveDirectory/Connection.cs line 463](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L463)
+Source: [ActiveDirectory/Connection.cs line 463](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L463)
 
 <a id="openasync-system-threading-cancellationtoken"></a>
 
@@ -596,7 +596,7 @@ public Task OpenAsync(CancellationToken cancellationToken = default(Cancellation
 | [InvalidOperationException](https://learn.microsoft.com/dotnet/api/system.invalidoperationexception "System.InvalidOperationException") | Thrown when no domain controller is configured or a protected credential cannot be disclosed. |
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server refuses the connection or the bind. |
 
-Source: [ActiveDirectory/Connection.cs line 224](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L224)
+Source: [ActiveDirectory/Connection.cs line 224](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L224)
 
 <a id="resolvevendor-penguinconverters-syntra-activedirectory-ldap-ldapclientvendor"></a>
 
@@ -616,7 +616,7 @@ public static LdapClientVendor ResolveVendor(LdapClientVendor vendor)
 
 **Returns:** [LdapClientVendor](../PenguinConverters.Syntra.ActiveDirectory.Ldap/LdapClientVendor.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.LdapClientVendor") - `vendor` itself when it names a client; otherwise [`LdapClientVendor.Microsoft`](../PenguinConverters.Syntra.ActiveDirectory.Ldap/LdapClientVendor.md#microsoft) on Windows and [`LdapClientVendor.Novell`](../PenguinConverters.Syntra.ActiveDirectory.Ldap/LdapClientVendor.md#novell) elsewhere.
 
-Source: [ActiveDirectory/Connection.cs line 188](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L188)
+Source: [ActiveDirectory/Connection.cs line 188](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L188)
 
 <a id="retrieveasync-system-string-system-string-system-string-system-boolean-system-threading-cancellationtoken"></a>
 
@@ -646,7 +646,7 @@ public IAsyncEnumerable<IDictionary<string, object?>> RetrieveAsync(string ldapF
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server fails the search. |
 
-Source: [ActiveDirectory/Connection.cs line 298](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L298)
+Source: [ActiveDirectory/Connection.cs line 298](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L298)
 
 <a id="retrieveasync-system-string-system-string-system-string-system-directoryservices-protocols-searchscope-system-boolean-system-threading-cancellationtoken"></a>
 
@@ -677,7 +677,7 @@ public IAsyncEnumerable<IDictionary<string, object?>> RetrieveAsync(string ldapF
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server fails the search. |
 
-Source: [ActiveDirectory/Connection.cs line 322](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L322)
+Source: [ActiveDirectory/Connection.cs line 322](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L322)
 
 <a id="retrievecollectionattributeasync-system-string-system-string-system-threading-cancellationtoken"></a>
 
@@ -705,7 +705,7 @@ public Task<List<object?>> RetrieveCollectionAttributeAsync(string baseDn, strin
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server fails a request. |
 
-Source: [ActiveDirectory/Connection.cs line 379](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L379)
+Source: [ActiveDirectory/Connection.cs line 379](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L379)
 
 <a id="retrievecollectionbytesasync-system-string-system-string-system-threading-cancellationtoken"></a>
 
@@ -733,7 +733,7 @@ public Task<List<byte[]>> RetrieveCollectionBytesAsync(string baseDn, string att
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server fails a request. |
 
-Source: [ActiveDirectory/Connection.cs line 405](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L405)
+Source: [ActiveDirectory/Connection.cs line 405](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L405)
 
 <a id="searchasync-system-string-system-string-system-directoryservices-protocols-searchscope-system-collections-generic-ireadonlylist-system-string-system-boolean-system-threading-cancellationtoken"></a>
 
@@ -764,7 +764,7 @@ public IAsyncEnumerable<SearchEntry> SearchAsync(string baseDn, string ldapFilte
 |---|---|
 | [DirectoryRequestException](../PenguinConverters.Syntra.ActiveDirectory.Ldap/DirectoryRequestException.md "PenguinConverters.Syntra.ActiveDirectory.Ldap.DirectoryRequestException") | Thrown when the server fails the search. |
 
-Source: [ActiveDirectory/Connection.cs line 244](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L244)
+Source: [ActiveDirectory/Connection.cs line 244](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L244)
 
 <a id="tryaddrequestasync-system-string-system-collections-generic-idictionary-system-string-system-object-system-threading-cancellationtoken"></a>
 
@@ -786,7 +786,7 @@ public Task<bool> TryAddRequestAsync(string distinguishedName, IDictionary<strin
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")&gt; - `true` if the object was created successfully; otherwise, `false`.
 
-Source: [ActiveDirectory/Connection.cs line 576](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L576)
+Source: [ActiveDirectory/Connection.cs line 576](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L576)
 
 <a id="tryattributemodificationaddasync-system-string-system-string-system-object-system-threading-cancellationtoken"></a>
 
@@ -809,7 +809,7 @@ public Task<bool> TryAttributeModificationAddAsync(string distinguishedName, str
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")&gt; - `true` if the modification succeeded; otherwise, `false`.
 
-Source: [ActiveDirectory/Connection.cs line 539](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L539)
+Source: [ActiveDirectory/Connection.cs line 539](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L539)
 
 <a id="tryattributemodificationdeleteasync-system-string-system-string-system-object-system-threading-cancellationtoken"></a>
 
@@ -832,7 +832,7 @@ public Task<bool> TryAttributeModificationDeleteAsync(string distinguishedName, 
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")&gt; - `true` if the modification succeeded; otherwise, `false`.
 
-Source: [ActiveDirectory/Connection.cs line 557](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L557)
+Source: [ActiveDirectory/Connection.cs line 557](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L557)
 
 <a id="tryattributemodificationreplaceasync-system-string-system-string-system-object-system-threading-cancellationtoken"></a>
 
@@ -855,4 +855,4 @@ public Task<bool> TryAttributeModificationReplaceAsync(string distinguishedName,
 
 **Returns:** [Task](https://learn.microsoft.com/dotnet/api/system.threading.tasks.task-1 "System.Threading.Tasks.Task<TResult>")&lt;[bool](https://learn.microsoft.com/dotnet/api/system.boolean "System.Boolean")&gt; - `true` if the modification succeeded; otherwise, `false`.
 
-Source: [ActiveDirectory/Connection.cs line 521](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Connection.cs#L521)
+Source: [ActiveDirectory/Connection.cs line 521](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Connection.cs#L521)

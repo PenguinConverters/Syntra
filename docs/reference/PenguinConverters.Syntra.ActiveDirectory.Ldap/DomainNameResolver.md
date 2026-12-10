@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.ActiveDirectory.Ldap](README.md)  
 Assembly: [PenguinConverters.Syntra.ActiveDirectory](../assemblies/PenguinConverters.Syntra.ActiveDirectory.md)  
-Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L11)
+Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 11](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L11)
 
 Resolves directory server names through the name servers of the operating system.
 
@@ -32,7 +32,7 @@ public const string DomainServicePattern = "_ldap._tcp.dc._msdcs.{0}"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L19)
+Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 19](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L19)
 
 <a id="siteservicepattern"></a>
 
@@ -46,7 +46,7 @@ public const string SiteServicePattern = "_ldap._tcp.{0}._sites.dc._msdcs.{1}"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L25)
+Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L25)
 
 ## Methods
 
@@ -78,7 +78,7 @@ public Task<IReadOnlyList<string>> GetDomainControllersAsync(string domainName, 
 
 Implements: [`IDomainNameResolver.GetDomainControllersAsync`](IDomainNameResolver.md#getdomaincontrollersasync-system-string-system-string-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L32)
+Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L32)
 
 <a id="gethostnamesasync-system-string-system-threading-cancellationtoken"></a>
 
@@ -101,7 +101,7 @@ public Task<IReadOnlyList<string>> GetHostNamesAsync(string name, CancellationTo
 
 Implements: [`IDomainNameResolver.GetHostNamesAsync`](IDomainNameResolver.md#gethostnamesasync-system-string-system-threading-cancellationtoken)
 
-Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L70)
+Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 70](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L70)
 
 <a id="order-system-collections-generic-ireadonlylist-system-valuetuple-system-string-system-int32-system-int32"></a>
 
@@ -121,4 +121,4 @@ public static IReadOnlyList<string> Order(IReadOnlyList<(string Host, int Priori
 
 **Returns:** [IReadOnlyList](https://learn.microsoft.com/dotnet/api/system.collections.generic.ireadonlylist-1 "System.Collections.Generic.IReadOnlyList<T>")&lt;[string](https://learn.microsoft.com/dotnet/api/system.string "System.String")&gt; - The host names in the order to try them.
 
-Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L120)
+Source: [ActiveDirectory/Ldap/DomainNameResolver.cs line 120](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/ActiveDirectory/Ldap/DomainNameResolver.cs#L120)

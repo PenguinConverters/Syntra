@@ -2,7 +2,7 @@
 
 Namespace: [PenguinConverters.Syntra.Provider.AzureResources.Source](README.md)  
 Assembly: [PenguinConverters.Syntra.Provider.AzureResources](../assemblies/PenguinConverters.Syntra.Provider.AzureResources.md)  
-Source: [Provider.AzureResources/Source/Configuration.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L25)
+Source: [Provider.AzureResources/Source/Configuration.cs line 25](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L25)
 
 Configuration for the Azure Resources source provider, which reads Azure Resource Manager.
 
@@ -43,7 +43,7 @@ public const string ApiVersionParameter = "api-version"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L42)
+Source: [Provider.AzureResources/Source/Configuration.cs line 42](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L42)
 
 <a id="defaultapiversion"></a>
 
@@ -57,7 +57,7 @@ public const string DefaultApiVersion = "2020-01-01"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L37)
+Source: [Provider.AzureResources/Source/Configuration.cs line 37](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L37)
 
 <a id="defaultbaseurl"></a>
 
@@ -71,7 +71,7 @@ public const string DefaultBaseUrl = "https://management.azure.com"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L32)
+Source: [Provider.AzureResources/Source/Configuration.cs line 32](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L32)
 
 <a id="defaultidentityproperty"></a>
 
@@ -85,7 +85,7 @@ public const string DefaultIdentityProperty = "id"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L52)
+Source: [Provider.AzureResources/Source/Configuration.cs line 52](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L52)
 
 <a id="defaultnextlinkpath"></a>
 
@@ -99,7 +99,7 @@ public const string DefaultNextLinkPath = "nextLink"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L57)
+Source: [Provider.AzureResources/Source/Configuration.cs line 57](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L57)
 
 <a id="defaultresultpath"></a>
 
@@ -113,7 +113,7 @@ public const string DefaultResultPath = "value"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L47)
+Source: [Provider.AzureResources/Source/Configuration.cs line 47](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L47)
 
 <a id="scopeformat"></a>
 
@@ -127,7 +127,7 @@ public const string ScopeFormat = "{0}/.default"
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L67)
+Source: [Provider.AzureResources/Source/Configuration.cs line 67](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L67)
 
 <a id="tokenendpointformat"></a>
 
@@ -141,7 +141,7 @@ public const string TokenEndPointFormat = "https://login.microsoftonline.com/{0}
 
 **Type:** [string](https://learn.microsoft.com/dotnet/api/system.string "System.String")
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L62)
+Source: [Provider.AzureResources/Source/Configuration.cs line 62](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L62)
 
 ## Properties
 
@@ -168,7 +168,7 @@ public string ApiVersion { get; set; }
 
 "2022-12-01"
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L97)
+Source: [Provider.AzureResources/Source/Configuration.cs line 97](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L97)
 
 <a id="clientid"></a>
 
@@ -186,7 +186,7 @@ public string? ClientId { get; set; }
 
 00000000-0000-0000-0000-000000000000
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L83)
+Source: [Provider.AzureResources/Source/Configuration.cs line 83](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L83)
 
 <a id="clientsecret"></a>
 
@@ -204,7 +204,7 @@ public Secret? ClientSecret { get; set; }
 
 { Value: "&lt;ciphertext&gt;", Protected: true }
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L90)
+Source: [Provider.AzureResources/Source/Configuration.cs line 90](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L90)
 
 <a id="tenantid"></a>
 
@@ -222,7 +222,7 @@ public string? TenantId { get; set; }
 
 contoso.onmicrosoft.com
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L77)
+Source: [Provider.AzureResources/Source/Configuration.cs line 77](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L77)
 
 ## Methods
 
@@ -246,4 +246,4 @@ Overrides: [`Configuration.ApplyDefaults`](../PenguinConverters.Syntra.Provider.
 
 Several defaults follow from what the file states - the token scope from the service root, the token endpoint from the tenant, the API version of a level from [`Configuration.ApiVersion`](#apiversion) - so they are applied here, once the file has been read, and not when the instance is created. Every assignment is conditional and leaves a stated value alone.
 
-Source: [Provider.AzureResources/Source/Configuration.cs line 113](https://github.com/PenguinConverters/Syntra/blob/1.0.19.0/Provider.AzureResources/Source/Configuration.cs#L113)
+Source: [Provider.AzureResources/Source/Configuration.cs line 113](https://github.com/PenguinConverters/Syntra/blob/1.0.20.0/Provider.AzureResources/Source/Configuration.cs#L113)

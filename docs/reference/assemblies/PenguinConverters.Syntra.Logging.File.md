@@ -5,9 +5,9 @@
 | Property | Value |
 |---|---|
 | Identity | `PenguinConverters.Syntra.Logging.File, Version=1.0.0.0, Culture=neutral, PublicKeyToken=504804aad4b43f9d` |
-| Version | 1.0.19.0 |
+| Version | 1.0.20.0 |
 | Kind | Library |
-| Source | [Logging.File](https://github.com/PenguinConverters/Syntra/tree/1.0.19.0/Logging.File) |
+| Source | [Logging.File](https://github.com/PenguinConverters/Syntra/tree/1.0.20.0/Logging.File) |
 
 ## References
 
