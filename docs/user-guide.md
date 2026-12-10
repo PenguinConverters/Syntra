@@ -65,7 +65,10 @@ msiexec /i syntra-1.0.12.3-win-x64.msi SERVICE_START=auto
 
 An upgrade keeps a service that starts automatically starting automatically, and starts it
 again. Upgrades and removal leave your configuration files, `Data`, `Logs` and
-`appsettings.json` in place. The installer and every program Penguin Converters built in it
+`appsettings.json` in place. An upgrade installs into the folder the installed version is in,
+also when that is not the default folder, so it finds them there; `INSTALLFOLDER=...` on the
+command line chooses another. This holds for an upgrade from 1.0.19.0, the first release with an
+installer, too. The installer and every program Penguin Converters built in it
 are code-signed.
 
 ### Linux
