@@ -9,6 +9,16 @@
 
 It reads from multiple sources (databases, APIs, directories) and writes to multiple destinations using a connector-agnostic architecture. Syntra supports full and delta synchronization, transaction workflows with approval chains, and exposes a dynamic REST API with OData and OpenAPI support.
 
+## Development, Collaboration and Release Process
+
+Penguin Converters carries out its internal development, code reviews, automated testing, and CI/CD validation within its own private, on-premises GitLab environment.
+
+This public GitHub repository is maintained to promote transparency, encourage community collaboration, and welcome external contributions. We encourage developers, integrators, and users to share their ideas, propose alternative solutions, suggest improvements, and contribute through standard GitHub workflows, including issues and pull requests.
+
+Changes published by Penguin Converters may have already undergone extensive internal development, testing, and validation. Therefore, the timing of public commits, pull requests, and merges does not necessarily reflect the complete development lifecycle.
+
+Our goal is to combine engineering excellence, security, and operational integrity with openness, knowledge sharing, and collaborative innovation.
+
 ## Key Features
 
 - **Connector-Agnostic Synchronization** - Plugin-based providers (sources) and consumers (destinations) loaded dynamically via reflection
