@@ -44,7 +44,7 @@ Stated plainly, because a deployment should not rely on what was not run:
 | Windows and a SQL Server login on one API: a request without a header runs as the Windows account, one with a Basic header as the login, also many of both at once | Integration tests on SQL Server LocalDB, with the Windows account of the test process standing in for the Negotiate handshake |
 | No physical connection serves both ways, over 200 interleaved, concurrent opens | The same tests |
 | A wrong password, and a bearer token while Entra is off, are answered with status 401 and never run as the Windows account the request also comes from | The same tests |
-| Several ways at once behind IIS (*Anonymous* and *Windows Authentication* both on) | **Not run.** Needs an elevated IIS site; see [Several ways at once](#several-ways-at-once) |
+| Several ways at once behind IIS (*Anonymous* and *Windows Authentication* both on): a request without credentials gets the 401 of the API with its challenges, a Basic request with an unknown login is refused as Basic | A lab site in IIS. **Not run:** Kerberos and a SQL Server login on the same site, and the Basic prompt on macOS with `Negotiate:Kerberos`; see [In IIS](#in-iis) |
 | Entra together with another way | **Not run.** Needs a tenant |
 | Kerberos constrained delegation to a database on another host | **Not run.** Needs a domain, a service account with delegation and a SQL Server in that domain |
 | Entra on-behalf-of for a user | **Not run.** Needs a tenant, an app registration and a database with Entra authentication |
@@ -376,9 +376,10 @@ WWW-Authenticate: Basic realm="Syntra", charset="UTF-8"
 ```
 
 A browser on a computer in the domain signs in with Windows without asking. Anywhere else it
-offers the Basic prompt, which takes a SQL Server login, not a Windows password. A request that
-presented a way is challenged for that way only. The body names every enabled way and how to send
-the login without waiting for a prompt:
+offers the Basic prompt, which takes a SQL Server login, not a Windows password, as long as no
+NTLM is offered: see [In IIS](#in-iis). A request that presented a way is challenged for that way
+only; behind IIS, IIS adds its own Windows challenges to every 401. The body names every enabled
+way and how to send the login without waiting for a prompt:
 
 ```json
 { "error": { "code": "Unauthorized",
@@ -419,14 +420,57 @@ protected on the host of the job, as above or with Keyra.
 A site that serves Windows next to another way needs **both** *Anonymous Authentication* and
 *Windows Authentication* on. With *Anonymous* off, IIS answers every request that brings no
 Windows credentials with status 401 before the API sees it, so a Basic or bearer caller can never
-reach it. With both on, IIS lets such a request through, and authenticates a request that brings
-a Negotiate ticket before handing it on. *Basic Authentication* of IIS stays off, as for a
-SQL Server login alone. Everything else is as for each way above: the application pool runs as
-the service account, and `useAppPoolCredentials` is on.
+reach it; a client that answers the challenge signs in with Windows instead, which ends in status
+403 `KerberosRequired` when it uses NTLM. With both on, IIS lets such a request through, and
+authenticates a request that brings a Negotiate ticket before handing it on. *Basic
+Authentication* of IIS stays off, as for a SQL Server login alone. Everything else is as for each
+way above: the application pool runs as the service account, and `useAppPoolCredentials` is on.
 
-This combination has **not been run in IIS**. Check it on the site before it serves callers: a
-browser in the domain has to sign in without a prompt and `VW_S1Session` has to show its Windows
-account, and `curl -u` with a login has to show the login.
+**Offer Kerberos only, not NTLM.** With *Windows Authentication* on, IIS adds its own challenges
+to every 401 the API answers, also to the answer of a failed Basic request:
+
+```
+WWW-Authenticate: Basic realm="Syntra", charset="UTF-8"
+WWW-Authenticate: Negotiate
+WWW-Authenticate: NTLM
+```
+
+A browser prefers Negotiate and NTLM to Basic, whatever their order. On a computer outside the
+domain, a Mac for example, it has no Kerberos ticket, falls back to NTLM and shows a login box that
+asks for a **Windows** account; the API refuses NTLM with `KerberosRequired`
+(`Database:RequireKerberos`). Set the providers of *Windows Authentication* to
+`Negotiate:Kerberos` only. A browser that cannot use Kerberos then falls back to the Basic prompt,
+where the SQL Server login works, and a browser in the domain still signs in without asking.
+
+The authentication sections are locked for `web.config` by default, so they are set in
+`applicationHost.config` for the site, with `-Location`. As administrator, one line at a time,
+for a site named `Api`:
+
+```powershell
+$a = 'system.webServer/security/authentication/anonymousAuthentication'
+Set-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Location 'Api' -Filter $a -Name enabled -Value $true
+$p = 'system.webServer/security/authentication/windowsAuthentication/providers'
+Remove-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Location 'Api' -Filter $p -Name '.' -AtElement @{value='NTLM'}
+Remove-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Location 'Api' -Filter $p -Name '.' -AtElement @{value='Negotiate'}
+Add-WebConfigurationProperty -PSPath 'MACHINE/WEBROOT/APPHOST' -Location 'Api' -Filter $p -Name '.' -Value @{value='Negotiate:Kerberos'}
+Restart-WebAppPool -Name 'Api'
+```
+
+`-PSPath 'IIS:\Sites\Api'` without `-Location` writes into the `web.config` of the site and fails
+with *This configuration section cannot be used at this path*. `-Location` with an empty value
+writes the default of the whole server instead of the site's setting.
+
+A script or job still sends the Basic header with its first request, as above: it does not wait
+for a prompt.
+
+**What has run in IIS.** On a lab site with *Anonymous* and *Windows Authentication* both on:
+a request without credentials is answered by the API with status 401, the instruction and the
+challenges above, and a Basic request with an unknown login is refused as Basic, with status 401,
+not taken as a Windows sign-in. **Not run yet:** a Windows sign-in with Kerberos and a SQL Server
+login over Basic on the same site, and the Basic prompt of a browser on macOS after the
+providers are set to `Negotiate:Kerberos`. Check them before the site serves callers: a browser
+in the domain has to sign in without a prompt and `VW_S1Session` has to show its Windows account,
+and `curl -u` with a login has to show the login.
 
 ## Hosting in IIS
 
@@ -704,8 +748,10 @@ Details: [SQL Server logins: Basic authentication](#sql-server-logins-basic-auth
 | API does not start: `Authentication:Modes names a way to authenticate twice` | A way listed twice in `Modes` |
 | API does not start: `Api:SwaggerUI cannot be enabled when 'Entra' is the only way to authenticate` | The Swagger UI needs a way a browser completes on its own: add `Negotiate` or `Basic`, or turn it off |
 | Several ways, IIS: Basic or bearer callers get status 401 at once, before any log entry of the API | *Anonymous Authentication* off; it has to be on next to *Windows Authentication* |
+| Several ways, a browser outside the domain: a login box asking for a Windows account, then status 403 `KerberosRequired` | IIS offers NTLM, which the browser prefers to Basic; set the Windows providers to `Negotiate:Kerberos` only ([In IIS](#in-iis)) |
+| Several ways, IIS: `Set-WebConfigurationProperty` fails with *This configuration section cannot be used at this path* | The section is locked for `web.config`; set it with `-PSPath 'MACHINE/WEBROOT/APPHOST' -Location '<site>'` |
 | Several ways: a job with a correct login gets status 401 | The client waited for a challenge and answered the Windows one; send the Basic header with the first request |
-| Negotiate: status 401 at once in IIS | *Windows Authentication* off, or *Anonymous Authentication* on |
+| Negotiate alone: status 401 at once in IIS | *Windows Authentication* off, or *Anonymous Authentication* on (with several ways it has to be on) |
 | Negotiate: status 403 `KerberosRequired` | The client fell back to NTLM. The `HTTP/` service principal name is missing or duplicated, or the client called the API by IP address or by a name that has no service principal name |
 | Negotiate: database refuses `NT AUTHORITY\ANONYMOUS LOGON` | Delegation to the `MSSQLSvc/` name is missing on the account of the API |
 | Basic: status 401 although the password is right | The request arrived over HTTP (`RequireHttps`), or *Basic Authentication* of IIS is on |
